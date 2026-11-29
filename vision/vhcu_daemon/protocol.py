@@ -48,6 +48,7 @@ ERROR_CODES = {
     "E_VIRTUAL_CURSOR_UNSUPPORTED",
     "E_VIRTUAL_CURSOR_FAILED",
     "E_CONFIRM_REQUIRED",
+    "E_USER_TAKEOVER",
     # ── Added 2026-11-28: codes this daemon already raised but that were being
     # silently downgraded to E_INTERNAL by ProtocolError's whitelist check.
     # Keep this set in sync with contract/lib/contract.js ERROR_CODES; the

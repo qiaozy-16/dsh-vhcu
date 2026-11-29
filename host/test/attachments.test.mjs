@@ -329,6 +329,7 @@ function withPlugin(fn, env = {}) {
     // fast: an empty root means "no sessions reference anything".
     VHCU_SESSIONS_ROOT: join(dir, 'sessions'),
     VHCU_DISABLE_USER_TAKEOVER: '1',
+    VHCU_DISABLE_FOCUS_GUARD: '1',
     ...env,
   });
   const mock = createMockCtx({ logger: { debug() {}, info() {}, warn() {}, error() {} }, services: {} });

@@ -3,18 +3,37 @@
   "$id": "vhcu:ack:v1",
   "title": "Command acknowledgement (daemon -> host)",
   "allOf": [
-    { "$ref": "vhcu:envelope:v1" },
+    {
+      "$ref": "vhcu:envelope:v1"
+    },
     {
       "type": "object",
-      "required": ["type", "cmdId", "ok"],
+      "required": [
+        "type",
+        "cmdId",
+        "ok"
+      ],
       "properties": {
-        "type": { "const": "ack" },
-        "cmdId": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "ok": { "type": "boolean" },
-        "result": { "type": "object" },
+        "type": {
+          "const": "ack"
+        },
+        "cmdId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": "object"
+        },
         "error": {
           "type": "object",
-          "required": ["code", "message"],
+          "required": [
+            "code",
+            "message"
+          ],
           "properties": {
             "code": {
               "enum": [
@@ -32,6 +51,7 @@
                 "E_SHUTDOWN",
                 "E_INTERRUPTED",
                 "E_CONFIRM_REQUIRED",
+                "E_USER_TAKEOVER",
                 "E_CAPTURE_MINIMIZED",
                 "E_CAPTURE_BLACK",
                 "E_CAPTURE_OCCLUDED",
@@ -57,9 +77,16 @@
                 "E_SCRIPT_WRITE_DENIED"
               ]
             },
-            "message": { "type": "string", "minLength": 1 },
-            "hint": { "type": "string" },
-            "fatal": { "type": "boolean" }
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hint": {
+              "type": "string"
+            },
+            "fatal": {
+              "type": "boolean"
+            }
           }
         }
       }

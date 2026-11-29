@@ -56,6 +56,7 @@ async function withProfileEnv(env, fn) {
   for (const key of Object.keys(tempFiles)) process.env[key] = tempFiles[key];
   for (const key of PROFILE_KEYS) delete process.env[key];
   process.env.VHCU_DISABLE_USER_TAKEOVER = '1';
+process.env.VHCU_DISABLE_FOCUS_GUARD = '1';
   Object.assign(process.env, env);
   const mock = createMockCtx({ logger: silentLogger });
   try {

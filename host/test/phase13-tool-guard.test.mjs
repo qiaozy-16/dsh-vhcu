@@ -21,6 +21,7 @@ process.env.VHCU_MACROS_PATH = join(tmpdir(), `vhcu-phase13-macros-${suffix}.jso
 process.env.VHCU_SETTINGS_PATH = join(tmpdir(), `vhcu-phase13-settings-${suffix}.json`);
 process.env.VHCU_SESSION_STATE_PATH = join(tmpdir(), `vhcu-phase13-session-${suffix}.json`);
 process.env.VHCU_DISABLE_USER_TAKEOVER = '1';
+process.env.VHCU_DISABLE_FOCUS_GUARD = '1';
 
 const silentLogger = { debug() {}, info() {}, warn() {}, error() {} };
 

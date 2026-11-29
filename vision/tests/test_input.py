@@ -752,3 +752,16 @@ class FocusLostTest(unittest.TestCase):
             return_value={"hwnd": 42, "pid": 2, "title": "Same"},
         ):
             controller.assert_foreground({"hwnd": 42, "pid": 2, "title": "Expected"})
+
+
+class UserIdleGuardTest(unittest.TestCase):
+    """P25: keyboard injection is refused while a human is active."""
+
+    def test_blocks_only_real_user_activity(self):
+        from vhcu_daemon.input import user_idle_blocks
+
+        self.assertTrue(user_idle_blocks(50, 1_000, 250))
+        self.assertFalse(user_idle_blocks(400, 1_000, 250))
+        self.assertFalse(user_idle_blocks(50, 100, 250), "our own injection is not a user")
+        self.assertFalse(user_idle_blocks(None, 1_000, 250))
+        self.assertFalse(user_idle_blocks(10, 1_000, 0), "guard disabled")

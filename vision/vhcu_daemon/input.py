@@ -37,6 +37,16 @@ from .shapes import ShapeError, build_shape
 from .safety import InvalidScreen, clamp_point, in_screen_corner, normalize_point
 
 IS_WINDOWS = os.name == "nt"
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return max(0, int(os.environ.get(name, default)))
+    except (TypeError, ValueError):
+        return default
+
+
+# Skip keyboard injection when a real user typed/moved within this window.
+USER_IDLE_MS = _env_int("VHCU_TAKEOVER_INPUT_IDLE_MS", 250)
 ULONG_PTR = ctypes.c_ulonglong if ctypes.sizeof(ctypes.c_void_p) == 8 else ctypes.c_ulong
 
 # SendInput constants
@@ -310,6 +320,35 @@ def cursor_position() -> tuple[int, int]:
     return (int(point.x), int(point.y))
 
 
+class _LastInputInfo(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+
+def last_input_idle_ms() -> int | None:
+    """Milliseconds since the last system-wide keyboard/mouse input."""
+    if not IS_WINDOWS:
+        return None
+    info = _LastInputInfo()
+    info.cbSize = ctypes.sizeof(info)
+    if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info)):
+        return None
+    tick = ctypes.windll.kernel32.GetTickCount()
+    return (int(tick) - int(info.dwTime)) & 0xFFFFFFFF
+
+
+def user_idle_blocks(idle_ms: int | None, ms_since_injection: float,
+                     threshold_ms: int = USER_IDLE_MS) -> bool:
+    """True when the user was active recently and it was not our own injection.
+
+    GetLastInputInfo is refreshed by our SendInput too, so activity immediately
+    after our batch is not evidence of a human. Only activity that happened more
+    than one threshold after our last injection counts.
+    """
+    if threshold_ms <= 0 or idle_ms is None:
+        return False
+    return idle_ms < threshold_ms and ms_since_injection > threshold_ms
+
+
 def in_corner(x: int, y: int, width: int, height: int, margin: int = CORNER_PX) -> bool:
     """pyautogui.FAILSAFE equivalent; implementation lives in safety.py."""
     return in_screen_corner(x, y, width, height, margin)
@@ -406,6 +445,7 @@ class InputController:
         self.interrupt = interrupt or InterruptController()
         self.overlay = overlay or CursorOverlay()
         self._virtual_cursor: tuple[int, int] | None = None
+        self._last_injection_at = 0.0
         # Set by the daemon; returns True when injection is privacy-blocked.
         self._privacy_check = None
 
@@ -464,6 +504,19 @@ class InputController:
             return {"x": 0, "y": 0, "available": False}
         x, y = cursor_position()
         return {"x": int(x), "y": int(y), "available": True}
+
+    def _assert_user_idle(self) -> None:
+        """Refuse keyboard injection while a human is actively typing/mousing."""
+        if self.dry_run or not IS_WINDOWS:
+            return
+        idle = last_input_idle_ms()
+        since = (time.monotonic() - self._last_injection_at) * 1000.0
+        if user_idle_blocks(idle, since):
+            raise InputError(
+                "E_USER_TAKEOVER",
+                "用户正在输入，操作已拦截",
+                "用户正在键盘/鼠标操作，请稍后重试；必要时先请用户停手再输入。",
+            )
 
     def release_all(self) -> dict:
         """Force-release stuck modifiers and mouse buttons (best effort).
@@ -890,6 +943,7 @@ class InputController:
         value = validate_text(text)
         clipboard_fallback = bool(use_clipboard_fallback)
         with self._lock:
+            self._assert_user_idle()
             self._rate_limit()
             self._failsafe()
             if self.dry_run:
@@ -951,6 +1005,7 @@ class InputController:
         if delay < 0 or delay > 1000:
             raise InputError("E_PROTO", "delay_ms must be within 0..1000")
         with self._lock:
+            self._assert_user_idle()
             self._rate_limit()
             self._failsafe()
             if self.dry_run:
@@ -1787,3 +1842,4 @@ class InputController:
         sent = ctypes.windll.user32.SendInput(len(events), array, ctypes.sizeof(INPUT))
         if sent != len(events):
             raise InputError("E_INTERNAL", f"SendInput accepted {sent}/{len(events)} events")
+        self._last_injection_at = time.monotonic()

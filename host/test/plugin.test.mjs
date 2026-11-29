@@ -15,6 +15,7 @@ process.env.VHCU_SETTINGS_PATH = join(tmpdir(), `vhcu-plugin-settings-${process.
 process.env.VHCU_SESSION_STATE_PATH = join(tmpdir(), `vhcu-plugin-session-${process.pid}-${Date.now()}.json`);
 // Deterministic tests: do not let real desktop mouse/keyboard pause AI actions.
 process.env.VHCU_DISABLE_USER_TAKEOVER = '1';
+process.env.VHCU_DISABLE_FOCUS_GUARD = '1';
 // Persisted settings are real now; isolate every test from the previous one.
 beforeEach(() => {
   rmSync(process.env.VHCU_SETTINGS_PATH, { force: true });

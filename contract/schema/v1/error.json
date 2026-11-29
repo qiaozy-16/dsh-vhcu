@@ -3,12 +3,21 @@
   "$id": "vhcu:error:v1",
   "title": "Protocol-level error (either direction)",
   "allOf": [
-    { "$ref": "vhcu:envelope:v1" },
+    {
+      "$ref": "vhcu:envelope:v1"
+    },
     {
       "type": "object",
-      "required": ["type", "code", "message", "fatal"],
+      "required": [
+        "type",
+        "code",
+        "message",
+        "fatal"
+      ],
       "properties": {
-        "type": { "const": "error" },
+        "type": {
+          "const": "error"
+        },
         "code": {
           "enum": [
             "E_PROTO",
@@ -25,6 +34,7 @@
             "E_SHUTDOWN",
             "E_INTERRUPTED",
             "E_CONFIRM_REQUIRED",
+            "E_USER_TAKEOVER",
             "E_CAPTURE_MINIMIZED",
             "E_CAPTURE_BLACK",
             "E_CAPTURE_OCCLUDED",
@@ -50,9 +60,16 @@
             "E_SCRIPT_WRITE_DENIED"
           ]
         },
-        "message": { "type": "string", "minLength": 1 },
-        "hint": { "type": "string" },
-        "fatal": { "type": "boolean" }
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hint": {
+          "type": "string"
+        },
+        "fatal": {
+          "type": "boolean"
+        }
       }
     }
   ]

@@ -93,6 +93,11 @@ the signed URL.
 - **See-then-act.** A capture or event read arms the next action; an action
   without a readback is rejected (`E_STATE`), and stale frame timestamps are
   refused (`E_STALE_FRAME`).
+- **Click before type.** `type_text` and `key_press` only run when the window the
+  model just clicked still owns the foreground (60 s window, `E_FOCUS_MISMATCH`
+  otherwise), and the daemon refuses keyboard injection while a human typed
+  within 250 ms (`E_USER_TAKEOVER`, `VHCU_TAKEOVER_INPUT_IDLE_MS`). The idle check
+  discounts VHCU's own SendInput, so consecutive actions stay fast.
 - **Per-action takeover guard (no resident hook).** Before a physical injection
   the host samples the cursor twice, 100 ms apart; a moving pointer returns
   `E_USER_TAKEOVER`. During the SendInput batch a `uiohook` listener exists only
