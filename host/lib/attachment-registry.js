@@ -14,17 +14,16 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-/** Hard budgets (user decision 2026-11-28): stop generating at either limit. */
-export const ATTACHMENT_COUNT_LIMIT = 2000;
-export const ATTACHMENT_BYTE_LIMIT = 500 * 1024 * 1024;
-
-/** After an automatic reclaim, keep this share of the budget as headroom. */
-export const RECLAIM_KEEP_RATIO = 0.5;
+/**
+ * No hard budget: the host store is shared and VHCU only reclaims its own
+ * orphans, so capping the ledger stopped being a safety valve and only hid how
+ * many screenshots this session produced. Kept for cleanup policy only.
+ */
 
 /**
  * A user-initiated cleanup keeps the newest 10% (at least one) and moves the
  * oldest ~90% to the recycle bin. A dynamic ratio means one click always frees
- * something visible (5 -> keep 1; 2000 -> keep 200) while recent context stays.
+ * something visible (5 -> keep 1; 100 -> keep 10) while recent context stays.
  */
 export const MANUAL_KEEP_RATIO = 0.1;
 
@@ -124,11 +123,9 @@ export class AttachmentRegistry {
   /**
    * @param {{path: string, countLimit?: number, byteLimit?: number, now?: () => number}} options
    */
-  constructor({ path, countLimit = ATTACHMENT_COUNT_LIMIT, byteLimit = ATTACHMENT_BYTE_LIMIT, now = Date.now } = {}) {
+  constructor({ path, now = Date.now } = {}) {
     if (!path) throw new TypeError('AttachmentRegistry requires a path');
     this.path = path;
-    this.countLimit = countLimit;
-    this.byteLimit = byteLimit;
     this.now = now;
     this.revision = 0;
     this.lastError = null;
@@ -169,8 +166,7 @@ export class AttachmentRegistry {
         .values();
       this.items = [...this.items]
         // oldest first, stable even for identical timestamps
-        .sort((a, b) => a.at - b.at)
-        .slice(-this.countLimit);
+        .sort((a, b) => a.at - b.at);
       this.revision = Number(parsed?.revision) || 0;
     } catch (error) {
       // A corrupt ledger must never break capture: quarantine and start clean.
@@ -194,18 +190,8 @@ export class AttachmentRegistry {
   }
 
   stats() {
-    const count = this.count;
-    const bytes = this.bytes;
-    const exhausted = count >= this.countLimit || bytes >= this.byteLimit;
-    return {
-      count,
-      bytes,
-      countLimit: this.countLimit,
-      byteLimit: this.byteLimit,
-      countRatio: this.countLimit > 0 ? Number((count / this.countLimit).toFixed(4)) : 0,
-      byteRatio: this.byteLimit > 0 ? Number((bytes / this.byteLimit).toFixed(4)) : 0,
-      exhausted,
-    };
+    // Deliberately unbounded: the panel reports activity, not a quota.
+    return { count: this.count, bytes: this.bytes };
   }
 
   /** Record one saved attachment. Re-recording the same id (host dedupe) counts once. */
@@ -224,7 +210,6 @@ export class AttachmentRegistry {
         bytes: Number.isFinite(size) && size > 0 ? Math.trunc(size) : 0,
         at: Number.isFinite(stamp) && stamp > 0 ? Math.trunc(stamp) : this.now(),
       });
-      if (this.items.length > this.countLimit) this.items = this.items.slice(-this.countLimit);
     }
     this.items.sort((a, b) => a.at - b.at);
     this.save();
@@ -244,9 +229,10 @@ export class AttachmentRegistry {
     const countTarget = Number.isFinite(Number(keepCount))
       ? Math.max(0, Math.trunc(Number(keepCount)))
       : Math.max(1, Math.floor(this.items.length * MANUAL_KEEP_RATIO));
+    // No byte budget by default; an explicit keepBytes still caps the selection.
     const byteTarget = Number.isFinite(Number(keepBytes))
       ? Math.max(0, Math.trunc(Number(keepBytes)))
-      : Math.floor(this.byteLimit * MANUAL_KEEP_RATIO);
+      : Number.POSITIVE_INFINITY;
 
     const selected = [];
     let count = this.items.length;
@@ -278,8 +264,6 @@ export class AttachmentRegistry {
   save() {
     const payload = {
       version: 1,
-      countLimit: this.countLimit,
-      byteLimit: this.byteLimit,
       revision: this.revision + 1,
       items: this.items,
     };

@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   humanizeProfile: 'off',
   cursorInjectionMode: 'hybrid',
   allowHighPrecisionVision: true,
-  visionPayloadMode: 'url',
+  visionPayloadMode: 'attachment',
   enableMacroAutoGeneration: false,
   allowUiaValueRead: false,
   uiaDefaultDepth: 6,
@@ -70,14 +70,14 @@ function normalizedRetries(value) {
 }
 
 /**
- * url | attachment. The retired `base64` text track migrates to `url`, never to
- * `attachment`: the attachment store grows without bound, so a legacy stored
- * value must not silently start writing screenshots into it again.
+ * url | attachment. `attachment` is the default: the model receives real pixels
+ * instead of a link it may not be able to open. The retired `base64` text track
+ * migrates to `attachment`; `url` stays as the explicit fallback.
  */
 function normalizePayloadSetting(value) {
   const raw = String(value ?? '').trim().toLowerCase();
-  if (raw === 'attachment') return 'attachment';
-  if (raw === 'url' || raw === 'base64') return 'url';
+  if (raw === 'attachment' || raw === 'base64') return 'attachment';
+  if (raw === 'url') return 'url';
   return DEFAULT_SETTINGS.visionPayloadMode;
 }
 

@@ -21,8 +21,6 @@ import { join } from 'node:path';
 import * as zlib from 'node:zlib';
 
 import {
-  ATTACHMENT_BYTE_LIMIT,
-  ATTACHMENT_COUNT_LIMIT,
   AttachmentRegistry,
   attachmentObjectPath,
   normalizeAttachmentId,
@@ -125,15 +123,7 @@ test('attachments: ledger records, dedupes and reports the budget', () => {
   const dir = tempDir('ledger');
   try {
     const registry = new AttachmentRegistry({ path: join(dir, 'registry.json') });
-    assert.deepEqual(registry.stats(), {
-      count: 0,
-      bytes: 0,
-      countLimit: ATTACHMENT_COUNT_LIMIT,
-      byteLimit: ATTACHMENT_BYTE_LIMIT,
-      countRatio: 0,
-      byteRatio: 0,
-      exhausted: false,
-    });
+    assert.deepEqual(registry.stats(), { count: 0, bytes: 0 });
 
     registry.record({ id: HEX_A, bytes: 1000, at: 10 });
     registry.record({ id: HEX_B, bytes: 2000, at: 20 });
@@ -171,7 +161,7 @@ test('attachments: a corrupt ledger is quarantined, never fatal', () => {
 test('attachments: reclaim selects oldest first and keeps recent entries', () => {
   const dir = tempDir('reclaim');
   try {
-    const registry = new AttachmentRegistry({ path: join(dir, 'registry.json'), countLimit: 4, byteLimit: 4000 });
+    const registry = new AttachmentRegistry({ path: join(dir, 'registry.json') });
     for (let i = 0; i < 4; i += 1) registry.record({ id: String(i).repeat(64), bytes: 1000, at: i + 1 });
     assert.equal(registry.stats().bytes, 4000);
 
@@ -217,7 +207,7 @@ test('attachments: cleanup trashes only existing files, forgets missing ones', a
       writeFileSync(join(root, 'objects', id.slice(0, 2), id), 'png', 'utf8');
     }
 
-    const registry = new AttachmentRegistry({ path: join(dir, 'registry.json'), countLimit: 10, byteLimit: 100000 });
+    const registry = new AttachmentRegistry({ path: join(dir, 'registry.json') });
     registry.record({ id: presentId, bytes: 300, at: 1 });
     registry.record({ id: missingId, bytes: 300, at: 2 });
     registry.record({ id: failingId, bytes: 300, at: 3 });
@@ -407,8 +397,9 @@ test('attachments: /vhcu/attachments reports the ledger and rejects bad posts', 
     const read = await callRoute(routes, '/vhcu/attachments');
     assert.equal(read.status, 200);
     assert.equal(read.body.attachments.count, 0);
-    assert.equal(read.body.attachments.countLimit, ATTACHMENT_COUNT_LIMIT);
-    assert.equal(read.body.attachments.byteLimit, ATTACHMENT_BYTE_LIMIT);
+    assert.equal(read.body.attachments.count, 0);
+    assert.equal(read.body.attachments.bytes, 0);
+    assert.deepEqual(read.body.attachments.session, { created: 0, bytes: 0, since: read.body.attachments.session.since });
 
     const missingHeader = await callRoute(routes, '/vhcu/attachments', { method: 'POST', body: { action: 'cleanup' } });
     assert.equal(missingHeader.status, 403);
