@@ -25,11 +25,10 @@ const errorSchema = readFileSync(join(ROOT, 'contract', 'schema', 'v1', 'error.j
 test('P8.1 save_macro prompt requires reusable parameterized functions', () => {
   const save = hostSource.indexOf("name: 'vhcu_save_macro'");
   const block = hostSource.slice(save, save + 2200);
-  assert.match(block, /Do NOT record raw coordinate steps\./);
-  assert.match(block, /reusable, parameterized functions/);
-  assert.match(block, /Use parameter variables instead of hardcoded inputs/);
+  assert.match(block, /参数化/);
   assert.match(block, /UIA/);
   assert.match(block, /E_MACRO_NOT_REUSABLE/);
+  assert.match(block, /repetitive multi-step workflow/);
 });
 
 test('P8.2 raw coordinate recordings are rejected before persistence', () => {

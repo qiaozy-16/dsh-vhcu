@@ -53,7 +53,8 @@ test('P1 8.8 model-facing captures hide and restore the overlay', () => {
 test('P1 8.10 injection grace window arms after every AI input action', () => {
   assert.match(hostSource, /aiInjectionGraceUntil = Date\.now\(\) \+ AI_INJECTION_GRACE_MS/);
   assert.match(hostSource, /inInjectionGraceWindow\(Date\.now\(\), aiInjectionGraceUntil\)/);
-  assert.match(hostSource, /hook\.on\('keyup', onActivity\)/);
+  assert.match(hostSource, /withLocalTakeoverGuard/);
+  assert.match(hostSource, /input\.cursor_pos/);
 });
 
 test('P1 8.12 unexpected vision.stopped turns Node state into error', () => {
@@ -65,5 +66,5 @@ test('P1 8.12 unexpected vision.stopped turns Node state into error', () => {
   assert.match(body, /state\.phase = 'error'/);
   assert.match(body, /state\.running = false/);
   assert.match(body, /pushStatus\(\)/);
-  assert.match(body, /stopPresenceWatcher\(\)/);
+  assert.match(body, /resetInteraction\(\)/);
 });

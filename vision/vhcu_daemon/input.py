@@ -454,6 +454,17 @@ class InputController:
             "interrupt": self.interrupt.status(),
         }
 
+    def get_cursor_pos(self) -> dict:
+        """Read the physical cursor position (read-only, no injection).
+
+        Used by the host 100 ms pre-check before a physical injection: if the
+        pointer moves, a human is driving and the action must be blocked.
+        """
+        if not IS_WINDOWS:
+            return {"x": 0, "y": 0, "available": False}
+        x, y = cursor_position()
+        return {"x": int(x), "y": int(y), "available": True}
+
     def release_all(self) -> dict:
         """Force-release stuck modifiers and mouse buttons (best effort).
 

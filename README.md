@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon.png" width="128" height="128" alt="VHCU Logo"></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.1-4d6bfe" alt="Version 1.1.1">
+  <img src="https://img.shields.io/badge/version-1.2.0-4d6bfe" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6" alt="Platform Windows 10/11 x64">
   <img src="https://img.shields.io/badge/node-%3E%3D20-339933" alt="Node >= 20">
   <img src="https://img.shields.io/badge/engine-onedir-4d6bfe" alt="PyInstaller onedir engine">
@@ -217,7 +217,7 @@ flowchart LR
 
 **Steps**
 
-1. Download `dsh-vhcu-v1.1.1.zip` from Releases.
+1. Download `dsh-vhcu-v1.2.0.zip` from Releases.
 2. Extract it to a stable folder, for example `C:\Users\<you>\dsh-vhcu`.
 3. Install and enable `dsh-better-sidebar` in the same DSH profile.
 4. From the extracted folder, register the plugin:

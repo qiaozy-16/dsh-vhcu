@@ -46,6 +46,7 @@ export const OPS = Object.freeze([
   'uia.click',
   'uia.click_point',
   'input.click',
+  'input.cursor_pos',
   'input.type',
   'input.hotkey',
   'input.scroll',

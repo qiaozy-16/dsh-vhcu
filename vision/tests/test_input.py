@@ -172,6 +172,18 @@ class TextTest(unittest.TestCase):
 
 
 @unittest.skipUnless(WINDOWS, "SendInput is Windows-only")
+class CursorPositionTest(unittest.TestCase):
+    """P24: the host samples the cursor before a physical injection."""
+
+    @unittest.skipUnless(WINDOWS, "GetCursorPos is Windows-only")
+    def test_get_cursor_pos_returns_integers(self):
+        controller = InputController(dry_run=True)
+        pos = controller.get_cursor_pos()
+        self.assertTrue(pos["available"])
+        self.assertIsInstance(pos["x"], int)
+        self.assertIsInstance(pos["y"], int)
+
+
 class DryRunControllerTest(unittest.TestCase):
     def setUp(self):
         self.controller = InputController(dry_run=True)

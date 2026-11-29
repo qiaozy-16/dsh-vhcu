@@ -570,6 +570,9 @@ class Daemon:
                 )
             self.proto.ack(cmd_id, True, result)
             return True
+        if op == "input.cursor_pos":
+            self.proto.ack(cmd_id, True, self.input.get_cursor_pos())
+            return True
         if op == "input.click":
             allow_unprotected = bool(args.get("allowUnprotected"))
             try:

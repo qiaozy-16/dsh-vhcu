@@ -3,12 +3,20 @@
   "$id": "vhcu:cmd:v1",
   "title": "VHCU command (host -> daemon)",
   "allOf": [
-    { "$ref": "vhcu:envelope:v1" },
+    {
+      "$ref": "vhcu:envelope:v1"
+    },
     {
       "type": "object",
-      "required": ["type", "id", "op"],
+      "required": [
+        "type",
+        "id",
+        "op"
+      ],
       "properties": {
-        "type": { "const": "cmd" },
+        "type": {
+          "const": "cmd"
+        },
         "op": {
           "enum": [
             "ping",
@@ -24,6 +32,7 @@
             "uia.click",
             "uia.click_point",
             "input.click",
+            "input.cursor_pos",
             "input.type",
             "input.hotkey",
             "input.scroll",
@@ -40,8 +49,14 @@
             "shutdown"
           ]
         },
-        "args": { "type": "object" },
-        "deadlineMs": { "type": "integer", "minimum": 1, "maximum": 60000 }
+        "args": {
+          "type": "object"
+        },
+        "deadlineMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        }
       }
     }
   ]

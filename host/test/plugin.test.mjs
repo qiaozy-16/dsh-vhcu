@@ -259,8 +259,8 @@ test('plugin mounts eleven routes, registers twenty-eight tools, and reports idl
   assert.match(targetSource, /occluded && !headlessBackends\.has\(backend\)/);
   assert.match(targetSource, /strictOcclusion: true/);
   assert.match(targetSource, /seq: frameMeta\.frameSeq/);
-  assert.match(targetTool.description, /E_CAPTURE_MINIMIZED/);
-  assert.match(targetTool.description, /E_CAPTURE_BLACK/);
+  assert.match(targetTool.description, /MANDATORY: If the UI is dense/);
+  assert.match(targetTool.description, /precision_mode: true/);
   assert.match(targetTool.description, /backend/);
   assert.match(targetTool.description, /occluded/);
   const targetCapture = await targetTool.execute({}, {});
@@ -1352,7 +1352,6 @@ test('P12 hear tools: registration, empty events, daemon gate', { timeout: 20000
     const getHear = tools.get('vhcu_get_hear_events');
     assert.match(startHear.description, /WASAPI Loopback/);
     assert.match(startHear.description, /VHCU_MODEL_PATH/);
-    assert.match(startHear.description, /E_UNAVAILABLE/);
     assert.match(startHear.description, /独立于视觉/);
     assert.doesNotMatch(startHear.description, /需要先 vhcu_start_vision/);
 
@@ -1563,30 +1562,23 @@ test('P21 every VHCU tool advertises priority over official vp_* tools', async (
   try {
     assert.equal(tools.size, 28);
     for (const tool of tools.values()) {
-      assert.match(tool.description, /^\[⭐ 首选推荐\]/, `${tool.name} is missing the priority prefix`);
+      assert.match(tool.description, /^\[首选\]/, `${tool.name} is missing the short priority prefix`);
       assert.match(tool.description, /vp_\*/, `${tool.name} is missing the vp_* comparison`);
-      assert.match(tool.description, /绝对优先/, `${tool.name} is missing the priority instruction`);
-      assert.match(tool.description, /【兜底规则】/, `${tool.name} is missing the fallback rule`);
-      assert.match(tool.description, /E_STATE, E_TIMEOUT, 守护进程崩溃/, `${tool.name} is missing fallback errors`);
-      assert.match(tool.description, /降级使用官方 vp_\* 工具/, `${tool.name} is missing fallback permission`);
-      assert.doesNotMatch(tool.description, /不要先试 vp_\*/, `${tool.name} forbids official fallback`);
-      assert.match(tool.description, /【隐私绝对红线】/, `${tool.name} is missing the privacy red line`);
       assert.match(tool.description, /E_PRIVACY_BLOCKED/, `${tool.name} is missing E_PRIVACY_BLOCKED`);
-      assert.match(tool.description, /绝对禁止使用 vp_\* 等任何外部工具进行兜底/, `${tool.name} allows external fallback on privacy block`);
-      assert.match(tool.description, /直接向用户报告并暂停任务/, `${tool.name} is missing the privacy pause instruction`);
-      assert.match(tool.description, /不依赖任何本地记忆/, `${tool.name} is not self-contained`);
+      assert.match(tool.description, /禁止任何外部工具兜底/, `${tool.name} allows external fallback on privacy block`);
+      assert.match(tool.description, /报告用户/, `${tool.name} is missing the privacy report instruction`);
+      // The slim contract: no repeated error-code walkthroughs in every tool.
+      assert.doesNotMatch(tool.description, /【兜底规则】/, `${tool.name} still carries the verbose fallback rule`);
+      assert.doesNotMatch(tool.description, /E_STATE, E_TIMEOUT, 守护进程崩溃/, `${tool.name} still enumerates fallback errors`);
     }
     const vision = tools.get('vhcu_start_vision').description;
-    assert.match(vision, /不要混用官方的 vp_screenshot 或 vp_click/);
-    assert.match(vision, /坐标映射冲突/);
-    assert.match(
-      vision,
-      /如果 VHCU 视觉引擎启动失败（且不是 E_PRIVACY_BLOCKED），请立刻回退，使用官方的 vp_screenshot 作为备用感知方案/,
-    );
+    assert.match(vision, /不要混用 vp_screenshot \/ vp_click/);
+    assert.match(vision, /坐标冲突/);
+    assert.match(vision, /视觉启动失败（非隐私）可回退 vp_screenshot/);
     assert.match(vision, /vhcu_get_vision_events/);
-    assert.match(vision, /坐标只使用 VHCU 返回的 frame_url\/ROI 坐标/);
+    assert.match(vision, /闭环/);
     assert.match(vision, /如果对当前画面拿不准/);
-    assert.match(vision, /必须先重新调用 vhcu_get_full_frame 确认画面/);
+    assert.match(vision, /必须先重新调用 vhcu_get_full_frame 确认/);
     assert.match(tools.get('vhcu_mouse_click').description, /如果对当前画面拿不准/);
     assert.match(tools.get('vhcu_run_macro').description, /必须先重新调用 vhcu_get_full_frame/);
   } finally {
