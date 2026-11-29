@@ -859,6 +859,11 @@ class InputController:
                     if mode == "virtual" or int(getattr(error, "sent", 0)) > 0:
                         raise InputError(error.code, str(error), error.hint) from error
                     fallback_warning = self.VIRTUAL_FALLBACK_WARNING
+            # A physical click steals keyboard focus: never do it while the user
+            # is actively typing/mousing. Virtual injection does not move the
+            # physical focus and is intentionally exempt.
+            if mode != "virtual":
+                self._assert_user_idle()
             humanize = None
             if profile != "off":
                 humanize = self._move_humanized(real_x, real_y, profile)

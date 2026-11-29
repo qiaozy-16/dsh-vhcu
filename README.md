@@ -95,9 +95,11 @@ the signed URL.
   refused (`E_STALE_FRAME`).
 - **Click before type.** `type_text` and `key_press` only run when the window the
   model just clicked still owns the foreground (60 s window, `E_FOCUS_MISMATCH`
-  otherwise), and the daemon refuses keyboard injection while a human typed
-  within 250 ms (`E_USER_TAKEOVER`, `VHCU_TAKEOVER_INPUT_IDLE_MS`). The idle check
-  discounts VHCU's own SendInput, so consecutive actions stay fast.
+  otherwise), and the daemon refuses keyboard injection and physical clicks
+  while a human typed/moved within 250 ms (`E_USER_TAKEOVER`,
+  `VHCU_TAKEOVER_INPUT_IDLE_MS`). The idle check discounts VHCU's own SendInput,
+  so consecutive actions stay fast; virtual/UIA clicks are exempt because they do
+  not steal physical focus.
 - **Per-action takeover guard (no resident hook).** Before a physical injection
   the host samples the cursor twice, 100 ms apart; a moving pointer returns
   `E_USER_TAKEOVER`. During the SendInput batch a `uiohook` listener exists only

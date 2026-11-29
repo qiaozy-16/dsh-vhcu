@@ -319,6 +319,7 @@ class VirtualInjectionTest(unittest.TestCase):
         controller._send = mock.Mock()
         controller._sleep = mock.Mock()
         controller._failsafe = mock.Mock()
+        controller._assert_user_idle = mock.Mock()
         return controller, overlay
 
     def test_overlay_failure_never_blocks_virtual_injection(self):
@@ -336,6 +337,7 @@ class VirtualInjectionTest(unittest.TestCase):
         controller._send = mock.Mock()
         controller._sleep = mock.Mock()
         controller._failsafe = mock.Mock()
+        controller._assert_user_idle = mock.Mock()
         posted = {"ok": True, "used": "post_message", "hwnd": 77}
         with mock.patch("vhcu_daemon.input.cursor_position", return_value=(40, 40)),              mock.patch("vhcu_daemon.input.resolve_window", return_value=77),              mock.patch("vhcu_daemon.input.post_message_click", return_value=posted):
             result = controller.click(320, 260, humanize_profile="off",
@@ -523,6 +525,7 @@ class HumanizedInjectionTest(unittest.TestCase):
         controller._send = mock.Mock()
         controller._sleep = mock.Mock()
         controller._failsafe = mock.Mock()
+        controller._assert_user_idle = mock.Mock()
         return controller
 
     def test_balanced_click_injects_multiple_moves_then_click(self):
@@ -765,3 +768,29 @@ class UserIdleGuardTest(unittest.TestCase):
         self.assertFalse(user_idle_blocks(50, 100, 250), "our own injection is not a user")
         self.assertFalse(user_idle_blocks(None, 1_000, 250))
         self.assertFalse(user_idle_blocks(10, 1_000, 0), "guard disabled")
+
+
+class ClickIdleGuardTest(unittest.TestCase):
+    """P25.1: a physical click must consult the user-idle guard."""
+
+    def test_physical_click_raises_when_user_is_active(self):
+        controller = InputController(dry_run=True)
+        controller.dry_run = False
+        controller._failsafe = mock.Mock()
+        controller._assert_user_idle = mock.Mock(
+            side_effect=InputError("E_USER_TAKEOVER", "用户正在输入，操作已拦截", "稍后重试")
+        )
+        with self.assertRaises(InputError) as ctx:
+            controller.click(100, 120, cursor_injection_mode="physical")
+        self.assertEqual(ctx.exception.code, "E_USER_TAKEOVER")
+        controller._assert_user_idle.assert_called_once()
+
+    def test_virtual_click_does_not_consult_user_idle(self):
+        controller = InputController(dry_run=True)
+        controller.dry_run = False
+        controller._failsafe = mock.Mock()
+        controller._assert_user_idle = mock.Mock()
+        with mock.patch.object(controller, "_virtual_click", return_value={"ok": True, "cursor": {"mode": "post_message"}}):
+            result = controller.click(100, 120, cursor_injection_mode="virtual")
+        self.assertEqual(result["cursor"]["mode"], "post_message")
+        controller._assert_user_idle.assert_not_called()
