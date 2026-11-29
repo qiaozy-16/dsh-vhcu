@@ -15,7 +15,6 @@ import {
   shouldPauseForUserTakeover,
   effectiveHumanizeProfile,
   USER_TAKEOVER_RESUME_MS,
-  USER_TAKEOVER_TURBO_RESUME_MS,
   userTakeoverResumeMs,
 } from '../lib/guards.js';
 
@@ -66,10 +65,9 @@ test('P23 user takeover pauses only real input and resumes at 1.5s', () => {
   assert.equal(shouldPauseForUserTakeover(false, false), false);
 });
 
-test('P4 turbo soft-pause resumes in 50ms instead of 1.5s', () => {
-  assert.equal(USER_TAKEOVER_TURBO_RESUME_MS, 50);
+test('P4 turbo no longer shortens the soft-pause resume delay', () => {
   assert.equal(userTakeoverResumeMs(false), 1500);
-  assert.equal(userTakeoverResumeMs(true), 50);
+  assert.equal(userTakeoverResumeMs(true), 1500);
   assert.equal(userTakeoverResumeMs(undefined), 1500);
 });
 

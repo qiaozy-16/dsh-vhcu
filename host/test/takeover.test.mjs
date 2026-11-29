@@ -8,6 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   cursorMoved,
@@ -50,4 +51,11 @@ test('takeover: expected press points track the actual action', () => {
     null,
     'relative coordinates cannot be compared with the physical hook',
   );
+});
+
+test('takeover: a refused physical injection surfaces the yellow panel banner', () => {
+  const source = readFileSync(new URL('../../lib/index.js', import.meta.url), 'utf8');
+  assert.match(source, /showInjectionGuard/);
+  assert.ok(source.includes('正在调用物理光标，请暂停当前操作'));
+  assert.match(source, /injectionGuard: \{ active: false/);
 });

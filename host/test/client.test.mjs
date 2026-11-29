@@ -270,7 +270,9 @@ test('P23.1 auto-approve sensitive-operation macros has two-step confirmation an
 test('P24 Turbo mode setting and 100-step UI copy are present', () => {
   const source = readFileSync(CLIENT, 'utf8');
   assert.ok(source.includes('启用 Turbo 极速模式'));
-  assert.ok(source.includes('用户软暂停后 50ms 即自动恢复并刷新截图'));
+  assert.ok(source.includes('用户软暂停后统一等待 1.5s 恢复，不再缩短'));
+  assert.match(source, /vhcu-inject-banner/);
+  assert.ok(source.includes('正在调用物理光标，请暂停当前操作'));
   assert.ok(source.includes('极不稳定的界面可能因缺乏回读而产生误操作'));
   assert.match(source, /turboMode/);
   assert.match(source, /humanizeProfile/);

@@ -17,8 +17,6 @@ export const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 export const IDLE_CHECK_MS = 15 * 1000;
 export const FRAME_MAX_AGE_MS = 1000;
 export const USER_TAKEOVER_RESUME_MS = 1500;
-/** Turbo mode: resume after a very short quiet window, not the normal guard delay. */
-export const USER_TAKEOVER_TURBO_RESUME_MS = 50;
 export const MEMORY_LIMIT_BYTES = 1.5 * 1024 * 1024 * 1024;
 export const MEMORY_CHECK_MS = 5000;
 
@@ -30,9 +28,13 @@ export function effectiveHumanizeProfile(profile, turboMode = false) {
   return turboMode ? 'precise' : profile;
 }
 
-/** Soft-pause resume delay: normal anti-jitter guard vs Turbo instant resume. */
-export function userTakeoverResumeMs(turboMode = false) {
-  return turboMode ? USER_TAKEOVER_TURBO_RESUME_MS : USER_TAKEOVER_RESUME_MS;
+/**
+ * Soft-pause resume delay. Turbo deliberately does not shorten it: takeover is
+ * now detected per action, and a 50 ms auto-resume would race the user who just
+ * grabbed the mouse. Turbo still skips readback and downgrades humanization.
+ */
+export function userTakeoverResumeMs(_turboMode = false) {
+  return USER_TAKEOVER_RESUME_MS;
 }
 
 function normalizeKeys(keys) {
