@@ -78,6 +78,7 @@ async function withPlugin(fn, { services = {} } = {}) {
   Object.assign(process.env, tempFiles);
   process.env.VHCU_DISABLE_USER_TAKEOVER = '1';
 process.env.VHCU_DISABLE_FOCUS_GUARD = '1';
+process.env.VHCU_TAKEOVER_INPUT_IDLE_MS = '0';
   const mock = createMockCtx({ logger: silentLogger, services });
   try {
     apply(mock.ctx);

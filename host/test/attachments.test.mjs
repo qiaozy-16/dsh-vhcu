@@ -330,6 +330,7 @@ function withPlugin(fn, env = {}) {
     VHCU_SESSIONS_ROOT: join(dir, 'sessions'),
     VHCU_DISABLE_USER_TAKEOVER: '1',
     VHCU_DISABLE_FOCUS_GUARD: '1',
+    VHCU_TAKEOVER_INPUT_IDLE_MS: '0',
     ...env,
   });
   const mock = createMockCtx({ logger: { debug() {}, info() {}, warn() {}, error() {} }, services: {} });
