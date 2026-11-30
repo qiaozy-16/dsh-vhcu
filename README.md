@@ -112,6 +112,11 @@ the signed URL.
   `VHCU_TAKEOVER_PRESS_PX`, `VHCU_DISABLE_USER_TAKEOVER`.
 - **Destructive hotkeys** (`alt+f4`, `ctrl+s`, `delete`) need
   `confirm_destructive`.
+- **UIA is semantic, not invisible.** `InvokePattern` does not move the pointer,
+  but Windows or the target app may pull the foreground to it (menus require
+  activation). VHCU records the before/after foreground in
+  `state.lastUiaFocus` and deliberately does not restore focus, which would
+  fight the user and collapse menus.
 - **Untrusted data.** Screen text, UIA names, and transcripts are wrapped in
   `<untrusted_screen_data>`; lifecycle SSE carries names and outcomes only.
 - **Recycle bin, never unlink.** Files VHCU owns move to the OS recycle bin, in

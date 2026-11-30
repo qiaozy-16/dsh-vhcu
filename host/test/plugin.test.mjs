@@ -254,6 +254,7 @@ test('plugin mounts eleven routes, registers twenty-eight tools, and reports idl
   assert.match(targetSource, /latest_full_frame_url/);
   assert.match(targetSource, /E_CAPTURE_OCCLUDED/);
   assert.match(targetSource, /queueStateDurable/);
+  assert.match(targetSource, /lastUiaFocus/);
   assert.match(targetSource, /focusGuard: false/);
   assert.match(targetSource, /Macros intentionally change focus/);
   assert.match(targetSource, /durable: queueStateDurable/);
