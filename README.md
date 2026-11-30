@@ -97,9 +97,12 @@ the signed URL.
   model just clicked still owns the foreground (60 s window, `E_FOCUS_MISMATCH`
   otherwise), and the daemon refuses keyboard injection and physical clicks
   while a human typed/moved within 250 ms (`E_USER_TAKEOVER`,
-  `VHCU_TAKEOVER_INPUT_IDLE_MS`). The idle check discounts VHCU's own SendInput,
-  so consecutive actions stay fast; virtual/UIA clicks are exempt because they do
-  not steal physical focus.
+  `VHCU_TAKEOVER_INPUT_IDLE_MS`). The guard covers every click path — physical,
+  hybrid fallback, and virtual background clicks — so a human typing never gets
+  an AI click on a Send button; background automation simply pauses while the
+  user is active. Pure UIA InvokePattern actions inject no input and stay outside
+  this guard. The idle check discounts VHCU's own SendInput, so consecutive
+  actions stay fast.
 - **Per-action takeover guard (no resident hook).** Before a physical injection
   the host samples the cursor twice, 100 ms apart; a moving pointer returns
   `E_USER_TAKEOVER`. During the SendInput batch a `uiohook` listener exists only

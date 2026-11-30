@@ -785,7 +785,7 @@ class ClickIdleGuardTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "E_USER_TAKEOVER")
         controller._assert_user_idle.assert_called_once()
 
-    def test_virtual_click_does_not_consult_user_idle(self):
+    def test_virtual_click_consults_user_idle(self):
         controller = InputController(dry_run=True)
         controller.dry_run = False
         controller._failsafe = mock.Mock()
@@ -793,4 +793,17 @@ class ClickIdleGuardTest(unittest.TestCase):
         with mock.patch.object(controller, "_virtual_click", return_value={"ok": True, "cursor": {"mode": "post_message"}}):
             result = controller.click(100, 120, cursor_injection_mode="virtual")
         self.assertEqual(result["cursor"]["mode"], "post_message")
-        controller._assert_user_idle.assert_not_called()
+        controller._assert_user_idle.assert_called_once()
+
+    def test_virtual_click_is_refused_while_user_is_active(self):
+        controller = InputController(dry_run=True)
+        controller.dry_run = False
+        controller._failsafe = mock.Mock()
+        controller._assert_user_idle = mock.Mock(
+            side_effect=InputError("E_USER_TAKEOVER", "用户正在输入，操作已拦截", "稍后重试")
+        )
+        controller._virtual_click = mock.Mock()
+        with self.assertRaises(InputError) as ctx:
+            controller.click(100, 120, cursor_injection_mode="virtual")
+        self.assertEqual(ctx.exception.code, "E_USER_TAKEOVER")
+        controller._virtual_click.assert_not_called()
