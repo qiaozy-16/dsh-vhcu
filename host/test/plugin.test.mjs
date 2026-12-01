@@ -1839,3 +1839,20 @@ test('P1 memory clipboard renders the stored text to the model', async () => {
     dispose();
   }
 });
+
+test('run_macro rejects inline steps with an explicit hint', async () => {
+  const { ctx, tools, dispose } = createMockCtx({
+    logger: { info() {}, warn() {}, error() {}, debug() {} },
+  });
+  apply(ctx);
+  try {
+    const run = tools.get('vhcu_run_macro');
+    const result = await run.execute({ steps: [{ op: 'wait', ms: 1 }] }, {});
+    assert.equal(result.ok, false);
+    assert.equal(result.code, 'E_PROTO');
+    assert.match(result.error, /不支持内联 steps/);
+    assert.match(result.error, /macros_queue/);
+  } finally {
+    dispose();
+  }
+});

@@ -357,3 +357,11 @@ test('V1.1 onboarding is a non-invasive three-step top guide', () => {
     'onboarding must render above tabs',
   );
 });
+
+test('macro editor can close from every subview', () => {
+  const source = readFileSync(CLIENT, 'utf8');
+  assert.match(source, /const closePanel = \(\) => \{/);
+  assert.match(source, /setSelected\(null\)/);
+  assert.match(source, /setGroup\(null\)/);
+  assert.ok(source.includes("onClick: closePanel }, '关闭'"));
+});
