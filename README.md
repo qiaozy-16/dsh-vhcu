@@ -15,6 +15,34 @@ coordinates stay on the machine.
 
 **Scope:** Windows 10/11 x64, DSH Desktop App only.
 
+## Releases
+
+| Channel | Version | Artifact |
+|---|---|---|
+| npm / dsh-market | **1.1.2** | `dsh-vhcu-1.1.2.tgz` + `vhcu-engine-1.1.2.zip` |
+| GitHub Releases (full) | 1.1.1 | `dsh-vhcu-v1.1.1.zip` |
+
+V1.1.2 is an **npm/dsh-market packaging release**. The GitHub full zip remains
+v1.1.1 and is not rebuilt for this version; use the npm channel for the current
+runtime and the new installer.
+
+## What's new in v1.1.2
+
+- **Code-only npm package.** `dist/` and `models/` are excluded; the tarball is
+  about 456 KB, and the engine is fetched separately (~91 MB compressed).
+- **No blocking postinstall.** `postinstall` only registers the bundle with
+  `--skip-engine`, so `npm install` never stalls on the engine.
+- **One explicit engine step.** Running `node scripts/install.mjs` downloads
+  `vhcu-engine-1.1.2.zip` (~91 MB; ~239 MB unpacked), verifies its pinned
+  SHA-256, and unpacks it with a pure-Node ZIP32 reader before registration.
+  Any download, checksum, or extraction failure aborts without a half-installed
+  profile.
+- **Runtime hardening carried in the npm source.** The 1.1.2 package includes
+  the post-1.1.1 work: click-before-type focus binding, per-action takeover
+  guards, keyboard/click idle guards for physical, UIA and virtual clicks, the
+  `state.lastUiaFocus` diagnostic, explicit rejection of inline macro steps, and
+  the macro-editor close fix.
+
 ## What it does
 
 - captures the desktop (PrintWindow / WM_PRINT / BitBlt) and turns 1 fps changes
@@ -29,30 +57,34 @@ coordinates stay on the machine.
 
 ## Install
 
-1. Download `dsh-vhcu-v1.1.2.zip` and extract it to a permanent folder.
-2. From that folder run `node scripts/install.mjs`.
-3. Restart DSH Desktop.
-
-The zip ships the plugin sources and the PyInstaller onedir daemon
-(`dist/vhcu-daemon`). Model weights are a separate asset; the Hear model is not
-bundled.
-
-### npm / dsh-market
+### Option A — npm / dsh-market (v1.1.2, current)
 
 `npm install dsh-vhcu` (or installing from dsh-market) ships **code only**: the
 npm package deliberately excludes `dist/` and `models/`. Its `postinstall` only
-registers the bundle (`--skip-engine`) so npm never blocks on a 225 MB
-download. Run once from the package directory:
+registers the bundle (`--skip-engine`), so npm never blocks on a large download.
+Run once from the package directory:
 
 ```bash
 node scripts/install.mjs
 ```
 
-The installer downloads `vhcu-engine-1.1.2.zip` from GitHub Releases, unpacks it
-with a pure-Node ZIP reader, verifies `dist/vhcu-daemon/vhcu-daemon.exe`, and
-only then writes the profile registration. Mirrors/offline installs can point
-`VHCU_ENGINE_URL` at another zip and set `VHCU_ENGINE_SHA256` to pin it. Hear
-models remain a separate, on-demand download.
+The installer downloads `vhcu-engine-1.1.2.zip` from GitHub Releases, verifies
+its pinned SHA-256, unpacks it with a pure-Node ZIP reader, checks
+`dist/vhcu-daemon/vhcu-daemon.exe`, and only then writes the profile
+registration. Mirrors/offline installs can point `VHCU_ENGINE_URL` at another
+zip and set `VHCU_ENGINE_SHA256` to pin it. Hear models remain a separate,
+on-demand download.
+
+### Option B — full zip (v1.1.1)
+
+1. Download `dsh-vhcu-v1.1.1.zip` and extract it to a permanent folder.
+2. From that folder run `node scripts/install.mjs`.
+3. Restart DSH Desktop.
+
+The full zip already contains the PyInstaller onedir daemon
+(`dist/vhcu-daemon`), so the installer skips the engine download. It does **not**
+include the npm packaging work or the post-1.1.1 runtime hardening; use
+Option A for the current build.
 
 DSH upgrades can reset a custom profile's bundle list. If the plugin appears
 disabled afterwards, re-enable `dsh-vhcu` and `dsh-better-sidebar` on the Plugins
@@ -205,7 +237,7 @@ npm run test:py          # Python: daemon
 node scripts/install.mjs # register the plugin in the current profile
 ```
 
-Current baselines: Node 256/256, Python 269/269.
+Current baselines: Node 276/276, Python 273/273.
 
 ## Limitations
 
