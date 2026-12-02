@@ -1,3 +1,27 @@
+# v1.1.2 - npm / dsh-market Packaging
+
+**Release date:** 2026-12-02  
+**Platform:** Windows 10/11 x64, DSH Desktop App  
+**Plugin version:** 1.1.2  
+**Engine asset:** `vhcu-engine-1.1.2.zip` (95,765,049 bytes)  
+**Engine SHA-256:** `17500826295633677ff7bc978d23ee199a1cd48753bfe0722cad07af2852388f`
+
+V1.1.2 makes the plugin installable as a code-only npm package:
+
+- `npm install dsh-vhcu` / dsh-market installs code only; `postinstall` registers
+  the bundle with `--skip-engine` so npm never blocks on a 225 MB download.
+- Running `node scripts/install.mjs` downloads `vhcu-engine-1.1.2.zip`, verifies
+  its SHA-256, and unpacks it with a pure-Node ZIP32 reader (store/deflate,
+  Zip64/encrypted/symlink/path-traversal rejected) before registering.
+- Input safety now covers physical, UIA and virtual clicks: click-before-type,
+  per-action takeover, keyboard/click idle guards, and UIA foreground diagnostics
+  (`state.lastUiaFocus`).
+- Macro contract: `vhcu_run_macro` explicitly rejects inline `steps`; the macro
+  editor closes from every subview.
+- Tests: Node 276/276, Python 273/273.
+
+---
+
 # v1.1.1 - DSH 0.2.2-rc.5 Compatibility
 
 **Release date:** 2026-11-22  

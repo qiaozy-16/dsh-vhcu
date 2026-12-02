@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon.png" width="128" height="128" alt="VHCU logo"></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.1-4d6bfe" alt="Version 1.1.1">
+  <img src="https://img.shields.io/badge/version-1.1.2-4d6bfe" alt="Version 1.1.2">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/node-%3E%3D20-339933" alt="Node >= 20">
   <img src="https://img.shields.io/badge/engine-onedir-4d6bfe" alt="PyInstaller onedir engine">
@@ -29,7 +29,7 @@ coordinates stay on the machine.
 
 ## Install
 
-1. Download `dsh-vhcu-v1.1.1.zip` and extract it to a permanent folder.
+1. Download `dsh-vhcu-v1.1.2.zip` and extract it to a permanent folder.
 2. From that folder run `node scripts/install.mjs`.
 3. Restart DSH Desktop.
 
@@ -48,7 +48,7 @@ download. Run once from the package directory:
 node scripts/install.mjs
 ```
 
-The installer downloads `vhcu-engine-1.1.1.zip` from GitHub Releases, unpacks it
+The installer downloads `vhcu-engine-1.1.2.zip` from GitHub Releases, unpacks it
 with a pure-Node ZIP reader, verifies `dist/vhcu-daemon/vhcu-daemon.exe`, and
 only then writes the profile registration. Mirrors/offline installs can point
 `VHCU_ENGINE_URL` at another zip and set `VHCU_ENGINE_SHA256` to pin it. Hear

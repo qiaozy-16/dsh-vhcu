@@ -27,12 +27,13 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createInflateRaw } from 'node:zlib';
 
-export const ENGINE_VERSION = '1.1.1';
+export const ENGINE_VERSION = '1.1.2';
 export const ENGINE_TAG = `v${ENGINE_VERSION}`;
 export const ENGINE_ASSET = `vhcu-engine-${ENGINE_VERSION}.zip`;
-export const ENGINE_URL =
-  process.env.VHCU_ENGINE_URL ||
-  `https://github.com/qiaozy-16/dsh-vhcu/releases/download/${ENGINE_TAG}/${ENGINE_ASSET}`;
+export const OFFICIAL_ENGINE_URL = `https://github.com/qiaozy-16/dsh-vhcu/releases/download/${ENGINE_TAG}/${ENGINE_ASSET}`;
+export const ENGINE_URL = process.env.VHCU_ENGINE_URL || OFFICIAL_ENGINE_URL;
+// SHA-256 of vhcu-engine-1.1.2.zip (95,765,049 bytes). Update with every engine asset.
+export const ENGINE_SHA256 = '17500826295633677ff7bc978d23ee199a1cd48753bfe0722cad07af2852388f';
 
 const MB = 1024 * 1024;
 
@@ -351,7 +352,7 @@ export function sha256File(path) {
 export async function installEngine({
   root,
   url = ENGINE_URL,
-  sha256 = process.env.VHCU_ENGINE_SHA256 || '',
+  sha256 = '',
   onProgress,
   log = console.log,
 } = {}) {
@@ -368,6 +369,12 @@ export async function installEngine({
       ? { update: onProgress, finish: () => {} }
       : createProgressPrinter();
 
+  const expectedSha = String(
+    sha256 ||
+      process.env.VHCU_ENGINE_SHA256 ||
+      (url === OFFICIAL_ENGINE_URL ? ENGINE_SHA256 : ''),
+  ).trim();
+
   try {
     rmSync(staging, { recursive: true, force: true });
     rmSync(zipPath, { force: true });
@@ -378,10 +385,10 @@ export async function installEngine({
     printer.finish();
     log(`[vhcu-install] downloaded ${(result.bytes / MB).toFixed(1)} MB`);
 
-    if (sha256) {
+    if (expectedSha) {
       const actual = await sha256File(zipPath);
-      if (actual.toLowerCase() !== String(sha256).toLowerCase()) {
-        throw new Error(`engine checksum mismatch: expected ${sha256}, got ${actual}`);
+      if (actual.toLowerCase() !== expectedSha.toLowerCase()) {
+        throw new Error(`engine checksum mismatch: expected ${expectedSha}, got ${actual}`);
       }
       log('[vhcu-install] engine checksum verified');
     } else {
