@@ -57,3 +57,6 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# ── npm pack output ────────────────────────────────────────────
+*.tgz

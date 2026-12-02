@@ -37,6 +37,16 @@ The zip ships the plugin sources and the PyInstaller onedir daemon
 (`dist/vhcu-daemon`). Model weights are a separate asset; the Hear model is not
 bundled.
 
+### npm / dsh-market
+
+`npm install dsh-vhcu` (or installing from dsh-market) ships **code only**: the
+npm package deliberately excludes `dist/` and `models/`. Extract the
+`dsh-vhcu-v1.1.1.zip` release into the package directory before starting
+vision; otherwise VHCU stops with:
+
+> VHCU engine is missing. Please download the full.zip from GitHub Releases and
+> extract it into this directory, or run scripts/install.mjs for repair.
+
 DSH upgrades can reset a custom profile's bundle list. If the plugin appears
 disabled afterwards, re-enable `dsh-vhcu` and `dsh-better-sidebar` on the Plugins
 page and restart.

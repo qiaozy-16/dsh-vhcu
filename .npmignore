@@ -1,0 +1,17 @@
+# Installed or generated locally; never part of the npm code package.
+node_modules/
+dist/
+models/
+build/
+release/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.bak
+**/*.bak-*
+**/*.orig
+**/*.log
+**/*.tmp
+.artifacts/
+dev-logs/
