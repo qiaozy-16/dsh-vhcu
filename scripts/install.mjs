@@ -27,8 +27,9 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { installEngine, ENGINE_URL } from './engine-install.mjs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -36,15 +37,29 @@ const REPO = resolve(HERE, '..');
 const PACKAGE = 'dsh-vhcu';
 
 function parseArgs(argv) {
-  const args = { profile: 'desktop', dryRun: false, uninstall: false, force: false };
+  const args = {
+    profile: 'desktop',
+    dryRun: false,
+    uninstall: false,
+    force: false,
+    skipEngine: false,
+    engineUrl: '',
+    engineSha256: '',
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--profile') args.profile = argv[++i];
     else if (arg === '--dry-run') args.dryRun = true;
     else if (arg === '--uninstall') args.uninstall = true;
     else if (arg === '--force') args.force = true;
+    else if (arg === '--skip-engine') args.skipEngine = true;
+    else if (arg === '--engine-url') args.engineUrl = argv[++i] ?? '';
+    else if (arg === '--engine-sha256') args.engineSha256 = argv[++i] ?? '';
     else if (arg === '--help' || arg === '-h') {
-      console.log('usage: node scripts/install.mjs [--profile desktop] [--dry-run] [--uninstall] [--force]');
+      console.log(
+        'usage: node scripts/install.mjs [--profile desktop] [--dry-run] [--uninstall] [--force] ' +
+          '[--skip-engine] [--engine-url URL] [--engine-sha256 HEX]',
+      );
       process.exit(0);
     } else {
       throw new Error(`unknown argument ${arg}`);
@@ -91,14 +106,20 @@ function createJunction(link, target) {
   symlinkSync(target, link, 'junction');
 }
 
-function main() {
+async function main() {
   const args = parseArgs(process.argv.slice(2));
   const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh');
   const profileDir = join(dshHome, 'profiles', args.profile);
   const pkgPath = join(profileDir, 'package.json');
   const linkPath = join(profileDir, 'node_modules', PACKAGE);
 
-  if (!existsSync(pkgPath)) fail(`profile not found: ${pkgPath}`);
+  if (!existsSync(pkgPath)) {
+    if (process.env.npm_lifecycle_event === 'postinstall') {
+      console.warn(`[vhcu-install] profile not found during postinstall; skipping: ${pkgPath}`);
+      return;
+    }
+    fail(`profile not found: ${pkgPath}`);
+  }
   const pkg = readJson(pkgPath);
   const bundles = pkg?.dsh?.profile?.bundles;
   if (!Array.isArray(bundles)) fail(`profile has no dsh.profile.bundles array: ${pkgPath}`);
@@ -107,6 +128,21 @@ function main() {
   const hasDep = Boolean(pkg.dependencies?.[PACKAGE]);
   const linked = isLinkTo(linkPath, REPO);
   const linkExists = existsSync(linkPath);
+  // npm/dsh-market installs put the package directly in node_modules; that is
+  // not a junction and must not be "repaired" into one.
+  let installedAsPackage = false;
+  try {
+    const repoReal = realpathSync(REPO).toLowerCase();
+    const modulesPrefix = `${join(profileDir, 'node_modules').toLowerCase()}${sep}`;
+    // npm places the package at node_modules/dsh-vhcu; pnpm links it from the
+    // store under node_modules/.pnpm. Both are package-managed, never junctions.
+    installedAsPackage = repoReal.startsWith(modulesPrefix);
+    if (!installedAsPackage && linkExists && !linked) {
+      installedAsPackage = realpathSync(linkPath).toLowerCase() === repoReal;
+    }
+  } catch {
+    installedAsPackage = false;
+  }
 
   console.log(`[vhcu-install] profile : ${profileDir}`);
   console.log(`[vhcu-install] repo    : ${REPO}`);
@@ -121,14 +157,24 @@ function main() {
     console.log(`  - bundle entry ${PACKAGE}  ${hasBundle ? '(already present)' : ''}`);
   }
 
+  const engineExe = join(REPO, 'dist', 'vhcu-daemon', 'vhcu-daemon.exe');
+  const enginePresent = existsSync(engineExe);
+
   if (args.dryRun) {
+    console.log(
+      `[vhcu-install] engine    : ${enginePresent ? 'present' : `missing (${args.skipEngine ? 'skipped' : ENGINE_URL})`}`,
+    );
     console.log('[vhcu-install] dry-run: nothing written');
     return;
   }
 
   if (args.uninstall) {
     if (linked) rmSync(linkPath, { recursive: true, force: true });
-    else if (linkExists) console.warn('[vhcu-install] junction exists but points elsewhere; left untouched');
+    else if (installedAsPackage) {
+      console.log('[vhcu-install] npm-managed install; remove it with `npm uninstall dsh-vhcu`');
+    } else if (linkExists) {
+      console.warn('[vhcu-install] junction exists but points elsewhere; left untouched');
+    }
     if (hasBundle) pkg.dsh.profile.bundles = bundles.filter((entry) => entry !== PACKAGE);
     if (hasDep) delete pkg.dependencies[PACKAGE];
     if (hasBundle || hasDep) {
@@ -139,24 +185,60 @@ function main() {
     return;
   }
 
-  if (linkExists && !linked) {
-    if (!args.force) fail(`junction exists and points elsewhere: ${linkPath} (use --force to replace)`);
-    rmSync(linkPath, { recursive: true, force: true });
-  }
-  if (!linked) {
-    createJunction(linkPath, REPO);
-    console.log('[vhcu-install] junction created');
+  if (!enginePresent) {
+    if (args.skipEngine) {
+      console.warn(
+        '[vhcu-install] engine missing (--skip-engine); run `node scripts/install.mjs` later to download it',
+      );
+    } else {
+      try {
+        await installEngine({
+          root: REPO,
+          url: args.engineUrl || ENGINE_URL,
+          sha256: args.engineSha256,
+        });
+      } catch (error) {
+        fail(`engine install failed; nothing was registered: ${error.message}`);
+      }
+    }
   }
 
-  pkg.dependencies = pkg.dependencies ?? {};
-  pkg.dependencies[PACKAGE] = `file:${REPO.replace(/\\/g, '/')}`;
-  if (!hasBundle) pkg.dsh.profile.bundles.push(PACKAGE);
-  const backup = writeJsonAtomic(pkgPath, pkg);
-  console.log(`[vhcu-install] profile updated (backup: ${backup})`);
+  let profileChanged = false;
+  if (installedAsPackage) {
+    if (!hasDep) {
+      console.warn(`[vhcu-install] ${PACKAGE} is npm-managed but missing from dependencies; left as-is`);
+    }
+  } else {
+    if (linkExists && !linked) {
+      if (!args.force) fail(`junction exists and points elsewhere: ${linkPath} (use --force to replace)`);
+      rmSync(linkPath, { recursive: true, force: true });
+    }
+    if (!linked) {
+      createJunction(linkPath, REPO);
+      console.log('[vhcu-install] junction created');
+    }
+    pkg.dependencies = pkg.dependencies ?? {};
+    pkg.dependencies[PACKAGE] = `file:${REPO.replace(/\\/g, '/')}`;
+    profileChanged = true;
+  }
+
+  if (!hasBundle) {
+    pkg.dsh.profile.bundles.push(PACKAGE);
+    profileChanged = true;
+  }
+  if (profileChanged) {
+    const backup = writeJsonAtomic(pkgPath, pkg);
+    console.log(`[vhcu-install] profile updated (backup: ${backup})`);
+  } else {
+    console.log('[vhcu-install] profile already registered; nothing to write');
+  }
   console.log('[vhcu-install] done.');
   console.log('[vhcu-install] NEXT: fully restart the DSH desktop app, then open the sidebar + menu → "VHCU 视觉".');
   console.log('[vhcu-install] verify host logs for: dsh-vhcu: mounted (routes /vhcu/state|events|control|frame)');
   console.log(`[vhcu-install] rollback: node scripts/install.mjs --uninstall`);
 }
 
-main();
+main().catch((error) => {
+  console.error(`[vhcu-install] ERROR ${error?.stack ?? error}`);
+  process.exit(1);
+});

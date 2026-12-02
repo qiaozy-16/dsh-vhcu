@@ -40,12 +40,19 @@ bundled.
 ### npm / dsh-market
 
 `npm install dsh-vhcu` (or installing from dsh-market) ships **code only**: the
-npm package deliberately excludes `dist/` and `models/`. Extract the
-`dsh-vhcu-v1.1.1.zip` release into the package directory before starting
-vision; otherwise VHCU stops with:
+npm package deliberately excludes `dist/` and `models/`. Its `postinstall` only
+registers the bundle (`--skip-engine`) so npm never blocks on a 225 MB
+download. Run once from the package directory:
 
-> VHCU engine is missing. Please download the full.zip from GitHub Releases and
-> extract it into this directory, or run scripts/install.mjs for repair.
+```bash
+node scripts/install.mjs
+```
+
+The installer downloads `vhcu-engine-1.1.1.zip` from GitHub Releases, unpacks it
+with a pure-Node ZIP reader, verifies `dist/vhcu-daemon/vhcu-daemon.exe`, and
+only then writes the profile registration. Mirrors/offline installs can point
+`VHCU_ENGINE_URL` at another zip and set `VHCU_ENGINE_SHA256` to pin it. Hear
+models remain a separate, on-demand download.
 
 DSH upgrades can reset a custom profile's bundle list. If the plugin appears
 disabled afterwards, re-enable `dsh-vhcu` and `dsh-better-sidebar` on the Plugins
