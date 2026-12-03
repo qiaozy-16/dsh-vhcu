@@ -30,8 +30,9 @@ runtime and the new installer.
 
 - **Code-only npm package.** `dist/` and `models/` are excluded; the tarball is
   about 456 KB, and the engine is fetched separately (~91 MB compressed).
-- **No blocking postinstall.** `postinstall` only registers the bundle with
-  `--skip-engine`, so `npm install` never stalls on the engine.
+- **No blocking postinstall.** `postinstall` is a no-op safety check: it never
+  links, downloads, or fails `npm install`. Run `node scripts/install.mjs`
+  yourself to fetch the engine and register the bundle.
 - **One explicit engine step.** Running `node scripts/install.mjs` downloads
   `vhcu-engine-1.1.2.zip` (~91 MB; ~239 MB unpacked), verifies its pinned
   SHA-256, and unpacks it with a pure-Node ZIP32 reader before registration.
@@ -60,9 +61,9 @@ runtime and the new installer.
 ### Option A — npm / dsh-market (v1.1.2, current)
 
 `npm install dsh-vhcu` (or installing from dsh-market) ships **code only**: the
-npm package deliberately excludes `dist/` and `models/`. Its `postinstall` only
-registers the bundle (`--skip-engine`), so npm never blocks on a large download.
-Run once from the package directory:
+npm package deliberately excludes `dist/` and `models/`. Its `postinstall` is a
+no-op safety check and never fails npm install. Run once from the package
+directory to download the engine and register the bundle:
 
 ```bash
 node scripts/install.mjs
@@ -72,8 +73,18 @@ The installer downloads `vhcu-engine-1.1.2.zip` from GitHub Releases, verifies
 its pinned SHA-256, unpacks it with a pure-Node ZIP reader, checks
 `dist/vhcu-daemon/vhcu-daemon.exe`, and only then writes the profile
 registration. Mirrors/offline installs can point `VHCU_ENGINE_URL` at another
-zip and set `VHCU_ENGINE_SHA256` to pin it. Hear models remain a separate,
-on-demand download.
+zip and set `VHCU_ENGINE_SHA256` to pin it. The downloader honors
+`HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`; for slow GitHub access, point
+`VHCU_ENGINE_URL` at a mirror that serves the identical bytes:
+
+```powershell
+$env:VHCU_ENGINE_URL = "https://ghproxy.net/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.2/vhcu-engine-1.1.2.zip"
+$env:VHCU_ENGINE_SHA256 = "17500826295633677ff7bc978d23ee199a1cd48753bfe0722cad07af2852388f"
+node scripts/install.mjs
+```
+
+A local zip works too: `node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.2.zip"`.
+Hear models remain a separate, on-demand download.
 
 ### Option B — full zip (v1.1.1)
 
@@ -237,7 +248,7 @@ npm run test:py          # Python: daemon
 node scripts/install.mjs # register the plugin in the current profile
 ```
 
-Current baselines: Node 276/276, Python 273/273.
+Current baselines: Node 281/281, Python 273/273.
 
 ## Limitations
 

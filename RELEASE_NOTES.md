@@ -18,7 +18,7 @@ V1.1.2 makes the plugin installable as a code-only npm package:
   (`state.lastUiaFocus`).
 - Macro contract: `vhcu_run_macro` explicitly rejects inline `steps`; the macro
   editor closes from every subview.
-- Tests: Node 276/276, Python 273/273.
+- Tests: Node 281/281, Python 273/273.
 
 ---
 

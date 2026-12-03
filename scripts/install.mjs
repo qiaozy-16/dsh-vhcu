@@ -20,6 +20,7 @@ import {
   copyFileSync,
   existsSync,
   lstatSync,
+  mkdirSync,
   readFileSync,
   renameSync,
   realpathSync,
@@ -43,6 +44,7 @@ function parseArgs(argv) {
     uninstall: false,
     force: false,
     skipEngine: false,
+    noLink: false,
     engineUrl: '',
     engineSha256: '',
   };
@@ -53,12 +55,13 @@ function parseArgs(argv) {
     else if (arg === '--uninstall') args.uninstall = true;
     else if (arg === '--force') args.force = true;
     else if (arg === '--skip-engine') args.skipEngine = true;
+    else if (arg === '--no-link') args.noLink = true;
     else if (arg === '--engine-url') args.engineUrl = argv[++i] ?? '';
     else if (arg === '--engine-sha256') args.engineSha256 = argv[++i] ?? '';
     else if (arg === '--help' || arg === '-h') {
       console.log(
         'usage: node scripts/install.mjs [--profile desktop] [--dry-run] [--uninstall] [--force] ' +
-          '[--skip-engine] [--engine-url URL] [--engine-sha256 HEX]',
+          '[--skip-engine] [--no-link] [--engine-url URL] [--engine-sha256 HEX]',
       );
       process.exit(0);
     } else {
@@ -69,8 +72,9 @@ function parseArgs(argv) {
 }
 
 function fail(message) {
-  console.error(`[vhcu-install] ERROR ${message}`);
-  process.exit(1);
+  const error = new Error(message);
+  error.code = 'E_INSTALL';
+  throw error;
 }
 
 function readJson(path) {
@@ -103,11 +107,13 @@ function isLinkTo(path, target) {
 function createJunction(link, target) {
   // Node creates a real NTFS junction with type 'junction'; it needs no admin
   // rights and no shell (pwsh is not guaranteed on PATH for child processes).
+  mkdirSync(dirname(link), { recursive: true });
   symlinkSync(target, link, 'junction');
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  const postinstall = process.env.npm_lifecycle_event === 'postinstall';
   const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh');
   const profileDir = join(dshHome, 'profiles', args.profile);
   const pkgPath = join(profileDir, 'package.json');
@@ -185,6 +191,13 @@ async function main() {
     return;
   }
 
+  if (postinstall) {
+    console.log(
+      '[vhcu-install] npm postinstall: registration skipped; run `node scripts/install.mjs` manually.',
+    );
+    return;
+  }
+
   if (!enginePresent) {
     if (args.skipEngine) {
       console.warn(
@@ -201,6 +214,11 @@ async function main() {
         fail(`engine install failed; nothing was registered: ${error.message}`);
       }
     }
+  }
+
+  if (args.noLink) {
+    console.log('[vhcu-install] engine ready; registration skipped (--no-link).');
+    return;
   }
 
   let profileChanged = false;
@@ -239,6 +257,10 @@ async function main() {
 }
 
 main().catch((error) => {
+  if (process.env.npm_lifecycle_event === 'postinstall') {
+    console.warn(`[vhcu-install] postinstall skipped (non-fatal): ${error?.message ?? error}`);
+    process.exit(0);
+  }
   console.error(`[vhcu-install] ERROR ${error?.stack ?? error}`);
   process.exit(1);
 });

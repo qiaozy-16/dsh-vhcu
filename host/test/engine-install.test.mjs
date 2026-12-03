@@ -18,6 +18,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 
 import {
@@ -25,6 +26,7 @@ import {
   extractZip,
   installEngine,
   parseZipEntries,
+  proxyForUrl,
 } from '../../scripts/engine-install.mjs';
 
 const EOCD_SIG = 0x06054b50;
@@ -237,6 +239,67 @@ test('installEngine: a zip without the engine executable is rejected', async () 
   }
 });
 
+
+test('download: file:// copies a local engine zip', async () => {
+  const dir = tempDir();
+  try {
+    const source = join(dir, 'engine.zip');
+    const destination = join(dir, 'copied.zip');
+    writeFileSync(source, buildZip([{ name: 'dist/vhcu-daemon/vhcu-daemon.exe', data: 'EXE' }]));
+    const result = await downloadToFile(pathToFileURL(source).href, destination);
+    assert.equal(result.bytes, readFileSync(source).length);
+    assert.equal(readFileSync(destination).length, result.bytes);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('download: explicit proxy option is honored for http targets', async () => {
+  const dir = tempDir();
+  const payload = Buffer.from('proxied-engine');
+  const proxy = createServer((req, res) => {
+    assert.equal(req.url, 'http://engine.invalid/e.zip');
+    res.writeHead(200, { 'content-length': String(payload.length) });
+    res.end(payload);
+  });
+  try {
+    await new Promise((resolveListen) => proxy.listen(0, '127.0.0.1', resolveListen));
+    const { port } = proxy.address();
+    const destination = join(dir, 'proxied.zip');
+    await downloadToFile('http://engine.invalid/e.zip', destination, {
+      proxy: `http://127.0.0.1:${port}`,
+    });
+    assert.equal(readFileSync(destination).toString(), 'proxied-engine');
+  } finally {
+    proxy.closeAllConnections?.();
+    await new Promise((resolveClose) => proxy.close(resolveClose));
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('installEngine: file:// zip installs dist and logs the unzip step', async () => {
+  const dir = tempDir();
+  try {
+    const source = join(dir, 'engine.zip');
+    writeFileSync(source, buildZip([
+      { name: 'dist/vhcu-daemon/vhcu-daemon.exe', data: 'EXE' },
+      { name: 'dist/vhcu-daemon/_internal/a.dll', data: 'DLL', method: 8 },
+    ]));
+    const logs = [];
+    const result = await installEngine({
+      root: join(dir, 'root'),
+      url: pathToFileURL(source).href,
+      log: (line) => logs.push(line),
+      onProgress: () => {},
+    });
+    assert.equal(result.installed, true);
+    assert.ok(existsSync(join(dir, 'root', 'dist/vhcu-daemon/vhcu-daemon.exe')));
+    assert.ok(logs.some((line) => /Unzipping engine/.test(line)));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 test('installEngine: downloads, extracts and leaves dist ready', async () => {
   const dir = tempDir();
   const zip = buildZip([

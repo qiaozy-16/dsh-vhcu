@@ -21,9 +21,10 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { get as httpGet } from 'node:http';
-import { get as httpsGet } from 'node:https';
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { createInflateRaw } from 'node:zlib';
 
@@ -69,6 +70,53 @@ function createProgressPrinter(stream = process.stdout, label = 'Downloading eng
  * @param {{onProgress?: (done:number,total:number)=>void, timeoutMs?: number,
  *          redirects?: number, headers?: Record<string,string>}} [options]
  */
+export function proxyForUrl(target, override) {
+  const noProxy = String(process.env.NO_PROXY ?? process.env.no_proxy ?? '')
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  const host = target.hostname.toLowerCase();
+  if (
+    noProxy.includes('*') ||
+    noProxy.some((entry) => {
+      const clean = entry.replace(/^\./, '');
+      return host === clean || host.endsWith(`.${clean}`);
+    })
+  ) {
+    return null;
+  }
+
+  const raw =
+    override ||
+    (target.protocol === 'https:'
+      ? process.env.HTTPS_PROXY ||
+        process.env.https_proxy ||
+        process.env.HTTP_PROXY ||
+        process.env.http_proxy
+      : process.env.HTTP_PROXY || process.env.http_proxy);
+  if (!raw) return null;
+
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    throw new Error(`invalid proxy URL: ${raw}`);
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(`unsupported proxy protocol: ${parsed.protocol}`);
+  }
+  const auth = parsed.username
+    ? `Basic ${Buffer.from(
+        `${decodeURIComponent(parsed.username)}:${decodeURIComponent(parsed.password)}`,
+      ).toString('base64')}`
+    : null;
+  return { url: parsed, auth };
+}
+
+/**
+ * Download one URL to a file. Supports file://, GitHub redirects and the
+ * HTTPS_PROXY / HTTP_PROXY environment variables (HTTP CONNECT for https).
+ */
 export function downloadToFile(url, destination, options = {}) {
   const { onProgress = () => {}, timeoutMs = 120_000, redirects = 5 } = options;
   const headers = {
@@ -85,86 +133,202 @@ export function downloadToFile(url, destination, options = {}) {
       rejectDownload(error);
     };
 
-    const request = (currentUrl, remaining) => {
-      let parsed;
+    const handleResponse = (res, currentUrl) => {
+      const status = Number(res.statusCode) || 0;
+      if ([301, 302, 303, 307, 308].includes(status)) {
+        res.resume();
+        const location = res.headers.location;
+        if (!location) {
+          fail(new Error(`engine download redirect without Location (HTTP ${status})`));
+          return;
+        }
+        if (remainingState.redirects <= 0) {
+          fail(new Error('engine download redirected too many times'));
+          return;
+        }
+        remainingState.redirects -= 1;
+        request(new URL(location, currentUrl).toString());
+        return;
+      }
+      if (status !== 200) {
+        res.resume();
+        fail(new Error(`engine download failed: HTTP ${status} for ${currentUrl}`));
+        return;
+      }
+
+      const total = Number(res.headers['content-length']) || 0;
+      let done = 0;
+      const output = createWriteStream(destination);
+      const cleanup = () => {
+        try {
+          output.destroy();
+        } catch {
+          // ignore
+        }
+        try {
+          rmSync(destination, { force: true });
+        } catch {
+          // ignore
+        }
+      };
+      res.on('data', (chunk) => {
+        done += chunk.length;
+        onProgress(done, total);
+      });
+      res.on('error', (error) => {
+        cleanup();
+        fail(new Error(`engine download stream failed: ${error.message}`));
+      });
+      output.on('error', (error) => {
+        cleanup();
+        fail(new Error(`cannot write engine zip: ${error.message}`));
+      });
+      output.on('finish', () => {
+        if (settled) return;
+        settled = true;
+        resolveDownload({ bytes: done, total });
+      });
+      res.pipe(output);
+    };
+
+    const remainingState = { redirects };
+
+    const request = (currentUrl) => {
+      let target;
       try {
-        parsed = new URL(currentUrl);
+        target = new URL(currentUrl);
       } catch (error) {
         fail(new Error(`invalid engine URL: ${currentUrl} (${error.message})`));
         return;
       }
-      const getter = parsed.protocol === 'https:' ? httpsGet : parsed.protocol === 'http:' ? httpGet : null;
-      if (!getter) {
-        fail(new Error(`unsupported engine URL protocol: ${parsed.protocol}`));
-        return;
-      }
 
-      const req = getter(parsed, { headers }, (res) => {
-        const status = Number(res.statusCode) || 0;
-        if ([301, 302, 303, 307, 308].includes(status)) {
-          res.resume();
-          const location = res.headers.location;
-          if (!location) {
-            fail(new Error(`engine download redirect without Location (HTTP ${status})`));
-            return;
-          }
-          if (remaining <= 0) {
-            fail(new Error('engine download redirected too many times'));
-            return;
-          }
-          request(new URL(location, currentUrl).toString(), remaining - 1);
+      if (target.protocol === 'file:') {
+        let source;
+        try {
+          source = fileURLToPath(target);
+        } catch (error) {
+          fail(new Error(`invalid file URL: ${currentUrl} (${error.message})`));
           return;
         }
-        if (status !== 200) {
-          res.resume();
-          fail(new Error(`engine download failed: HTTP ${status} for ${currentUrl}`));
+        let total = 0;
+        try {
+          total = statSync(source).size;
+        } catch (error) {
+          fail(new Error(`cannot read engine file: ${error.message}`));
           return;
         }
-
-        const total = Number(res.headers['content-length']) || 0;
-        let done = 0;
+        let copied = 0;
+        const input = createReadStream(source);
         const output = createWriteStream(destination);
-        const cleanup = () => {
-          try {
-            output.destroy();
-          } catch {
-            // ignore
-          }
-          try {
-            rmSync(destination, { force: true });
-          } catch {
-            // ignore
-          }
-        };
-        res.on('data', (chunk) => {
-          done += chunk.length;
-          onProgress(done, total);
+        input.on('data', (chunk) => {
+          copied += chunk.length;
+          onProgress(copied, total);
         });
-        res.on('error', (error) => {
-          cleanup();
-          fail(new Error(`engine download stream failed: ${error.message}`));
+        input.on('error', (error) => {
+          output.destroy();
+          fail(new Error(`engine file read failed: ${error.message}`));
         });
         output.on('error', (error) => {
-          cleanup();
           fail(new Error(`cannot write engine zip: ${error.message}`));
         });
         output.on('finish', () => {
           if (settled) return;
           settled = true;
-          resolveDownload({ bytes: done, total });
+          resolveDownload({ bytes: copied, total });
         });
-        res.pipe(output);
-      });
+        input.pipe(output);
+        return;
+      }
 
-      req.setTimeout(timeoutMs, () => {
-        req.destroy(new Error(`engine download timed out after ${timeoutMs}ms`));
-      });
-      req.on('error', (error) => {
-        fail(new Error(`engine download failed: ${error.message}`));
+      const isHttps = target.protocol === 'https:';
+      const getter = isHttps ? httpsRequest : target.protocol === 'http:' ? httpRequest : null;
+      if (!getter) {
+        fail(new Error(`unsupported engine URL protocol: ${target.protocol}`));
+        return;
+      }
+
+      const arm = (req) => {
+        req.setTimeout(timeoutMs, () => {
+          req.destroy(new Error(`engine download timed out after ${timeoutMs}ms`));
+        });
+        req.on('error', (error) => {
+          fail(new Error(`engine download failed: ${error.message}`));
+        });
+        return req;
+      };
+
+      let proxy;
+      try {
+        proxy = proxyForUrl(target, options.proxy);
+      } catch (error) {
+        fail(error);
+        return;
+      }
+
+      if (!proxy) {
+        const direct = arm(getter(target, { headers }, (res) => handleResponse(res, currentUrl)));
+        direct.end();
+        return;
+      }
+
+      if (!isHttps) {
+        const proxyHeaders = { ...headers, host: target.host };
+        if (proxy.auth) proxyHeaders['proxy-authorization'] = proxy.auth;
+        const proxyRequest = proxy.url.protocol === 'https:' ? httpsRequest : httpRequest;
+        const viaProxy = arm(
+          proxyRequest(
+            {
+              host: proxy.url.hostname,
+              port: Number(proxy.url.port) || (proxy.url.protocol === 'https:' ? 443 : 80),
+              method: 'GET',
+              path: target.href,
+              headers: proxyHeaders,
+            },
+            (res) => handleResponse(res, currentUrl),
+          ),
+        );
+        viaProxy.end();
+        return;
+      }
+
+      // HTTPS through an HTTP(S) proxy uses CONNECT, then TLS on the raw socket.
+      const connectHeaders = { host: `${target.hostname}:${target.port || 443}` };
+      if (proxy.auth) connectHeaders['proxy-authorization'] = proxy.auth;
+      const proxyRequest = proxy.url.protocol === 'https:' ? httpsRequest : httpRequest;
+      const connect = arm(
+        proxyRequest({
+          host: proxy.url.hostname,
+          port: Number(proxy.url.port) || (proxy.url.protocol === 'https:' ? 443 : 80),
+          method: 'CONNECT',
+          path: `${target.hostname}:${target.port || 443}`,
+          headers: connectHeaders,
+        }),
+      );
+      connect.end();
+      connect.on('connect', (res, socket) => {
+        if (Number(res.statusCode) !== 200) {
+          socket.destroy();
+          fail(new Error(`proxy CONNECT failed: HTTP ${res.statusCode}`));
+          return;
+        }
+        const tunneled = httpsRequest(
+          {
+            host: target.hostname,
+            port: Number(target.port) || 443,
+            method: 'GET',
+            path: `${target.pathname}${target.search}`,
+            headers: { ...headers, host: target.host },
+            servername: target.hostname,
+            createConnection: () => socket,
+            agent: false,
+          },
+          (response) => handleResponse(response, currentUrl),
+        );
+        arm(tunneled);
       });
     };
 
-    request(url, redirects);
+    request(url);
   });
 }
 
@@ -362,6 +526,7 @@ export async function installEngine({
     return { installed: false, reason: 'engine-present', exe };
   }
 
+  mkdirSync(root, { recursive: true });
   const zipPath = join(root, `.vhcu-engine-${process.pid}.zip`);
   const staging = join(root, `.engine-staging-${process.pid}`);
   const printer =
@@ -395,7 +560,9 @@ export async function installEngine({
       log('[vhcu-install] warning: no engine SHA-256 configured; relying on HTTPS');
     }
 
+    log('[vhcu-install] Unzipping engine...');
     await extractZip(zipPath, staging);
+    log('[vhcu-install] engine unpacked; installing dist/...');
     const stagedExe = join(staging, 'dist', 'vhcu-daemon', 'vhcu-daemon.exe');
     if (!existsSync(stagedExe)) {
       throw new Error('engine zip did not contain dist/vhcu-daemon/vhcu-daemon.exe');
