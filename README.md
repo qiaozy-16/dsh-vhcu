@@ -72,18 +72,25 @@ node scripts/install.mjs
 The installer downloads `vhcu-engine-1.1.2.zip` from GitHub Releases, verifies
 its pinned SHA-256, unpacks it with a pure-Node ZIP reader, checks
 `dist/vhcu-daemon/vhcu-daemon.exe`, and only then writes the profile
-registration. Mirrors/offline installs can point `VHCU_ENGINE_URL` at another
-zip and set `VHCU_ENGINE_SHA256` to pin it. The downloader honors
-`HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`; for slow GitHub access, point
-`VHCU_ENGINE_URL` at a mirror that serves the identical bytes:
+registration. The downloader honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`.
+
+**Offline Engine Setup:** If `node scripts/install.mjs` hangs on downloading
+the 91MB engine, please download `vhcu-engine-1.1.2.zip` from GitHub Releases
+manually, extract it to the plugin root directory (ensure the `dist/` folder
+exists), and run the install script again. It will automatically detect the
+existing engine and skip downloading.
+
+**Mirror Support:** For users with restricted network access to GitHub, set
+the `VHCU_ENGINE_URL` environment variable before running the install script:
 
 ```powershell
-$env:VHCU_ENGINE_URL = "https://ghproxy.net/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.2/vhcu-engine-1.1.2.zip"
-$env:VHCU_ENGINE_SHA256 = "17500826295633677ff7bc978d23ee199a1cd48753bfe0722cad07af2852388f"
+$env:VHCU_ENGINE_URL="https://ghfast.top/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.2/vhcu-engine-1.1.2.zip"
 node scripts/install.mjs
 ```
 
-A local zip works too: `node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.2.zip"`.
+When using a mirror, also set `VHCU_ENGINE_SHA256` to the official digest so
+the downloaded bytes are verified. A local zip works too:
+`node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.2.zip"`.
 
 If Node reports `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (corporate TLS inspection),
 run `node --use-system-ca scripts/install.mjs`, or point `VHCU_ENGINE_CA` /
