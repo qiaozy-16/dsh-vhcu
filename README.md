@@ -81,25 +81,6 @@ frame timestamps, and readback are checked on every path.
 - **Recording and self-growth** are opt-in; inline `steps` are rejected on
   purpose so every executable macro is saved, auditable, and reusable.
 
-## Benchmark & Evaluation
-
-VHCU is honest about being a specialist, not a general CUA. This is an internal
-engineering review, not a third-party benchmark; no OSWorld/WindowsAgentArena
-number is claimed. Current suites: **Node 282/282, Python 273/273**.
-
-| Dimension | Score | Note |
-|---|---:|---|
-| Input Safety | **9.0 / 10** | Fail-closed guards, click-before-type, zero resident hooks |
-| Action Space | **8.5 / 10** | Physical / Virtual / UIA injection, window-level capture |
-| Engineering | **8.0 / 10** | Contract tests, strict error codes, crash recovery |
-| Perception | **3.0 / 10** | Pure pixel + UIA; OCR/local vision are V1.2 work |
-| Ecosystem | **2.0 / 10** | DSH exclusive, Windows only |
-
-The scores are deliberately lopsided. VHCU is strong exactly where generic
-computer-use stacks are weak today: refusing unsafe actions, surviving a dead
-daemon, and driving real Windows surfaces. It is weak where model-centric CUA
-products are strong: semantic perception, token efficiency, and portability.
-
 ## Installation
 
 | Channel | Version | Artifact |
@@ -164,6 +145,12 @@ Hear models remain a separate, on-demand download.
 
 ### Option C — build from source (developers)
 
+The complete toolchain lives in [Development](#development): it produces
+`dist/vhcu-daemon/vhcu-daemon.exe` and then runs `scripts/install.mjs`.
+Use this path when you want the daemon compiled locally instead of downloaded.
+
+## Development
+
 Requirements: Windows 10/11 x64, Node.js ≥ 20, Python 3.11–3.13, and a working
 MSVC build environment for optional native modules.
 
@@ -180,25 +167,33 @@ pyinstaller --clean --noconfirm vision/vhcu_daemon.spec
 node scripts/install.mjs
 ```
 
-What each step does:
+Step by step:
 
-- `npm install` installs the Node host/client dependencies and the optional
-  `uiohook-napi` native module;
-- the venv holds the Python daemon's capture/input/whisper dependencies;
-- `pyinstaller --clean ...` produces `dist/vhcu-daemon/` (onedir);
-- `install.mjs` detects that engine, verifies the executable, and registers the
-  plugin in the DSH profile.
+1. `npm install` installs the Node host/client dependencies and the optional
+   `uiohook-napi` native module.
+2. The venv holds the Python daemon's capture/input/whisper dependencies.
+3. `pyinstaller --clean --noconfirm vision/vhcu_daemon.spec` produces the
+   onedir engine at `dist/vhcu-daemon/vhcu-daemon.exe`.
+4. `node scripts/install.mjs` detects that engine, verifies the executable, and
+   registers the plugin in the DSH profile.
 
-For a fast development loop you can skip PyInstaller and run the daemon from
-source: point `VHCU_PYTHON` at the venv's `python.exe`; VHCU uses the live
-`vision/vhcu_daemon` tree from a Git checkout.
+For a fast development loop, skip PyInstaller and run the daemon from source:
 
-Run the suites before shipping:
+```powershell
+$env:VHCU_PYTHON = (Resolve-Path .venv\Scripts\python.exe).Path
+node scripts/install.mjs --skip-engine
+```
+
+A Git checkout always prefers the live `vision/vhcu_daemon` tree, so no
+`dist/` is required while iterating. Run the suites before shipping:
 
 ```bash
 npm test          # contract + Node host
 npm run test:py   # Python daemon
 ```
+
+Current baselines: **Node 282/282, Python 273/273**. `npm pack` builds the
+code-only npm tarball; `pyinstaller --clean` rebuilds the engine asset.
 
 ## Architecture & Safety
 
@@ -239,6 +234,25 @@ the signed URL. Screen text, UIA names, and transcripts are wrapped in
 type focus binding, idle guards on all click paths, per-action takeover checks,
 destructive confirmation, and recycle-bin deletion. New features are expected
 to pass through the same envelope, not around it.
+
+## Engineering Self-Assessment
+
+Measured against **v1.1.2** (Node 282/282, Python 273/273). This is an internal
+engineering review, not a third-party benchmark; no OSWorld/WindowsAgentArena
+number is claimed.
+
+| Dimension | Score | Note |
+|---|---:|---|
+| Input Safety | **9.0 / 10** | Fail-closed guards, click-before-type, zero resident hooks |
+| Action Space | **8.5 / 10** | Physical / Virtual / UIA injection, window-level capture |
+| Engineering | **8.0 / 10** | Contract tests, strict error codes, crash recovery |
+| Perception | **3.0 / 10** | Pure pixel + UIA (OCR/Local Vision coming in V1.2) |
+| Ecosystem | **2.0 / 10** | DSH exclusive, Windows only |
+
+The scores are deliberately lopsided. VHCU is strong exactly where generic
+computer-use stacks are weak today: refusing unsafe actions, surviving a dead
+daemon, and driving real Windows surfaces. It is weak where model-centric CUA
+products are strong: semantic perception, token efficiency, and portability.
 
 ## Limitations & License
 
