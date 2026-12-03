@@ -74,11 +74,11 @@ its pinned SHA-256, unpacks it with a pure-Node ZIP reader, checks
 `dist/vhcu-daemon/vhcu-daemon.exe`, and only then writes the profile
 registration. The downloader honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`.
 
-**Offline Engine Setup:** If `node scripts/install.mjs` hangs on downloading
-the 91MB engine, please download `vhcu-engine-1.1.2.zip` from GitHub Releases
-manually, extract it to the plugin root directory (ensure the `dist/` folder
-exists), and run the install script again. It will automatically detect the
-existing engine and skip downloading.
+**Offline Engine Setup:** If `node scripts/install.mjs` is extremely slow or
+fails while downloading the 91MB engine, download `vhcu-engine-1.1.2.zip` from
+GitHub Releases manually, extract it to the plugin root directory (ensure the
+`dist/` folder exists), and run the install script again. It will automatically
+detect the existing engine and skip downloading.
 
 **Mirror Support:** For users with restricted network access to GitHub, set
 the `VHCU_ENGINE_URL` environment variable before running the install script:
