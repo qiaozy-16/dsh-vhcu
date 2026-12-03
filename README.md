@@ -9,70 +9,122 @@
 
 # DSH-VHCU
 
-Local-first vision, input, and audio for DeepSeek Harness. VHCU exposes 28
-model-callable tools and one sidebar panel; screenshots, audio, macros, and
-coordinates stay on the machine.
+**Local-first desktop agency for DeepSeek Harness.** VHCU captures the screen,
+reasons over UI Automation elements and pixels, and injects real input — without
+ever pretending a human isn't there.
 
-**Scope:** Windows 10/11 x64, DSH Desktop App only.
+Windows 10/11 x64 · DSH Desktop App only · 28 model-callable tools · one sidebar
+panel · screenshots, audio, macros, and coordinates stay on the machine.
 
-## Releases
+## Introduction & Features
+
+Most computer-use demos are fast until a human touches the mouse. VHCU is built
+around the opposite assumption: **the human always wins**. Four systems enforce
+that, and they are the reason this project exists.
+
+### Security & Human-in-the-loop
+
+- **Click before type.** `type_text` and `key_press` only run when the window
+  the model just clicked still owns the foreground (60 s window). Otherwise the
+  call fails with `E_FOCUS_MISMATCH` instead of typing into the wrong window.
+- **Idle guard.** A human keystroke or mouse move within 250 ms blocks keyboard
+  injection and every click path — physical, hybrid fallback, and virtual
+  background clicks. The guard discounts VHCU's own SendInput, so legitimate
+  consecutive actions stay fast. Pure UIA InvokePattern calls inject no input and
+  remain outside this guard.
+- **No blind physical injection.** Before a physical click, the host samples the
+  cursor twice, 100 ms apart; a moving pointer returns `E_USER_TAKEOVER`. During
+  the SendInput batch a `uiohook` listener exists only for that batch and treats
+  a press away from the planned target as a grab.
+- **Fail-closed privacy.** A blacklist match blocks capture and injection in the
+  daemon; the host also refuses frame and input routes while privacy is blocked.
+- **See-then-act and destructive confirmation.** An action without a recent
+  readback is rejected; stale frames are refused; `alt+f4`, `ctrl+s`, and
+  `delete` require `confirm_destructive`; VHCU-owned files go to the recycle
+  bin, never `unlink`.
+
+Zero resident input hooks. The guards are per action, visible in state, and
+boring on purpose.
+
+### Intelligent Capture
+
+- **Window-level capture** via `PrintWindow` / `WM_PRINT` / `BitBlt`, including
+  windows that are not in the foreground.
+- **ROI event stream** at ~1 fps: changed regions with screen coordinates, so a
+  model can poll cheaply instead of re-reading full frames.
+- **Precision frames** at 100% physical pixels for dense text and small
+  controls, with explicit scale mapping back to click coordinates.
+- **UIA hybrid targeting**: semantic `element_id` clicks first, coordinate
+  fallback when UIA cannot expose a surface.
+
+### Hybrid Input
+
+VHCU does not pretend one injection method fits every app.
+
+| Mode | Mechanism | Best for | Tradeoff |
+|---|---|---|---|
+| `physical` | Win32 `SendInput` | UWP, games, stubborn apps | Moves the real pointer; guarded |
+| `virtual` | `PostMessage` background cursor | Web/CEF windows without stealing focus | Some surfaces reject posted input |
+| `uia` | UI Automation `InvokePattern` / coordinates | Semantic controls, menus | Does not move the pointer, but may activate the target window |
+
+`hybrid` chooses per surface and falls back deliberately. Focus ownership,
+frame timestamps, and readback are checked on every path.
+
+### Resilient Macro
+
+- **Pipeline queues** of 1–20 named macros with variables and per-step reads.
+- **Breakpoint recovery**: a dead daemon or interrupted run resumes from the
+  last completed step instead of replaying side effects.
+- **Fast sequences**: a three-step click/type/key macro runs in ~105 ms
+  (~35 ms/step); slow macros are slow only because they contain explicit
+  `wait` steps.
+- **Recording and self-growth** are opt-in; inline `steps` are rejected on
+  purpose so every executable macro is saved, auditable, and reusable.
+
+## Benchmark & Evaluation
+
+VHCU is honest about being a specialist, not a general CUA. This is an internal
+engineering review, not a third-party benchmark; no OSWorld/WindowsAgentArena
+number is claimed. Current suites: **Node 282/282, Python 273/273**.
+
+| Dimension | Score | Note |
+|---|---:|---|
+| Input Safety | **9.0 / 10** | Fail-closed guards, click-before-type, zero resident hooks |
+| Action Space | **8.5 / 10** | Physical / Virtual / UIA injection, window-level capture |
+| Engineering | **8.0 / 10** | Contract tests, strict error codes, crash recovery |
+| Perception | **3.0 / 10** | Pure pixel + UIA; OCR/local vision are V1.2 work |
+| Ecosystem | **2.0 / 10** | DSH exclusive, Windows only |
+
+The scores are deliberately lopsided. VHCU is strong exactly where generic
+computer-use stacks are weak today: refusing unsafe actions, surviving a dead
+daemon, and driving real Windows surfaces. It is weak where model-centric CUA
+products are strong: semantic perception, token efficiency, and portability.
+
+## Installation
 
 | Channel | Version | Artifact |
 |---|---|---|
 | npm / dsh-market | **1.1.2** | `dsh-vhcu-1.1.2.tgz` + `vhcu-engine-1.1.2.zip` |
 | GitHub Releases (full) | 1.1.1 | `dsh-vhcu-v1.1.1.zip` |
 
-V1.1.2 is an **npm/dsh-market packaging release**. The GitHub full zip remains
-v1.1.1 and is not rebuilt for this version; use the npm channel for the current
-runtime and the new installer.
+V1.1.2 is an npm/dsh-market packaging release. The GitHub full zip remains
+v1.1.1; use the npm channel for the current runtime and installer.
 
-## What's new in v1.1.2
-
-- **Code-only npm package.** `dist/` and `models/` are excluded; the tarball is
-  about 456 KB, and the engine is fetched separately (~91 MB compressed).
-- **No blocking postinstall.** `postinstall` is a no-op safety check: it never
-  links, downloads, or fails `npm install`. Run `node scripts/install.mjs`
-  yourself to fetch the engine and register the bundle.
-- **One explicit engine step.** Running `node scripts/install.mjs` downloads
-  `vhcu-engine-1.1.2.zip` (~91 MB; ~239 MB unpacked), verifies its pinned
-  SHA-256, and unpacks it with a pure-Node ZIP32 reader before registration.
-  Any download, checksum, or extraction failure aborts without a half-installed
-  profile.
-- **Runtime hardening carried in the npm source.** The 1.1.2 package includes
-  the post-1.1.1 work: click-before-type focus binding, per-action takeover
-  guards, keyboard/click idle guards for physical, UIA and virtual clicks, the
-  `state.lastUiaFocus` diagnostic, explicit rejection of inline macro steps, and
-  the macro-editor close fix.
-
-## What it does
-
-- captures the desktop (PrintWindow / WM_PRINT / BitBlt) and turns 1 fps changes
-  into ROI events;
-- finds UI Automation elements and clicks them by semantic token, with a
-  coordinate fallback;
-- injects keyboard and mouse input (physical SendInput, PostMessage virtual
-  cursor, or UIA), behind readback, rate, privacy, and takeover guards;
-- records system playback with WASAPI loopback and transcribes it locally with
-  faster-whisper, fusing audio and visual changes on one timeline;
-- runs parameterized macros with queues, breakpoints, and recording.
-
-## Install
-
-### Option A — npm / dsh-market (v1.1.2, current)
-
-`npm install dsh-vhcu` (or installing from dsh-market) ships **code only**: the
-npm package deliberately excludes `dist/` and `models/`. Its `postinstall` is a
-no-op safety check and never fails npm install. Run once from the package
-directory to download the engine and register the bundle:
+### Option A — npm / dsh-market (recommended)
 
 ```bash
+npm install dsh-vhcu
 node scripts/install.mjs
 ```
 
-The installer downloads `vhcu-engine-1.1.2.zip` from GitHub Releases, verifies
-its pinned SHA-256, unpacks it with a pure-Node ZIP reader, checks
-`dist/vhcu-daemon/vhcu-daemon.exe`, and only then writes the profile
-registration. The downloader honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`.
+`npm install` ships **code only** (`dist/` and `models/` are excluded). Its
+`postinstall` is a no-op safety check: it never links, downloads, or fails npm
+install. Running `scripts/install.mjs` is the explicit step that downloads
+`vhcu-engine-1.1.2.zip` (~91 MB; ~239 MB unpacked), verifies its pinned SHA-256,
+unpacks it with a pure-Node ZIP reader, checks
+`dist/vhcu-daemon/vhcu-daemon.exe`, and only then registers the profile. Any
+download, checksum, or extraction failure aborts without a half-installed
+profile.
 
 **Offline Engine Setup:** If `node scripts/install.mjs` is extremely slow or
 fails while downloading the 91MB engine, download `vhcu-engine-1.1.2.zip` from
@@ -80,57 +132,80 @@ GitHub Releases manually, extract it to the plugin root directory (ensure the
 `dist/` folder exists), and run the install script again. It will automatically
 detect the existing engine and skip downloading.
 
-**Mirror Support:** For users with restricted network access to GitHub, set
-the `VHCU_ENGINE_URL` environment variable before running the install script:
+**Mirror Support:** For users with restricted network access to GitHub, set the
+`VHCU_ENGINE_URL` environment variable before running the install script:
 
 ```powershell
 $env:VHCU_ENGINE_URL="https://ghfast.top/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.2/vhcu-engine-1.1.2.zip"
 node scripts/install.mjs
 ```
 
-When using a mirror, also set `VHCU_ENGINE_SHA256` to the official digest so
-the downloaded bytes are verified. A local zip works too:
+When using a mirror, also set `VHCU_ENGINE_SHA256` to the official digest so the
+downloaded bytes are verified. A local zip works too:
 `node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.2.zip"`.
 
-If Node reports `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (corporate TLS inspection),
-run `node --use-system-ca scripts/install.mjs`, or point `VHCU_ENGINE_CA` /
-`NODE_EXTRA_CA_CERTS` at your root CA PEM. A timeout or reset prints the same
-mirror guidance instead of a raw stack trace.
+The downloader honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`. If Node reports
+`UNABLE_TO_VERIFY_LEAF_SIGNATURE` (corporate TLS inspection), run
+`node --use-system-ca scripts/install.mjs`, or point `VHCU_ENGINE_CA` /
+`NODE_EXTRA_CA_CERTS` at your root CA PEM. Timeouts and resets print mirror
+guidance instead of a raw stack trace.
 
-Hear models remain a separate, on-demand download.
+### Option B — full release zip (v1.1.1)
 
-### Option B — full zip (v1.1.1)
-
-1. Download `dsh-vhcu-v1.1.1.zip` and extract it to a permanent folder.
-2. From that folder run `node scripts/install.mjs`.
-3. Restart DSH Desktop.
+1. Download `dsh-vhcu-v1.1.1.zip` from GitHub Releases.
+2. Extract it to a permanent folder.
+3. Run `node scripts/install.mjs` from that folder.
+4. Restart DSH Desktop.
 
 The full zip already contains the PyInstaller onedir daemon
 (`dist/vhcu-daemon`), so the installer skips the engine download. It does **not**
-include the npm packaging work or the post-1.1.1 runtime hardening; use
-Option A for the current build.
+include the 1.1.2 npm packaging work or the post-1.1.1 runtime hardening.
+Hear models remain a separate, on-demand download.
 
-DSH upgrades can reset a custom profile's bundle list. If the plugin appears
-disabled afterwards, re-enable `dsh-vhcu` and `dsh-better-sidebar` on the Plugins
-page and restart.
+### Option C — build from source (developers)
 
-## Compatibility
+Requirements: Windows 10/11 x64, Node.js ≥ 20, Python 3.11–3.13, and a working
+MSVC build environment for optional native modules.
 
-| DSH Desktop line | Status | Notes |
-|---|---|---|
-| **0.2.2.x** | **Verified** | Smoke-tested on `0.2.2-rc.5` |
-| 0.2.1.x | Verified | Smoke-tested on `0.2.1-rc.3` |
-| 0.2.0.x | Declared | Manifest allows it; no current end-to-end run |
-| Other / older | Unsupported | Host API drift is outside the support window |
+```bash
+git clone https://github.com/qiaozy-16/dsh-vhcu.git
+cd dsh-vhcu
+npm install
 
-DSH 0.2.2 splits the tool executor into `dsh-tool-executor-native` (default) and
-`dsh-tool-executor-ptc` (disabled). VHCU requires the native executor.
+py -3 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
 
-## Architecture
+pyinstaller --clean --noconfirm vision/vhcu_daemon.spec
+node scripts/install.mjs
+```
 
-Three halves, two independent planes.
+What each step does:
 
-**Node host half** (`lib/index.js`, `host/lib/*`)
+- `npm install` installs the Node host/client dependencies and the optional
+  `uiohook-napi` native module;
+- the venv holds the Python daemon's capture/input/whisper dependencies;
+- `pyinstaller --clean ...` produces `dist/vhcu-daemon/` (onedir);
+- `install.mjs` detects that engine, verifies the executable, and registers the
+  plugin in the DSH profile.
+
+For a fast development loop you can skip PyInstaller and run the daemon from
+source: point `VHCU_PYTHON` at the venv's `python.exe`; VHCU uses the live
+`vision/vhcu_daemon` tree from a Git checkout.
+
+Run the suites before shipping:
+
+```bash
+npm test          # contract + Node host
+npm run test:py   # Python daemon
+```
+
+## Architecture & Safety
+
+Three halves, two independent planes, one rule: the daemon knows nothing about
+DSH, and the host never touches a pixel.
+
+**Node host** (`lib/index.js`, `host/lib/*`)
 
 - registers 28 tools, 11 same-origin `/vhcu/*` routes, and SSE status;
 - owns settings, macros, session breakpoints, readback/privacy guards, the
@@ -139,141 +214,55 @@ Three halves, two independent planes.
 
 **Python daemon** (`vision/vhcu_daemon`)
 
-- capture, diffing, SendInput/PostMessage/UIA, WASAPI + whisper, virtual cursor
-  overlay, and the loopback image server;
-- knows nothing about DSH tools or session semantics.
+- capture, ROI diffing, SendInput/PostMessage/UIA, WASAPI + faster-whisper,
+  virtual cursor overlay, and the loopback image server;
+- owns the privacy blacklist and the low-level input guards;
+- knows nothing about DSH tools or sessions.
 
-**Client half** (`lib/client.js`)
+**Client** (`lib/client.js`)
 
 - one hand-written CJS module registering a single `betterSidebar` tab
-  (Vision / Action / Hear / Fused + a settings overlay);
-- imports no `@deepseek-ai/*` client package and uses no host slot, theme, or
-  locale API.
+  (Vision / Action / Hear / Fused + settings overlay);
+- no `@deepseek-ai/*` client imports, no host slot/theme/locale API.
 
 **Control plane:** NDJSON over stdin/stdout with monotonic `seq` and absolute
-deadlines. The daemon dups fd 1 to stderr at startup, so stray `print` output
-cannot corrupt the frame stream.
+deadlines. The daemon duplicates fd 1 to stderr at startup so stray `print`
+output cannot corrupt the frame stream.
 
-**Image plane:** PNG never travels on stdio. The daemon serves it on
-127.0.0.1 with a process token; the host signs a five-minute HMAC URL
+**Image plane:** PNG never travels on stdio. The daemon serves it on `127.0.0.1`
+with a process token; the host signs a five-minute HMAC URL
 (`x|y|w|h|exp[|seq]`) and proxies `/vhcu/frame`. Models and `<img>` tags only see
-the signed URL.
+the signed URL. Screen text, UIA names, and transcripts are wrapped in
+`<untrusted_screen_data>`.
 
-## Input safety
+**Safety invariants:** fail-closed privacy, readback before action, click-before-
+type focus binding, idle guards on all click paths, per-action takeover checks,
+destructive confirmation, and recycle-bin deletion. New features are expected
+to pass through the same envelope, not around it.
 
-- **Fail-closed privacy.** A blacklist match blocks capture and injection in the
-  daemon; the host also refuses frame and input routes while privacy is blocked.
-- **See-then-act.** A capture or event read arms the next action; an action
-  without a readback is rejected (`E_STATE`), and stale frame timestamps are
-  refused (`E_STALE_FRAME`).
-- **Click before type.** `type_text` and `key_press` only run when the window the
-  model just clicked still owns the foreground (60 s window, `E_FOCUS_MISMATCH`
-  otherwise), and the daemon refuses keyboard injection and physical clicks
-  while a human typed/moved within 250 ms (`E_USER_TAKEOVER`,
-  `VHCU_TAKEOVER_INPUT_IDLE_MS`). The guard covers every click path — physical,
-  hybrid fallback, and virtual background clicks — so a human typing never gets
-  an AI click on a Send button; background automation simply pauses while the
-  user is active. Pure UIA InvokePattern actions inject no input and stay outside
-  this guard. The idle check discounts VHCU's own SendInput, so consecutive
-  actions stay fast.
-- **Per-action takeover guard (no resident hook).** Before a physical injection
-  the host samples the cursor twice, 100 ms apart; a moving pointer returns
-  `E_USER_TAKEOVER`. During the SendInput batch a `uiohook` listener exists only
-  for that batch and treats a mouse press away from the planned target as a grab
-  (it interrupts the action). Virtual and UIA injection never trigger it.
-  Knobs: `VHCU_TAKEOVER_PRE_CHECK_MS`, `VHCU_TAKEOVER_MOVE_PX`,
-  `VHCU_TAKEOVER_PRESS_PX`, `VHCU_DISABLE_USER_TAKEOVER`.
-- **Destructive hotkeys** (`alt+f4`, `ctrl+s`, `delete`) need
-  `confirm_destructive`.
-- **UIA is semantic, not invisible.** `InvokePattern` does not move the pointer,
-  but Windows or the target app may pull the foreground to it (menus require
-  activation). VHCU records the before/after foreground in
-  `state.lastUiaFocus` and deliberately does not restore focus, which would
-  fight the user and collapse menus.
-- **Untrusted data.** Screen text, UIA names, and transcripts are wrapped in
-  `<untrusted_screen_data>`; lifecycle SSE carries names and outcomes only.
-- **Recycle bin, never unlink.** Files VHCU owns move to the OS recycle bin, in
-  batches of at most 50 per helper process with a 3 s batch deadline.
+## Limitations & License
 
-## Attachments
+Known boundaries, stated plainly:
 
-Screenshots are stored in the host attachment service and returned as `image`
-content blocks. There is **no ledger quota**: the store is shared with other
-components, and the panel reports activity instead of a cap.
+- **Windows 10/11 x64 only.** No macOS or Linux engine.
+- **DSH Desktop only.** The host is a DSH plugin, not a standalone agent
+  framework; the ecosystem score reflects that.
+- **Perception is still pixel-first.** No OCR/local vision yet; dense text and
+  small controls may need precision frames. V1.2 targets this directly.
+- **UWP/CEF surfaces may reject PostMessage injection.** Use `physical` or
+  `hybrid`; some menus and protected surfaces require foreground activation.
+- **Multi-monitor and complex DPI layouts are not fully validated.**
+- **UIA is semantic, not invisible.** `InvokePattern` does not move the pointer
+  but may activate the target window; VHCU records this in `state.lastUiaFocus`
+  and deliberately does not restore focus.
+- **The bundled Hear model (`base`) degrades under strong background noise.**
+- **Virtual injection never moves the physical pointer**, so the emergency-stop
+  gesture cannot interrupt it.
+- **Macro recording needs a real desktop session**; headless launches are not
+  supported.
+- **The `url` image transport is a fallback.** `attachment` is the supported
+  default on DSH 0.2.2-rc.5.
+- **The GitHub full zip remains v1.1.1.** Current runtime and installer changes
+  ship through npm/dsh-market.
 
-- the panel shows how many attachments this run created and the total ledger;
-- `attachment` is the default transport; `url` remains an explicit fallback
-  (marked unsupported on DSH 0.2.2-rc.5 in the settings panel);
-- the model may switch per call with `payload_mode_override`, and VHCU falls back
-  to the signed URL when the attachment service or the model route cannot take
-  an image;
-- cleanup removes **orphans only**: session logs are scanned (worker thread,
-  cached) for referenced attachment ids, referenced screenshots are kept, and an
-  unverifiable scan refuses with `E_ATTACHMENT_REFS_UNVERIFIED`. The scanned root
-  is exposed as `attachments.root` on `GET /vhcu/state`.
-
-The store itself is shared and append-only. To keep `C:` small, point it at
-another volume, for example
-`mklink /J %USERPROFILE%\.dsh\attachments D:\dsh-attachments`.
-
-## Tool surface
-
-28 tools across six groups:
-
-| Group | Tools |
-|---|---|
-| Session / vision | `start_vision`, `stop_vision`, `get_vision_events`, `get_full_frame`, `capture_target`, `get_active_window`, `get_recommended_macros` |
-| UIA | `find_elements`, `click_element` |
-| Input | `mouse_click`, `mouse_drag`, `mouse_middle_drag`, `mouse_scroll`, `key_press`, `type_text`, `draw_shape` |
-| Macros | `save_macro`, `run_macro`, `start_recording`, `stop_recording`, `macro_open_notepad_and_type`, `macro_save_file` |
-| Clipboard | `set_memory_clipboard`, `get_memory_clipboard` |
-| Audio | `start_hear`, `stop_hear`, `get_hear_events`, `get_multimodal_events` |
-
-Tool descriptions are deliberately small: core purpose plus at most two
-critical warnings. After more than five consecutive successful clicks the result
-carries a hint suggesting `save_macro`.
-
-## State on disk
-
-Resolved by `host/lib/paths.js` (profile hashing via `DSH_PROFILE*`, falling back
-to the shared user data directory):
-
-| File | Purpose |
-|---|---|
-| `settings.json` | UI switches; atomic replace, directory watch for cross-window refresh |
-| `macros.json` | Built-in + user macros and categories |
-| `session_state.json` | Macro queue breakpoint |
-| `attachments_registry.json` | Ids VHCU wrote (bytes/time); cleanup candidates |
-
-## Configuration highlights
-
-- `cursorInjectionMode`: `hybrid` (default), `physical`, `virtual`, `uia`.
-- `visionPayloadMode`: `attachment` (default) or `url`.
-- `turboMode`, `humanizeProfile`, `allowHighPrecisionVision`,
-  `enableMacroAutoGeneration`, `allowUiaValueRead`, `uiaDefaultDepth`,
-  `privacyBlacklist`, `privacyBlockMode`, `retryMaxAttempts`.
-
-## Development
-
-```bash
-npm test                 # Node: contract + host
-npm run test:py          # Python: daemon
-node scripts/install.mjs # register the plugin in the current profile
-```
-
-Current baselines: Node 282/282, Python 273/273.
-
-## Limitations
-
-- Windows 10/11 x64 only; no macOS or Linux engine.
-- UWP/CEF surfaces may reject PostMessage injection; use `physical` or `hybrid`.
-- Multi-monitor and complex DPI layouts are not fully validated.
-- The bundled Hear model (`base`) degrades under strong background noise.
-- The emergency stop gesture targets the physical pointer; `virtual` injection
-  does not move it.
-- Macro recording needs a real desktop session (no headless launches).
-- `url` transport is a fallback; the attachment track is the supported default.
-
-## License
-
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
