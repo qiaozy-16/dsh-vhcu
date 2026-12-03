@@ -84,6 +84,12 @@ node scripts/install.mjs
 ```
 
 A local zip works too: `node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.2.zip"`.
+
+If Node reports `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (corporate TLS inspection),
+run `node --use-system-ca scripts/install.mjs`, or point `VHCU_ENGINE_CA` /
+`NODE_EXTRA_CA_CERTS` at your root CA PEM. A timeout or reset prints the same
+mirror guidance instead of a raw stack trace.
+
 Hear models remain a separate, on-demand download.
 
 ### Option B — full zip (v1.1.1)
@@ -248,7 +254,7 @@ npm run test:py          # Python: daemon
 node scripts/install.mjs # register the plugin in the current profile
 ```
 
-Current baselines: Node 281/281, Python 273/273.
+Current baselines: Node 282/282, Python 273/273.
 
 ## Limitations
 

@@ -15,6 +15,7 @@ import {
   existsSync,
   mkdirSync,
   openSync,
+  readFileSync,
   readSync,
   renameSync,
   rmSync,
@@ -70,6 +71,42 @@ function createProgressPrinter(stream = process.stdout, label = 'Downloading eng
  * @param {{onProgress?: (done:number,total:number)=>void, timeoutMs?: number,
  *          redirects?: number, headers?: Record<string,string>}} [options]
  */
+function loadCa() {
+  const caPath = String(process.env.VHCU_ENGINE_CA || process.env.NODE_EXTRA_CA_CERTS || '').trim();
+  if (!caPath) return undefined;
+  try {
+    return readFileSync(caPath);
+  } catch (error) {
+    throw new Error(`cannot read CA file ${caPath}: ${error.message}`);
+  }
+}
+
+export function explainDownloadError(error, url = '') {
+  const detail = `${error?.code ?? ''} ${error?.message ?? ''}`;
+  if (/CERT|TLS|SSL|UNABLE_TO_VERIFY|SELF_SIGNED|ERR_TLS/i.test(detail)) {
+    return Object.assign(
+      new Error(
+        'TLS certificate verification failed while downloading the engine. ' +
+          'A corporate TLS proxy may be intercepting GitHub. Run ' +
+          '`node --use-system-ca scripts/install.mjs`, set VHCU_ENGINE_CA or ' +
+          'NODE_EXTRA_CA_CERTS to your root CA PEM, or set VHCU_ENGINE_URL to a mirror.',
+      ),
+      { code: error?.code, cause: error },
+    );
+  }
+  if (/ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|EPIPE|socket hang up|timed out/i.test(detail)) {
+    return Object.assign(
+      new Error(
+        `Engine download was interrupted (${error?.code ?? error?.message ?? 'network error'}). ` +
+          'Check the network/proxy, or set VHCU_ENGINE_URL to a mirror ' +
+          '(for example a ghproxy URL) and VHCU_ENGINE_SHA256 to the official digest.',
+      ),
+      { code: error?.code, cause: error },
+    );
+  }
+  return error;
+}
+
 export function proxyForUrl(target, override) {
   const noProxy = String(process.env.NO_PROXY ?? process.env.no_proxy ?? '')
     .split(',')
@@ -124,6 +161,13 @@ export function downloadToFile(url, destination, options = {}) {
     accept: '*/*',
     ...(options.headers ?? {}),
   };
+
+  let ca;
+  try {
+    ca = loadCa();
+  } catch (error) {
+    return Promise.reject(explainDownloadError(error, url));
+  }
 
   return new Promise((resolveDownload, rejectDownload) => {
     let settled = false;
@@ -266,7 +310,11 @@ export function downloadToFile(url, destination, options = {}) {
       }
 
       if (!proxy) {
-        const direct = arm(getter(target, { headers }, (res) => handleResponse(res, currentUrl)));
+        const direct = arm(
+          getter(target, { headers, ...(isHttps && ca ? { ca } : {}) }, (res) =>
+            handleResponse(res, currentUrl),
+          ),
+        );
         direct.end();
         return;
       }
@@ -283,6 +331,7 @@ export function downloadToFile(url, destination, options = {}) {
               method: 'GET',
               path: target.href,
               headers: proxyHeaders,
+            ...(proxy.url.protocol === 'https:' && ca ? { ca } : {}),
             },
             (res) => handleResponse(res, currentUrl),
           ),
@@ -302,6 +351,7 @@ export function downloadToFile(url, destination, options = {}) {
           method: 'CONNECT',
           path: `${target.hostname}:${target.port || 443}`,
           headers: connectHeaders,
+          ...(proxy.url.protocol === 'https:' && ca ? { ca } : {}),
         }),
       );
       connect.end();
@@ -318,6 +368,7 @@ export function downloadToFile(url, destination, options = {}) {
             method: 'GET',
             path: `${target.pathname}${target.search}`,
             headers: { ...headers, host: target.host },
+            ...(ca ? { ca } : {}),
             servername: target.hostname,
             createConnection: () => socket,
             agent: false,
@@ -544,9 +595,14 @@ export async function installEngine({
     rmSync(staging, { recursive: true, force: true });
     rmSync(zipPath, { force: true });
     log(`[vhcu-install] engine missing; downloading ${url}`);
-    const result = await downloadToFile(url, zipPath, {
-      onProgress: (done, total) => printer.update(done, total),
-    });
+    let result;
+    try {
+      result = await downloadToFile(url, zipPath, {
+        onProgress: (done, total) => printer.update(done, total),
+      });
+    } catch (error) {
+      throw explainDownloadError(error, url);
+    }
     printer.finish();
     log(`[vhcu-install] downloaded ${(result.bytes / MB).toFixed(1)} MB`);
 
@@ -572,7 +628,13 @@ export async function installEngine({
     let previous = null;
     if (existsSync(target)) {
       previous = `${target}.previous-${Date.now()}`;
-      renameSync(target, previous);
+      try {
+        renameSync(target, previous);
+      } catch (error) {
+        throw new Error(
+          `cannot replace the existing dist directory (close VHCU/DSH and stop any daemon, then retry): ${error.message}`,
+        );
+      }
     }
     try {
       renameSync(join(staging, 'dist'), target);
@@ -588,7 +650,15 @@ export async function installEngine({
     }
     return { installed: true, bytes: result.bytes, exe, previous };
   } finally {
-    rmSync(staging, { recursive: true, force: true });
-    rmSync(zipPath, { force: true });
+    try {
+      rmSync(staging, { recursive: true, force: true });
+    } catch (error) {
+      log(`[vhcu-install] warning: could not remove staging ${staging}: ${error.message}`);
+    }
+    try {
+      rmSync(zipPath, { force: true });
+    } catch (error) {
+      log(`[vhcu-install] warning: could not remove ${zipPath}: ${error.message}`);
+    }
   }
 }

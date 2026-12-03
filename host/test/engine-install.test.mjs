@@ -23,6 +23,7 @@ import { deflateRawSync } from 'node:zlib';
 
 import {
   downloadToFile,
+  explainDownloadError,
   extractZip,
   installEngine,
   parseZipEntries,
@@ -233,6 +234,12 @@ test('installEngine: a zip without the engine executable is rejected', async () 
       /did not contain dist\/vhcu-daemon\/vhcu-daemon\.exe/,
     );
     assert.equal(existsSync(join(dir, 'dist', 'vhcu-daemon', 'vhcu-daemon.exe')), false);
+    assert.equal(
+      readdirSync(dir).some(
+        (name) => name.startsWith('.engine-staging-') || name.startsWith('.vhcu-engine-'),
+      ),
+      false,
+    );
   } finally {
     await new Promise((resolveClose) => server.close(resolveClose));
     rmSync(dir, { recursive: true, force: true });
@@ -299,6 +306,15 @@ test('installEngine: file:// zip installs dist and logs the unzip step', async (
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('download errors: TLS and network failures get actionable hints', () => {
+  const tls = explainDownloadError(Object.assign(new Error('unable to verify'), { code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' }));
+  assert.match(tls.message, /TLS certificate verification failed/);
+  assert.match(tls.message, /VHCU_ENGINE_URL/);
+  const network = explainDownloadError(Object.assign(new Error('timed out'), { code: 'ETIMEDOUT' }));
+  assert.match(network.message, /interrupted/);
+  assert.match(network.message, /VHCU_ENGINE_URL/);
 });
 test('installEngine: downloads, extracts and leaves dist ready', async () => {
   const dir = tempDir();
