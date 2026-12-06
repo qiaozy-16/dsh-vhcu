@@ -65,6 +65,18 @@ Result adds:
 A timeout is a successful observation, not an error. The caller decides whether
 to fetch a frame.
 
+### `vhcu_scene`
+
+Returns the foreground window's structured scene without a screenshot:
+
+- pinned `frame_id` / `change_id`;
+- UIA elements (`element_id`, name, control type, bounds);
+- Windows OCR text and lines over the same frame;
+- OCR failure is reported as `ocr_error` but does not discard the UIA scene.
+
+UIA is sparse in Electron/Chromium windows; OCR is the text fallback. OCR is
+on-demand only and never runs in the capture loop.
+
 ### `vhcu_get_frame`
 
 Returns a bounded attachment for one `frame_id` (the current slice supports the

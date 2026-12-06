@@ -44,6 +44,7 @@ export const OPS = Object.freeze([
   'vision.capture',
   'vision.observe',
   'vision.wait',
+  'vision.ocr',
   'uia.find',
   'uia.click',
   'uia.click_point',

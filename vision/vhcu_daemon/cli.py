@@ -576,6 +576,30 @@ class Daemon:
 
             threading.Thread(target=run_wait, name="vhcu-vision-wait", daemon=True).start()
             return True
+        if op == "vision.ocr":
+            frame_seq = args.get("frameId", args.get("frame_id"))
+            if frame_seq is not None:
+                try:
+                    frame_seq = int(frame_seq)
+                except (TypeError, ValueError) as error:
+                    raise ProtocolError("E_PROTO", "vision.ocr frameId must be an integer") from error
+            try:
+                max_width = int(args.get("maxWidth") or 1600)
+                timeout_ms = int(args.get("timeoutMs") or 15000)
+            except (TypeError, ValueError) as error:
+                raise ProtocolError("E_PROTO", "vision.ocr width/timeout must be integers") from error
+
+            def run_ocr() -> None:
+                try:
+                    result = self.runner.ocr_frame(frame_seq, max_width=max_width, timeout_ms=timeout_ms)
+                    self.proto.ack(cmd_id, True, result)
+                except ProtocolError as error:
+                    self._safe_ack_error(cmd_id, error.code, str(error), error.hint)
+                except Exception as error:  # noqa: BLE001
+                    self._safe_ack_error(cmd_id, "E_UNAVAILABLE", f"{type(error).__name__}: {error}")
+
+            threading.Thread(target=run_ocr, name="vhcu-vision-ocr", daemon=True).start()
+            return True
         if op == "vision.snapshot":
             self.proto.ack(cmd_id, True, self.runner.status())
             self.proto.snapshot(self.runner.snapshot_values())

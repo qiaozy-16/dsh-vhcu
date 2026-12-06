@@ -298,6 +298,66 @@ class Runner:
         })
         return snapshot
 
+    def ocr_frame(self, frame_seq: Optional[int] = None,
+                  max_width: int = 1600, timeout_ms: int = 15000) -> dict:
+        """OCR one cached frame on demand (Windows OCR bridge).
+
+        OCR is deliberately outside the capture loop. The frame is pinned by
+        observe/scene before this call, so the target cannot be evicted while
+        PowerShell decodes it. No pixels leave the machine.
+        """
+        if self.privacy_blocked:
+            raise ProtocolError(
+                "E_PRIVACY_BLOCKED",
+                "当前处于敏感隐私窗口，已禁止 OCR",
+                "等待用户切走敏感窗口后再调用",
+            )
+        with self._lock:
+            if frame_seq is not None:
+                try:
+                    seq = int(frame_seq)
+                except (TypeError, ValueError) as error:
+                    raise ProtocolError("E_PROTO", "frameId must be an integer") from error
+                frame = self._recent_frames.get(seq) or self._target_frames.get(seq)
+            else:
+                frame = self._latest
+        if frame is None:
+            raise ProtocolError("E_STATE", "没有可 OCR 的帧", "先启动视觉并等待一帧")
+        try:
+            from .httpframe import render_png
+            from .ocr import ocr_png
+        except Exception as error:  # noqa: BLE001
+            raise ProtocolError("E_UNAVAILABLE", f"OCR adapter unavailable: {error}") from error
+        max_width = max(320, min(int(max_width), 1920))
+        started = time.perf_counter()
+        png, out_w, out_h = render_png(frame, 0, 0, frame.width, frame.height, max_width)
+        scale_x = frame.width / out_w if out_w else 1.0
+        scale_y = frame.height / out_h if out_h else 1.0
+        try:
+            result = ocr_png(
+                png,
+                timeout_ms=timeout_ms,
+                scale_x=scale_x,
+                scale_y=scale_y,
+            )
+        except RuntimeError as error:
+            raise ProtocolError("E_UNAVAILABLE", str(error), "检查 Windows OCR 语言包或 PowerShell") from error
+        lines = result.get("lines") or []
+        truncated = len(lines) > 300
+        if truncated:
+            lines = lines[:300]
+        return {
+            "frame_id": int(frame.frame_seq),
+            "width": int(frame.width),
+            "height": int(frame.height),
+            "image_width": int(out_w),
+            "image_height": int(out_h),
+            "text": str(result.get("text") or "")[:4000],
+            "lines": lines,
+            "truncated": bool(truncated),
+            "ocr_ms": round((time.perf_counter() - started) * 1000.0, 1),
+        }
+
     def configure(self, privacy_blacklist=None) -> dict:
         """Live-update the privacy blacklist without restarting capture."""
         with self._lock:

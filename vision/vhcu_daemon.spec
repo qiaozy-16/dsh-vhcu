@@ -20,6 +20,7 @@ a = Analysis(
         "vhcu_daemon.drivers.factory",
         "vhcu_daemon.paths",
         "vhcu_daemon.interrupts",
+        "vhcu_daemon.ocr",
     ],
     excludes=[
         # GUI / notebook / data-science packages: not imported by the daemon.
