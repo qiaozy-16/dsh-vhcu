@@ -53,6 +53,7 @@ class Runner:
         self._change_id = 0
         self._last_change: Optional[dict] = None
         self._latest_captured_at = 0
+        self._pinned_seq: Optional[int] = None
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._source = None
@@ -226,15 +227,22 @@ class Runner:
             },
         }
 
-    def observe(self) -> dict:
+    def observe(self, pin: bool = True) -> dict:
         """Return the latest scene snapshot without grabbing a new frame.
 
         This is the cheap, no-image entry point: the model asks "what is the
         current state" and receives frame_id/change_id/foreground plus the last
         meaningful diff. Pixels are only fetched through the image plane.
+
+        ``pin`` keeps the returned frame available for a subsequent
+        ``vhcu_get_frame`` even when newer frames push the bounded ring forward.
+        The host disables pinning when it only needs validation metadata.
         """
         with self._lock:
-            return self._observe_locked()
+            snapshot = self._observe_locked()
+            if pin and self._latest is not None:
+                self._pinned_seq = int(self._latest.frame_seq)
+            return snapshot
 
     def wait_for_change(self, since_change_id: Optional[int] = None,
                         timeout_ms: int = 3000) -> dict:
@@ -277,6 +285,9 @@ class Runner:
             if changed:
                 reason = "change"
             snapshot = self._observe_locked()
+            # The caller will likely fetch this frame next; keep it addressable.
+            if self._latest is not None:
+                self._pinned_seq = int(self._latest.frame_seq)
         elapsed = int((time.monotonic() - started) * 1000)
         snapshot.update({
             "changed": changed,
@@ -336,6 +347,7 @@ class Runner:
         """Drop every cached pixel frame. Caller must hold ``self._lock``."""
         self._latest = None
         self._latest_captured_at = 0
+        self._pinned_seq = None
         self._target_frames.clear()
         self._target_frame_order = []
         self._recent_frames.clear()
@@ -388,28 +400,47 @@ class Runner:
                 frame = self._recent_frames.get(seq)
             return frame
 
+    def _remember_frame_locked(self, frame: Frame) -> None:
+        """Publish latest, retain bounded recent frames and target snapshots.
+
+        Caller must hold ``self._lock``. Both the background loop and on-demand
+        captures use this path, so observe/get_frame can address every captured
+        frame rather than only on-demand snapshots.
+        """
+        seq = int(frame.frame_seq)
+        # A capture_now and the background loop can finish out of order.
+        # The seq allocator is monotonic; never let an older publish
+        # regress latest_frame.
+        latest = self._latest
+        if latest is None or seq >= int(getattr(latest, "frame_seq", 0) or 0):
+            self._latest = frame
+            self._latest_captured_at = int(time.time() * 1000)
+        self._recent_frames[seq] = frame
+        self._recent_order.append(seq)
+        # Keep the last observed frame for get_frame even when the 1 fps
+        # ring advances during a slow model turn. Only one frame is pinned;
+        # evict the oldest *unpinned* frame to keep the cache bounded.
+        while len(self._recent_order) > MAX_RECENT_FRAMES:
+            victim = None
+            for index, old_seq in enumerate(self._recent_order):
+                if old_seq != self._pinned_seq:
+                    victim = index
+                    break
+            if victim is None:
+                break
+            old = self._recent_order.pop(victim)
+            self._recent_frames.pop(old, None)
+        if getattr(frame, "target_hwnd", None):
+            self._target_frames[seq] = frame
+            self._target_frame_order.append(seq)
+            while len(self._target_frame_order) > 8:
+                old = self._target_frame_order.pop(0)
+                self._target_frames.pop(old, None)
+
     def _publish_frame(self, frame: Frame) -> None:
-        """Publish latest, retain bounded recent frames and target snapshots."""
+        """Publish one on-demand frame through the same bounded cache."""
         with self._lock:
-            seq = int(frame.frame_seq)
-            # A capture_now and the background loop can finish out of order.
-            # The seq allocator is monotonic; never let an older publish
-            # regress latest_frame.
-            latest = self._latest
-            if latest is None or seq >= int(getattr(latest, "frame_seq", 0) or 0):
-                self._latest = frame
-                self._latest_captured_at = int(time.time() * 1000)
-            self._recent_frames[seq] = frame
-            self._recent_order.append(seq)
-            while len(self._recent_order) > MAX_RECENT_FRAMES:
-                old = self._recent_order.pop(0)
-                self._recent_frames.pop(old, None)
-            if getattr(frame, "target_hwnd", None):
-                self._target_frames[seq] = frame
-                self._target_frame_order.append(seq)
-                while len(self._target_frame_order) > 8:
-                    old = self._target_frame_order.pop(0)
-                    self._target_frames.pop(old, None)
+            self._remember_frame_locked(frame)
 
     def trim_resources(self) -> dict:
         """Drop cached frame data and close optional snapshot source on memory pressure."""
@@ -676,8 +707,7 @@ class Runner:
                 self.frames += 1
                 self.capture_ms = capture_ms
                 self.diff_ms = result.diff_ms
-                self._latest = frame
-                self._latest_captured_at = int(time.time() * 1000)
+                self._remember_frame_locked(frame)
                 self.last_foreground = foreground
                 if result.rois:
                     self.diffs += 1

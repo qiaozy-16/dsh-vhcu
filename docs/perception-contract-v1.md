@@ -91,6 +91,8 @@ Rules:
 - A privacy block clears pixel caches and wakes waiters; it must not serve a
   pre-block frame.
 - A stop clears pixel caches and wakes waiters with `reason=stopped`.
+- `observe` pins the returned frame for the next `get_frame`; the bounded ring
+  evicts the oldest unpinned frame, never the observed one.
 
 ## Token and storage rules
 

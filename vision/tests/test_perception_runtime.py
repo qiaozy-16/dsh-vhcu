@@ -66,6 +66,24 @@ class ObserveTest(unittest.TestCase):
             runner.stop("test")
 
 
+class FramePinTest(unittest.TestCase):
+    def test_observed_frame_survives_ring_advance(self):
+        runner = Runner(
+            _protocol(),
+            source_factory=lambda *args, **kwargs: _StaticSource(),
+            width=96,
+            height=64,
+        )
+        try:
+            runner.start("static", fps=15)
+            self.assertTrue(_wait_until(lambda: runner.observe()["available"]))
+            pinned = runner.observe()["frame_id"]
+            self.assertTrue(_wait_until(lambda: runner.observe(pin=False)["frame_id"] > pinned + 6))
+            self.assertIsNotNone(runner.frame_by_seq(pinned), "pinned frame was evicted")
+        finally:
+            runner.stop("test")
+
+
 class WaitForChangeTest(unittest.TestCase):
     def test_wait_returns_next_diff(self):
         runner = Runner(

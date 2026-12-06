@@ -549,7 +549,9 @@ class Daemon:
             self.proto.ack(cmd_id, True, self.runner.status())
             return True
         if op == "vision.observe":
-            self.proto.ack(cmd_id, True, self.runner.observe())
+            pin = args.get("pin")
+            pin = True if pin is None else bool(pin)
+            self.proto.ack(cmd_id, True, self.runner.observe(pin=pin))
             return True
         if op == "vision.wait":
             try:
