@@ -33,7 +33,8 @@ def _int_param(params: dict, name: str, default: int) -> int:
     return value
 
 
-def render_png(frame: Frame, x: int, y: int, w: int, h: int, max_width: int) -> tuple[bytes, int, int]:
+def render_png(frame: Frame, x: int, y: int, w: int, h: int, max_width: int,
+               *, allow_upscale: bool = False) -> tuple[bytes, int, int]:
     width, height = frame.width, frame.height
     x = max(0, min(x, width - 1))
     y = max(0, min(y, height - 1))
@@ -42,8 +43,11 @@ def render_png(frame: Frame, x: int, y: int, w: int, h: int, max_width: int) -> 
     # Proportional resize, not integer decimation: max_width=1600 on a
     # 1920x1080 frame must yield 1600x900. The old ceil(w/max_width) step
     # produced 960x540 because step=2 silently halved the output.
-    out_w = min(w, max(1, int(max_width)))
+    target_w = max(1, int(max_width))
+    out_w = target_w if allow_upscale else min(w, target_w)
+    out_w = min(out_w, MAX_DIMENSION)
     out_h = max(1, (h * out_w + w // 2) // w)
+    out_h = min(out_h, MAX_DIMENSION)
     src_xs = [min(w - 1, (i * w) // out_w) for i in range(out_w)]
     src_ys = [min(h - 1, (j * h) // out_h) for j in range(out_h)]
     rows = []

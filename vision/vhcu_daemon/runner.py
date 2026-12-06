@@ -328,9 +328,11 @@ class Runner:
             from .ocr import ocr_png
         except Exception as error:  # noqa: BLE001
             raise ProtocolError("E_UNAVAILABLE", f"OCR adapter unavailable: {error}") from error
-        max_width = max(320, min(int(max_width), 1920))
+        max_width = max(320, min(int(max_width), 3840))
         started = time.perf_counter()
-        png, out_w, out_h = render_png(frame, 0, 0, frame.width, frame.height, max_width)
+        png, out_w, out_h = render_png(
+            frame, 0, 0, frame.width, frame.height, max_width, allow_upscale=max_width > frame.width
+        )
         scale_x = frame.width / out_w if out_w else 1.0
         scale_y = frame.height / out_h if out_h else 1.0
         try:
