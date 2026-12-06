@@ -60,3 +60,6 @@ desktop.ini
 
 # ── npm pack output ────────────────────────────────────────────
 *.tgz
+
+# ── Perception benchmark output ───────────────────────────────
+bench/perception/out/

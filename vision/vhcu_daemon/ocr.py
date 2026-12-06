@@ -1,28 +1,27 @@
-"""Windows OCR bridge (v1.1.3).
+"""OCR bridge (v1.1.3).
 
-The daemon keeps pixels in Python, but Windows' built-in OCR is exposed through
-WinRT (Windows.Media.Ocr), which is not available from the daemon's Python
-environment without an extra native package. This module uses the OS-provided
-PowerShell host as a narrowly scoped adapter:
+Preferred backend: RapidOCR (onnxruntime, bundled models), which handles small
+Chinese/English UI text better than the OS engine. Fallback backend: Windows
+WinRT OCR through a narrowly scoped PowerShell adapter.
 
-    PNG (temp) -> PowerShell WinRT OCR -> JSON text/lines/words
+    PNG (temp) -> RapidOCR -> text/lines/words (screen coordinates)
+                or PowerShell WinRT OCR -> JSON -> normalized text
 
-It is intentionally on-demand: OCR is only called by a model-facing scene/text
-tool, never by the 1 fps capture loop. The adapter has a hard timeout, writes
-only under the system temp directory, and always removes its files.
-
-This is a bridge, not a general-purpose OCR engine: the returned coordinates are
-in the downloaded image's pixel space; the caller scales them back to the source
-frame.
+OCR is intentionally on-demand: it is only called by a model-facing scene/text
+tool, never by the 1 fps capture loop. The adapter writes only under the system
+temp directory and always removes its files. RapidOCR coordinates are scaled
+and offset back to the source frame by the caller-supplied factors.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
 import subprocess
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Optional
 
@@ -106,6 +105,105 @@ def _normalize_payload(payload: dict, scale_x: float, scale_y: float,
     }
 
 
+_RAPID_ENGINE = None
+_RAPID_LOCK = threading.Lock()
+_RAPID_DISABLED = False
+
+
+def _rapidocr_available() -> bool:
+    if os.name != "nt" or _RAPID_DISABLED:
+        return False
+    return importlib.util.find_spec("rapidocr_onnxruntime") is not None
+
+
+def _rapidocr(png_path: Path, scale_x: float, scale_y: float,
+              offset_x: float, offset_y: float) -> Optional[dict]:
+    """Use RapidOCR when installed; it has a stronger small-text detector than
+    Windows.Media.Ocr. Returns None when the optional backend is unavailable."""
+    global _RAPID_ENGINE, _RAPID_DISABLED
+    if not _rapidocr_available():
+        return None
+    try:
+        with _RAPID_LOCK:
+            if _RAPID_ENGINE is None:
+                from rapidocr_onnxruntime import RapidOCR  # type: ignore
+                _RAPID_ENGINE = RapidOCR()
+            image_input = str(png_path)
+            try:
+                import cv2  # type: ignore
+                image_input = cv2.imread(str(png_path))
+                if image_input is not None and float(image_input.mean()) < 110:
+                    # Dark-mode UI: RapidOCR's detector is trained mostly on
+                    # light backgrounds; invert only for the OCR input.
+                    image_input = cv2.bitwise_not(image_input)
+            except Exception:  # noqa: BLE001 - optional preprocessing
+                image_input = str(png_path)
+            result = _RAPID_ENGINE(image_input)
+    except Exception:  # noqa: BLE001 - fall back to the OS engine
+        _RAPID_DISABLED = True
+        return None
+    raw = result[0] if isinstance(result, tuple) else result
+    if not raw:
+        return {"text": "", "lines": [], "backend": "rapidocr"}
+    boxes = []
+    for item in raw:
+        try:
+            points, text, score = item[0], str(item[1]), float(item[2])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not text:
+            continue
+        xs = [float(point[0]) for point in points]
+        ys = [float(point[1]) for point in points]
+        x = min(xs) * scale_x + offset_x
+        y = min(ys) * scale_y + offset_y
+        w = (max(xs) - min(xs)) * scale_x
+        h = (max(ys) - min(ys)) * scale_y
+        boxes.append({
+            "text": text,
+            "x": round(x, 1),
+            "y": round(y, 1),
+            "w": round(max(1.0, w), 1),
+            "h": round(max(1.0, h), 1),
+            "confidence": round(score, 3),
+            "cy": y + h / 2.0,
+        })
+    boxes.sort(key=lambda item: (item["cy"], item["x"]))
+    lines = []
+    for box in boxes:
+        target = None
+        for line in reversed(lines):
+            if abs(box["cy"] - line["cy"]) <= max(8.0, line["h"] * 0.6):
+                target = line
+                break
+        if target is None:
+            lines.append({
+                "text": box["text"],
+                "cy": box["cy"],
+                "h": box["h"],
+                "words": [],
+            })
+            target = lines[-1]
+        else:
+            target["text"] = f"{target['text']} {box['text']}"
+            target["h"] = max(target["h"], box["h"])
+        target["words"].append({
+            "text": box["text"],
+            "x": box["x"], "y": box["y"], "w": box["w"], "h": box["h"],
+        })
+    normalized = []
+    for line in lines:
+        normalized.append({
+            "text": normalize_text(line["text"]),
+            "words": line["words"],
+        })
+    return {
+        "text": "\n".join(line["text"] for line in normalized),
+        "lines": normalized,
+        "backend": "rapidocr",
+    }
+
+
 def ocr_png(png: bytes, *, timeout_ms: int = 15000, scale_x: float = 1.0,
             scale_y: float = 1.0, offset_x: float = 0.0,
             offset_y: float = 0.0) -> dict:
@@ -123,6 +221,9 @@ def ocr_png(png: bytes, *, timeout_ms: int = 15000, scale_x: float = 1.0,
     script_path = workdir / "ocr.ps1"
     try:
         png_path.write_bytes(png)
+        rapid = _rapidocr(png_path, scale_x, scale_y, offset_x, offset_y)
+        if rapid is not None and (rapid.get("text") or rapid.get("lines")):
+            return rapid
         # UTF-8 BOM makes PowerShell 5.1 read the ASCII script as UTF-8 too.
         script_path.write_text(_PS_SCRIPT, encoding="utf-8-sig")
         try:
@@ -153,7 +254,9 @@ def ocr_png(png: bytes, *, timeout_ms: int = 15000, scale_x: float = 1.0,
         payload = json.loads(stdout.lstrip("\ufeff"))
         if not isinstance(payload, dict):
             raise RuntimeError("Windows OCR returned an unexpected payload")
-        return _normalize_payload(payload, scale_x, scale_y, offset_x, offset_y)
+        normalized = _normalize_payload(payload, scale_x, scale_y, offset_x, offset_y)
+        normalized["backend"] = "windows"
+        return normalized
     finally:
         for path in (png_path, script_path):
             try:

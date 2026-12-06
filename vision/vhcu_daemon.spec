@@ -9,6 +9,8 @@
 # directory cannot prevent startup.
 from pathlib import Path
 
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+
 ROOT = Path(SPECPATH).resolve().parent
 VISION = ROOT / "vision"
 
@@ -21,7 +23,11 @@ a = Analysis(
         "vhcu_daemon.paths",
         "vhcu_daemon.interrupts",
         "vhcu_daemon.ocr",
-    ],
+        "rapidocr_onnxruntime",
+        "cv2",
+        "shapely",
+        "pyclipper",
+    ] + collect_submodules("rapidocr_onnxruntime"),
     excludes=[
         # GUI / notebook / data-science packages: not imported by the daemon.
         "tkinter",
@@ -44,6 +50,8 @@ a = Analysis(
     ],
     noarchive=False,
 )
+rapidocr_data = collect_data_files("rapidocr_onnxruntime")
+
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
@@ -59,7 +67,7 @@ exe = EXE(
 coll = COLLECT(
     exe,
     a.binaries,
-    a.datas,
+    a.datas + rapidocr_data,
     strip=False,
     upx=False,
     name="vhcu-daemon",
