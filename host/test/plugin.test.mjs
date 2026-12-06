@@ -130,7 +130,7 @@ function collectSse(response) {
   return { frames, waiters };
 }
 
-test('plugin mounts eleven routes, registers thirty-one tools, and reports idle state', { timeout: 20000 }, async () => {
+test('plugin mounts eleven routes, registers thirty-two tools, and reports idle state', { timeout: 20000 }, async () => {
   const { ctx, routes, tools, dispose } = createMockCtx({ logger: { info() {}, warn() {}, error() {}, debug() {} } });
   apply(ctx);
   assert.deepEqual(
@@ -172,6 +172,7 @@ test('plugin mounts eleven routes, registers thirty-one tools, and reports idle 
     'vhcu_observe',
     'vhcu_run_macro',
     'vhcu_save_macro',
+    'vhcu_scene',
     'vhcu_set_memory_clipboard',
     'vhcu_start_hear',
     'vhcu_start_recording',
@@ -1566,7 +1567,7 @@ test('P21 every VHCU tool advertises priority over official vp_* tools', async (
   });
   apply(ctx);
   try {
-    assert.equal(tools.size, 31);
+    assert.equal(tools.size, 32);
     for (const tool of tools.values()) {
       assert.match(tool.description, /^\[首选\]/, `${tool.name} is missing the short priority prefix`);
       assert.match(tool.description, /vp_\*/, `${tool.name} is missing the vp_* comparison`);
@@ -1779,7 +1780,7 @@ test('A1 plugin mount survives unavailable Cordis profile services', { timeout: 
     logger: { info() {}, warn() {}, error() {}, debug() {} },
   });
   // Regression: a throwing service accessor in apply() used to abort before
-  // registering tools, which made DSH remove all 31 VHCU tools at once.
+  // registering tools, which made DSH remove all 32 VHCU tools at once.
   Object.defineProperty(ctx, 'profile', {
     configurable: true,
     get() {
@@ -1794,7 +1795,7 @@ test('A1 plugin mount survives unavailable Cordis profile services', { timeout: 
   });
   try {
     assert.doesNotThrow(() => apply(ctx));
-    assert.equal(tools.size, 31);
+    assert.equal(tools.size, 32);
   } finally {
     dispose();
   }

@@ -202,7 +202,7 @@ DSH, and the host never touches a pixel.
 
 **Node host** (`lib/index.js`, `host/lib/*`)
 
-- registers 31 tools, 11 same-origin `/vhcu/*` routes, and SSE status;
+- registers 32 tools, 11 same-origin `/vhcu/*` routes, and SSE status;
 - owns settings, macros, session breakpoints, readback/privacy guards, the
   Python supervisor, and prompt-level tool contracts;
 - never captures pixels and never injects input itself.
