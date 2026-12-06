@@ -1,0 +1,109 @@
+# VHCU Perception Contract v1
+
+Status: v1.1.3 work in progress. This document freezes the *shape* of the
+runtime-facing perception API; implementation is allowed to add fields and
+adapters, but must not break the v1 fields below.
+
+## Why this contract exists
+
+VHCU is the sensory/action layer for a DSH agent. The agent should not have to
+take a fresh screenshot before every action. The daemon watches continuously,
+keeps a bounded recent frame window, and exposes:
+
+- a cheap textual **observation** of the current scene;
+- a blocking **wait** for the next meaningful change;
+- an explicit **frame fetch** only when pixels are actually needed.
+
+The model is not given a video stream. It receives state, events, and (on
+demand) an attachment image.
+
+## Tools
+
+### `vhcu_observe`
+
+Reads the latest runtime snapshot. Does not capture a new frame and does not
+return pixels.
+
+Core fields:
+
+| Field | Meaning |
+|---|---|
+| `state` / `running` | daemon vision state |
+| `available` | at least one frame has been captured |
+| `frame_id` | monotonically increasing id of the latest frame |
+| `width` / `height` | latest frame dimensions |
+| `captured_at` | Unix ms when the latest frame was published |
+| `change_id` | monotonically increasing id of the last meaningful diff |
+| `last_change` | `{change_id, frame_id, at, screen, rois, foreground}` or null |
+| `foreground` | best-effort foreground identity |
+| `privacy` | `{blocked, title}` |
+| `stats` | capture/diff/dropped/fps counters |
+
+`last_change.rois[]` uses the existing ROI shape (`id, x, y, w, h, score,
+hash`). It is metadata only; pixels are fetched separately.
+
+### `vhcu_wait_for_change`
+
+Blocks until a meaningful diff, timeout, stop, or privacy block.
+
+Parameters:
+
+| Name | Type | Meaning |
+|---|---|---|
+| `timeout_ms` | int, 100..15000 | maximum wait; default 3000 |
+| `since_change_id` | int >= 0, optional | last observed `change_id`; omit to wait for the next change |
+
+Result adds:
+
+| Field | Meaning |
+|---|---|
+| `changed` | a newer change exists |
+| `reason` | `change` / `timeout` / `stopped` / `privacy` |
+| `since_change_id` | resolved baseline |
+| `elapsed_ms` | actual wait |
+
+A timeout is a successful observation, not an error. The caller decides whether
+to fetch a frame.
+
+### `vhcu_get_frame` (next slice)
+
+Returns a bounded attachment for one `frame_id`, optionally cropped:
+
+```text
+frame_id + optional {x, y, w, h, max_width}
+```
+
+Rules:
+
+- only explicit calls create attachments;
+- at most one attachment per tool result;
+- a crop is preferred over a full screen;
+- an evicted/unknown `frame_id` fails explicitly; it must not silently return a
+  different frame.
+
+## Change semantics
+
+- A change id is allocated only when the differ reports meaningful ROIs.
+- Identical frames do not advance `change_id`.
+- A privacy block clears pixel caches and wakes waiters; it must not serve a
+  pre-block frame.
+- A stop clears pixel caches and wakes waiters with `reason=stopped`.
+
+## Token and storage rules
+
+- Observation and wait return text/JSON only.
+- Attachments are created on demand, never on every diff.
+- The frame window is bounded and encoded; raw BGRA frames are not retained
+  beyond the capture thread.
+- Per-session frame/attachment budgets are enforced by the host; the daemon
+  evicts oldest frames first.
+- Content hashes are used to avoid duplicate storage where possible, but the
+  model context budget is the hard limit.
+
+## Compatibility
+
+- Existing `vision.status`, `vision.capture`, and `vhcu_get_vision_events`
+  remain unchanged.
+- New fields are additive.
+- Breaking changes require a v2 contract and an adapter; they must not be
+  smuggled into v1.

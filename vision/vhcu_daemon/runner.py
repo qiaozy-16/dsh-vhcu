@@ -47,6 +47,12 @@ class Runner:
             "threshold": threshold,
         }
         self._lock = threading.Lock()
+        # v1.1.3 perception runtime: one condition variable for observe/wait.
+        # It shares _lock so "latest frame + change id" is always one snapshot.
+        self._change_cond = threading.Condition(self._lock)
+        self._change_id = 0
+        self._last_change: Optional[dict] = None
+        self._latest_captured_at = 0
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self._source = None
@@ -191,6 +197,96 @@ class Runner:
                 },
             }
 
+    def _observe_locked(self) -> dict:
+        """Build one coherent observation snapshot. Caller holds ``_lock``."""
+        latest = self._latest
+        return {
+            "state": self.state,
+            "running": self.state == "running",
+            "available": latest is not None,
+            "frame_id": int(getattr(latest, "frame_seq", 0) or 0) if latest is not None else 0,
+            "width": int(latest.width) if latest is not None else 0,
+            "height": int(latest.height) if latest is not None else 0,
+            "captured_at": int(self._latest_captured_at or 0),
+            "change_id": int(self._change_id),
+            "last_change": self._last_change,
+            "recent_frame_ids": list(self._recent_order),
+            "foreground": dict(self.last_foreground or {}),
+            "privacy": {
+                "blocked": bool(self.privacy_blocked),
+                "title": self.privacy_title,
+            },
+            "stats": {
+                "frames": int(self.frames),
+                "diffs": int(self.diffs),
+                "dropped": int(self.dropped),
+                "fps": round(float(self.fps_actual), 2),
+                "capture_ms": round(float(self.capture_ms), 3),
+                "diff_ms": round(float(self.diff_ms), 3),
+            },
+        }
+
+    def observe(self) -> dict:
+        """Return the latest scene snapshot without grabbing a new frame.
+
+        This is the cheap, no-image entry point: the model asks "what is the
+        current state" and receives frame_id/change_id/foreground plus the last
+        meaningful diff. Pixels are only fetched through the image plane.
+        """
+        with self._lock:
+            return self._observe_locked()
+
+    def wait_for_change(self, since_change_id: Optional[int] = None,
+                        timeout_ms: int = 3000) -> dict:
+        """Block until a meaningful diff (or timeout/stop/privacy).
+
+        ``since_change_id`` is the caller's last observed change id. When it is
+        omitted the wait starts at the current id, i.e. waits for the *next*
+        change. This is deliberately not a frame poll loop: the capture thread
+        notifies once per coalesced diff.
+        """
+        try:
+            timeout = int(timeout_ms)
+        except (TypeError, ValueError):
+            timeout = 3000
+        timeout = max(0, min(timeout, 15000))
+        started = time.monotonic()
+        with self._change_cond:
+            current = int(self._change_id)
+            try:
+                start = int(since_change_id) if since_change_id is not None else current
+            except (TypeError, ValueError):
+                start = current
+            if start < 0:
+                start = 0
+            deadline = started + (timeout / 1000.0)
+            reason = "change" if start < current else "timeout"
+            while start >= current and self._change_id == current:
+                if self.state not in ("running", "starting"):
+                    reason = "stopped"
+                    break
+                if self.privacy_blocked:
+                    reason = "privacy"
+                    break
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    reason = "timeout"
+                    break
+                self._change_cond.wait(remaining)
+            changed = int(self._change_id) > start
+            if changed:
+                reason = "change"
+            snapshot = self._observe_locked()
+        elapsed = int((time.monotonic() - started) * 1000)
+        snapshot.update({
+            "changed": changed,
+            "timed_out": reason == "timeout",
+            "reason": reason,
+            "since_change_id": start,
+            "elapsed_ms": elapsed,
+        })
+        return snapshot
+
     def configure(self, privacy_blacklist=None) -> dict:
         """Live-update the privacy blacklist without restarting capture."""
         with self._lock:
@@ -239,10 +335,13 @@ class Runner:
     def _clear_frame_caches_locked(self) -> None:
         """Drop every cached pixel frame. Caller must hold ``self._lock``."""
         self._latest = None
+        self._latest_captured_at = 0
         self._target_frames.clear()
         self._target_frame_order = []
         self._recent_frames.clear()
         self._recent_order = []
+        # stop/privacy must wake any observe/wait caller immediately.
+        self._change_cond.notify_all()
 
     def latest_frame(self) -> Optional[Frame]:
         with self._lock:
@@ -299,6 +398,7 @@ class Runner:
             latest = self._latest
             if latest is None or seq >= int(getattr(latest, "frame_seq", 0) or 0):
                 self._latest = frame
+                self._latest_captured_at = int(time.time() * 1000)
             self._recent_frames[seq] = frame
             self._recent_order.append(seq)
             while len(self._recent_order) > MAX_RECENT_FRAMES:
@@ -570,14 +670,28 @@ class Runner:
 
             result = compare(previous, frame, threshold=self.defaults["threshold"])
             previous = frame
+            rois = [roi.as_dict(index + 1) for index, roi in enumerate(result.rois)]
+            screen = {"width": frame.width, "height": frame.height, "scale": frame.scale}
             with self._lock:
                 self.frames += 1
                 self.capture_ms = capture_ms
                 self.diff_ms = result.diff_ms
                 self._latest = frame
+                self._latest_captured_at = int(time.time() * 1000)
                 self.last_foreground = foreground
                 if result.rois:
                     self.diffs += 1
+                    self._change_id += 1
+                    self._last_change = {
+                        "change_id": int(self._change_id),
+                        "frame_id": int(frame.frame_seq),
+                        "at": int(self._latest_captured_at),
+                        "screen": screen,
+                        "rois": rois,
+                        "foreground": dict(foreground or {}),
+                    }
+                    # Wake observe/wait immediately; the caller gets one snapshot.
+                    self._change_cond.notify_all()
                 self._frame_times.append(started)
                 if len(self._frame_times) > 60:
                     self._frame_times = self._frame_times[-60:]
@@ -587,11 +701,10 @@ class Runner:
                         self.fps_actual = (len(self._frame_times) - 1) / span
 
             if result.rois:
-                rois = [roi.as_dict(index + 1) for index, roi in enumerate(result.rois)]
                 try:
                     self.proto.event(
                         "vision.diff",
-                        screen={"width": frame.width, "height": frame.height, "scale": frame.scale},
+                        screen=screen,
                         rois=rois,
                         foreground=foreground,
                         stats={

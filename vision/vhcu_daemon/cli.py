@@ -548,6 +548,32 @@ class Daemon:
         if op == "vision.status":
             self.proto.ack(cmd_id, True, self.runner.status())
             return True
+        if op == "vision.observe":
+            self.proto.ack(cmd_id, True, self.runner.observe())
+            return True
+        if op == "vision.wait":
+            try:
+                timeout_ms = int(args.get("timeoutMs") or args.get("timeout_ms") or 3000)
+            except (TypeError, ValueError) as error:
+                raise ProtocolError("E_PROTO", "vision.wait timeoutMs must be an integer") from error
+            since = args.get("sinceChangeId", args.get("since_change_id"))
+            if since is not None:
+                try:
+                    since = int(since)
+                except (TypeError, ValueError) as error:
+                    raise ProtocolError("E_PROTO", "vision.wait sinceChangeId must be an integer") from error
+
+            # Never block the command loop: a wait can last seconds, and the
+            # host must still be able to stop vision / answer other commands.
+            def run_wait() -> None:
+                try:
+                    result = self.runner.wait_for_change(since, timeout_ms)
+                    self.proto.ack(cmd_id, True, result)
+                except Exception as error:  # noqa: BLE001
+                    self._safe_ack_error(cmd_id, "E_INTERNAL", f"{type(error).__name__}: {error}")
+
+            threading.Thread(target=run_wait, name="vhcu-vision-wait", daemon=True).start()
+            return True
         if op == "vision.snapshot":
             self.proto.ack(cmd_id, True, self.runner.status())
             self.proto.snapshot(self.runner.snapshot_values())
