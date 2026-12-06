@@ -589,9 +589,15 @@ class Daemon:
             except (TypeError, ValueError) as error:
                 raise ProtocolError("E_PROTO", "vision.ocr width/timeout must be integers") from error
 
+            region = args.get("region")
+            if region is not None and not isinstance(region, dict):
+                raise ProtocolError("E_PROTO", "vision.ocr region must be an object")
+
             def run_ocr() -> None:
                 try:
-                    result = self.runner.ocr_frame(frame_seq, max_width=max_width, timeout_ms=timeout_ms)
+                    result = self.runner.ocr_frame(
+                        frame_seq, max_width=max_width, timeout_ms=timeout_ms, region=region
+                    )
                     self.proto.ack(cmd_id, True, result)
                 except ProtocolError as error:
                     self._safe_ack_error(cmd_id, error.code, str(error), error.hint)

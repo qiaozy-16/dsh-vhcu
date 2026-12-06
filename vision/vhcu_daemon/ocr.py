@@ -82,7 +82,8 @@ def normalize_text(text: object) -> str:
     return value.strip()
 
 
-def _normalize_payload(payload: dict, scale_x: float, scale_y: float) -> dict:
+def _normalize_payload(payload: dict, scale_x: float, scale_y: float,
+                       offset_x: float = 0.0, offset_y: float = 0.0) -> dict:
     lines = []
     for raw_line in payload.get("lines") or []:
         if not isinstance(raw_line, dict):
@@ -93,8 +94,8 @@ def _normalize_payload(payload: dict, scale_x: float, scale_y: float) -> dict:
                 continue
             words.append({
                 "text": str(raw_word.get("text") or ""),
-                "x": round(float(raw_word.get("x") or 0) * scale_x, 1),
-                "y": round(float(raw_word.get("y") or 0) * scale_y, 1),
+                "x": round(offset_x + float(raw_word.get("x") or 0) * scale_x, 1),
+                "y": round(offset_y + float(raw_word.get("y") or 0) * scale_y, 1),
                 "w": round(float(raw_word.get("w") or 0) * scale_x, 1),
                 "h": round(float(raw_word.get("h") or 0) * scale_y, 1),
             })
@@ -106,7 +107,8 @@ def _normalize_payload(payload: dict, scale_x: float, scale_y: float) -> dict:
 
 
 def ocr_png(png: bytes, *, timeout_ms: int = 15000, scale_x: float = 1.0,
-            scale_y: float = 1.0) -> dict:
+            scale_y: float = 1.0, offset_x: float = 0.0,
+            offset_y: float = 0.0) -> dict:
     """Run Windows OCR on PNG bytes and return normalized text/lines.
 
     Raises RuntimeError with a user-facing message on unavailable OCR. The
@@ -151,7 +153,7 @@ def ocr_png(png: bytes, *, timeout_ms: int = 15000, scale_x: float = 1.0,
         payload = json.loads(stdout.lstrip("\ufeff"))
         if not isinstance(payload, dict):
             raise RuntimeError("Windows OCR returned an unexpected payload")
-        return _normalize_payload(payload, scale_x, scale_y)
+        return _normalize_payload(payload, scale_x, scale_y, offset_x, offset_y)
     finally:
         for path in (png_path, script_path):
             try:

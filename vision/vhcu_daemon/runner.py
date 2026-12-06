@@ -299,7 +299,8 @@ class Runner:
         return snapshot
 
     def ocr_frame(self, frame_seq: Optional[int] = None,
-                  max_width: int = 1600, timeout_ms: int = 15000) -> dict:
+                  max_width: int = 1600, timeout_ms: int = 15000,
+                  region: Optional[dict] = None) -> dict:
         """OCR one cached frame on demand (Windows OCR bridge).
 
         OCR is deliberately outside the capture loop. The frame is pinned by
@@ -329,18 +330,40 @@ class Runner:
         except Exception as error:  # noqa: BLE001
             raise ProtocolError("E_UNAVAILABLE", f"OCR adapter unavailable: {error}") from error
         max_width = max(320, min(int(max_width), 3840))
+        # Region is in screen physical coordinates (the same space as UIA and
+        # get_frame). Convert to frame-local crop coordinates.
+        origin_x = int(getattr(frame, "origin_x", 0) or 0)
+        origin_y = int(getattr(frame, "origin_y", 0) or 0)
+        crop_x, crop_y, crop_w, crop_h = 0, 0, int(frame.width), int(frame.height)
+        if region:
+            try:
+                rx = int(region.get("x"))
+                ry = int(region.get("y"))
+                rw = int(region.get("w"))
+                rh = int(region.get("h"))
+            except (TypeError, ValueError, AttributeError) as error:
+                raise ProtocolError("E_PROTO", "region needs integer x/y/w/h") from error
+            crop_x = max(0, min(int(frame.width) - 1, rx - origin_x))
+            crop_y = max(0, min(int(frame.height) - 1, ry - origin_y))
+            crop_w = max(1, min(int(frame.width) - crop_x, rw))
+            crop_h = max(1, min(int(frame.height) - crop_y, rh))
+            if rw <= 0 or rh <= 0:
+                raise ProtocolError("E_PROTO", "region width/height must be positive")
         started = time.perf_counter()
         png, out_w, out_h = render_png(
-            frame, 0, 0, frame.width, frame.height, max_width, allow_upscale=max_width > frame.width
+            frame, crop_x, crop_y, crop_w, crop_h, max_width,
+            allow_upscale=max_width > crop_w,
         )
-        scale_x = frame.width / out_w if out_w else 1.0
-        scale_y = frame.height / out_h if out_h else 1.0
+        scale_x = crop_w / out_w if out_w else 1.0
+        scale_y = crop_h / out_h if out_h else 1.0
         try:
             result = ocr_png(
                 png,
                 timeout_ms=timeout_ms,
                 scale_x=scale_x,
                 scale_y=scale_y,
+                offset_x=origin_x + crop_x,
+                offset_y=origin_y + crop_y,
             )
         except RuntimeError as error:
             raise ProtocolError("E_UNAVAILABLE", str(error), "检查 Windows OCR 语言包或 PowerShell") from error
@@ -354,6 +377,12 @@ class Runner:
             "height": int(frame.height),
             "image_width": int(out_w),
             "image_height": int(out_h),
+            "region": {
+                "x": int(origin_x + crop_x),
+                "y": int(origin_y + crop_y),
+                "w": int(crop_w),
+                "h": int(crop_h),
+            },
             "text": str(result.get("text") or "")[:4000],
             "lines": lines,
             "truncated": bool(truncated),
