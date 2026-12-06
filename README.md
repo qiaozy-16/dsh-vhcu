@@ -192,7 +192,7 @@ npm test          # contract + Node host
 npm run test:py   # Python daemon
 ```
 
-Current baselines: **Node 282/282, Python 281/281**. `npm pack` builds the
+Current baselines: **Node 282/282, Python 283/283**. `npm pack` builds the
 code-only npm tarball; `pyinstaller --clean` rebuilds the engine asset.
 
 ## Architecture & Safety

@@ -73,6 +73,7 @@ Returns the foreground window's structured scene without a screenshot:
 - UIA elements (`element_id`, name, control type, bounds);
 - Windows OCR text and lines over the same frame;
 - OCR failure is reported as `ocr_error` but does not discard the UIA scene;
+- `ocr_region` (optional `{x,y,w,h}` in screen physical coordinates) limits OCR to a crop and upscales it;
 - `ocr_max_width` controls OCR input size (1920 fast, 2880 default, 3840 most accurate);
   this affects latency, never the coordinate space (coordinates are scaled back).
 
