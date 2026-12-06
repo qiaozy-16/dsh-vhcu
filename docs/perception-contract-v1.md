@@ -65,21 +65,24 @@ Result adds:
 A timeout is a successful observation, not an error. The caller decides whether
 to fetch a frame.
 
-### `vhcu_get_frame` (next slice)
+### `vhcu_get_frame`
 
-Returns a bounded attachment for one `frame_id`, optionally cropped:
+Returns a bounded attachment for one `frame_id` (the current slice supports the
+full cached frame; region cropping is additive):
 
 ```text
-frame_id + optional {x, y, w, h, max_width}
+frame_id + optional max_width
 ```
 
 Rules:
 
 - only explicit calls create attachments;
 - at most one attachment per tool result;
-- a crop is preferred over a full screen;
+- a full frame is preferred for coordinate work; a crop is an additive field;
 - an evicted/unknown `frame_id` fails explicitly; it must not silently return a
-  different frame.
+  different frame;
+- this tool does **not** update the click-coordinate mapping: a historical frame
+  is not the current screen.
 
 ## Change semantics
 
