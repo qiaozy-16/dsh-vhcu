@@ -220,3 +220,15 @@ class WindowPrivacyTitleTest(unittest.TestCase):
              mock.patch.object(win_capture, "_api", return_value=(user32, None)), \
              mock.patch.object(win_capture, "window_title", return_value=""):
             self.assertEqual(win_capture.window_privacy_title(123), "")
+
+    def test_shell_taskbar_with_empty_title_is_not_sensitive(self):
+        from vhcu_daemon import win_capture
+
+        user32 = mock.MagicMock()
+        user32.IsWindow.return_value = True
+        user32.GetAncestor.return_value = 123
+        with mock.patch.object(win_capture, "_IS_WINDOWS", True), \
+             mock.patch.object(win_capture, "_api", return_value=(user32, None)), \
+             mock.patch.object(win_capture, "window_title", return_value=""), \
+             mock.patch.object(win_capture, "window_class", return_value="Shell_TrayWnd"):
+            self.assertEqual(win_capture.window_privacy_title(123), "shell:Shell_TrayWnd")

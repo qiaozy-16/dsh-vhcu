@@ -40,6 +40,12 @@ _SRCCOPY = 0x00CC0020
 _DIB_RGB_COLORS = 0
 _GA_ROOT = 2
 _GA_ROOTOWNER = 3
+_SHELL_TITLELESS_CLASSES = {
+    "Shell_TrayWnd",
+    "TrayNotifyWnd",
+    "NotifyIconOverflowWindow",
+    "TaskListThumbnailWnd",
+}
 
 _dpi_ready = False
 
@@ -506,6 +512,24 @@ def window_pid(hwnd: int) -> int:
         return 0
 
 
+def window_class(hwnd: int) -> str:
+    """Read a window class name without mutating the window."""
+    if not _IS_WINDOWS:
+        return ""
+    hwnd = int(hwnd or 0)
+    if hwnd <= 0:
+        return ""
+    user32, _ = _api()
+    if not user32.IsWindow(hwnd):
+        return ""
+    try:
+        buffer = ctypes.create_unicode_buffer(256)
+        length = user32.GetClassNameW(hwnd, buffer, 256)
+        return str(buffer.value[:length] if length > 0 else "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def window_privacy_title(hwnd: int) -> str:
     """Title used for privacy decisions, with owner fallback.
 
@@ -530,7 +554,15 @@ def window_privacy_title(hwnd: int) -> str:
     except Exception:  # noqa: BLE001
         return ""
     if owner and owner != hwnd:
-        return window_title(owner)
+        owner_title = window_title(owner)
+        if owner_title:
+            return owner_title
+    # Taskbar/menus are shell windows with deliberately empty titles. They are
+    # not sensitive content, and blocking them makes every taskbar click leave
+    # VHCU unable to act afterwards. Allow only an explicit shell class list.
+    cls = window_class(hwnd)
+    if cls in _SHELL_TITLELESS_CLASSES:
+        return f"shell:{cls}"
     return ""
 
 
@@ -585,4 +617,5 @@ __all__ = [
     "window_rect",
     "window_title",
     "window_privacy_title",
+    "window_class",
 ]
