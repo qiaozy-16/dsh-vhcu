@@ -42,3 +42,4 @@ pyclipper==1.4.0
 rapidocr-onnxruntime==1.2.3
 shapely==2.2.0
 six==1.17.0
+pillow==13.0.0

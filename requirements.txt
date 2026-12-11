@@ -10,3 +10,4 @@ webrtcvad-wheels==2.0.14.post1
 faster-whisper==1.2.1
 uiautomation==2.0.29
 rapidocr-onnxruntime==1.2.3
+pillow==13.0.0

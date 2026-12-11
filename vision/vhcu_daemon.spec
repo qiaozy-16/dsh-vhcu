@@ -14,6 +14,10 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 ROOT = Path(SPECPATH).resolve().parent
 VISION = ROOT / "vision"
 
+# RapidOCR carries its own ONNX models and configs; include them as Analysis
+# datas so PyInstaller lays them out as files under the package directory.
+rapidocr_data = collect_data_files("rapidocr_onnxruntime")
+
 a = Analysis(
     [str(VISION / "vhcu_daemon" / "entrypoint.py")],
     pathex=[str(VISION)],
@@ -48,10 +52,9 @@ a = Analysis(
         "tensorflow",
         "sklearn",
     ],
+    datas=rapidocr_data,
     noarchive=False,
 )
-rapidocr_data = collect_data_files("rapidocr_onnxruntime")
-
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
@@ -67,7 +70,7 @@ exe = EXE(
 coll = COLLECT(
     exe,
     a.binaries,
-    a.datas + rapidocr_data,
+    a.datas,
     strip=False,
     upx=False,
     name="vhcu-daemon",
