@@ -87,3 +87,9 @@ This matrix is a **task protocol**, not an automated app driver: the operator
 (or agent) focuses the named app, runs the task with VHCU, and records the
 observed outcome. That keeps OS/app version differences explicit and avoids
 scripted clicks on the user's live desktop.
+
+Notepad tasks target the Windows 11 24H2 Notepad build actually installed:
+toolbar `清除格式设置`, `查看` → `自动换行`, `文件` → `新建标签页`,
+`编辑` → `撤消` (Win11 spelling). If the matrix is run on a classic Win10
+Notepad, record those four as environment mismatches rather than perception
+failures.

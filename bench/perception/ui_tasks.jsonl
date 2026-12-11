@@ -60,18 +60,18 @@
 {"id": "explorer-20", "app": "Explorer", "mode": "locate", "instruction": "找到属性入口", "target": "属性", "expected": "入口可见", "tags": [], "risk": "low"}
 {"id": "notepad-01", "app": "Notepad", "mode": "locate", "instruction": "找到记事本“文件”菜单", "target": "文件", "expected": "菜单可见", "tags": [], "risk": "low"}
 {"id": "notepad-02", "app": "Notepad", "mode": "locate", "instruction": "找到“编辑”菜单", "target": "编辑", "expected": "菜单可见", "tags": [], "risk": "low"}
-{"id": "notepad-03", "app": "Notepad", "mode": "read", "instruction": "读取菜单栏“格式”文本", "target": "格式", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-03", "app": "Notepad", "mode": "read", "instruction": "读取工具栏“清除格式设置”文本", "target": "清除格式设置", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "notepad-04", "app": "Notepad", "mode": "locate", "instruction": "找到“查看”菜单", "target": "查看", "expected": "菜单可见", "tags": [], "risk": "low"}
 {"id": "notepad-05", "app": "Notepad", "mode": "click", "instruction": "点击“文件”菜单", "target": "文件", "expected": "下拉菜单展开", "tags": [], "risk": "low"}
-{"id": "notepad-06", "app": "Notepad", "mode": "read", "instruction": "读取“帮助”菜单文本", "target": "帮助", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "notepad-07", "app": "Notepad", "mode": "locate", "instruction": "找到“新建”菜单项", "target": "新建", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-06", "app": "Notepad", "mode": "read", "instruction": "打开“查看”菜单读取“自动换行”文本", "target": "自动换行", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-07", "app": "Notepad", "mode": "locate", "instruction": "在“文件”菜单找到“新建标签页”菜单项", "target": "新建标签页", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
 {"id": "notepad-08", "app": "Notepad", "mode": "locate", "instruction": "找到“打开”菜单项", "target": "打开", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
 {"id": "notepad-09", "app": "Notepad", "mode": "read", "instruction": "读取“保存”菜单项文本", "target": "保存", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "notepad-10", "app": "Notepad", "mode": "click", "instruction": "点击“编辑”菜单", "target": "编辑", "expected": "下拉菜单展开", "tags": [], "risk": "low"}
 {"id": "notepad-11", "app": "Notepad", "mode": "locate", "instruction": "找到“另存为”菜单项", "target": "另存为", "expected": "菜单项可见", "tags": [], "risk": "low"}
 {"id": "notepad-12", "app": "Notepad", "mode": "read", "instruction": "读取“页面设置”文本", "target": "页面设置", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "notepad-13", "app": "Notepad", "mode": "locate", "instruction": "找到“打印”菜单项", "target": "打印", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
-{"id": "notepad-14", "app": "Notepad", "mode": "locate", "instruction": "找到“撤销”菜单项", "target": "撤销", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-14", "app": "Notepad", "mode": "locate", "instruction": "在“编辑”菜单找到“撤消”菜单项（Win11 拼写）", "target": "撤消", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
 {"id": "notepad-15", "app": "Notepad", "mode": "click", "instruction": "点击“查看”菜单", "target": "查看", "expected": "下拉菜单展开", "tags": [], "risk": "low"}
 {"id": "notepad-16", "app": "Notepad", "mode": "read", "instruction": "读取“剪切”菜单项文本", "target": "剪切", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "notepad-17", "app": "Notepad", "mode": "locate", "instruction": "找到“复制”菜单项", "target": "复制", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
