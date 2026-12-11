@@ -39,6 +39,7 @@ _PRF_OWNED = 0x00000020
 _SRCCOPY = 0x00CC0020
 _DIB_RGB_COLORS = 0
 _GA_ROOT = 2
+_GA_ROOTOWNER = 3
 
 _dpi_ready = False
 
@@ -505,6 +506,34 @@ def window_pid(hwnd: int) -> int:
         return 0
 
 
+def window_privacy_title(hwnd: int) -> str:
+    """Title used for privacy decisions, with owner fallback.
+
+    Browser flyouts (history/favorites/extensions) are top-level windows with an
+    empty title. Treating that as "unknown" blocked every action after opening
+    one. Fall back to the root owner's title; a real empty-title window with no
+    titled owner still fails closed.
+    """
+    title = window_title(hwnd)
+    if title:
+        return title
+    if not _IS_WINDOWS:
+        return ""
+    hwnd = int(hwnd or 0)
+    if hwnd <= 0:
+        return ""
+    user32, _ = _api()
+    if not user32.IsWindow(hwnd):
+        return ""
+    try:
+        owner = int(user32.GetAncestor(hwnd, _GA_ROOTOWNER) or 0)
+    except Exception:  # noqa: BLE001
+        return ""
+    if owner and owner != hwnd:
+        return window_title(owner)
+    return ""
+
+
 def window_title(hwnd: int) -> str:
     """Read-only title for privacy checks; never mutates the window."""
     if not _IS_WINDOWS:
@@ -555,4 +584,5 @@ __all__ = [
     "window_pid",
     "window_rect",
     "window_title",
+    "window_privacy_title",
 ]

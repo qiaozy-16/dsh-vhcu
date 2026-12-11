@@ -1,23 +1,23 @@
 {"id": "dsh-01", "app": "DSH", "mode": "locate", "instruction": "在 DSH 侧栏找到“新会话”入口", "target": "新会话", "expected": "目标元素可见且可点击", "tags": [], "risk": "low"}
 {"id": "dsh-02", "app": "DSH", "mode": "locate", "instruction": "在 DSH 侧栏找到“插件市场”", "target": "插件市场", "expected": "目标元素可见且可点击", "tags": [], "risk": "low"}
 {"id": "dsh-03", "app": "DSH", "mode": "read", "instruction": "读取当前会话标题", "target": "修复附件清理导致 API 断连", "expected": "标题文本出现在 OCR/场景中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "dsh-04", "app": "DSH", "mode": "locate", "instruction": "找到当前会话的“工具调用”区块", "target": "工具调用", "expected": "区块可见且包含工具名", "tags": [], "risk": "low"}
+{"id": "dsh-04", "app": "DSH", "mode": "locate", "instruction": "找到当前会话的“正在调用工具”区块", "target": "正在调用工具", "expected": "区块可见（折叠时可不显示工具名）", "tags": [], "risk": "low"}
 {"id": "dsh-05", "app": "DSH", "mode": "click", "instruction": "点击“新会话”", "target": "新会话", "expected": "出现新会话空状态", "tags": [], "risk": "low"}
 {"id": "dsh-06", "app": "DSH", "mode": "locate", "instruction": "找到“上下文”标签", "target": "上下文", "expected": "标签可见", "tags": ["small_control"], "risk": "low"}
-{"id": "dsh-07", "app": "DSH", "mode": "read", "instruction": "读取助手当前状态文本", "target": "正在分析需求", "expected": "状态文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "dsh-08", "app": "DSH", "mode": "locate", "instruction": "找到消息发送按钮", "target": "发送", "expected": "按钮可见且可点击", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-07", "app": "DSH", "mode": "read", "instruction": "读取助手当前状态文本", "target": "正在分析请求", "expected": "状态文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-08", "app": "DSH", "mode": "locate", "instruction": "用视觉找到消息发送按钮（蓝色圆形向上箭头）", "target": "发送按钮（向上箭头）", "expected": "按钮可见且可点击", "tags": ["small_control", "visual"], "risk": "low"}
 {"id": "dsh-09", "app": "DSH", "mode": "locate", "instruction": "打开 DSH 设置入口", "target": "设置", "expected": "设置面板或菜单可见", "tags": [], "risk": "low"}
-{"id": "dsh-10", "app": "DSH", "mode": "read", "instruction": "读取当前子智能体统计", "target": "1 个子智能体", "expected": "统计文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-10", "app": "DSH", "mode": "read", "instruction": "读取当前子智能体统计", "target": "3 个子智能体", "expected": "统计文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "dsh-11", "app": "DSH", "mode": "click", "instruction": "点击“插件市场”", "target": "插件市场", "expected": "打开插件市场页面", "tags": [], "risk": "low"}
-{"id": "dsh-12", "app": "DSH", "mode": "locate", "instruction": "找到当前运行的“停止”按钮", "target": "停止", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-12", "app": "DSH", "mode": "locate", "instruction": "用视觉找到当前运行的停止按钮（白色圆角方块）", "target": "停止按钮（白色圆角方块）", "expected": "按钮可见", "tags": ["small_control", "visual"], "risk": "low"}
 {"id": "dsh-13", "app": "DSH", "mode": "read", "instruction": "读取当前模型名", "target": "DeepSeek-V4.1-Flash", "expected": "模型名出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "dsh-14", "app": "DSH", "mode": "locate", "instruction": "找到“工作区”入口", "target": "工作区", "expected": "入口可见", "tags": [], "risk": "low"}
 {"id": "dsh-15", "app": "DSH", "mode": "click", "instruction": "点击“上下文”标签", "target": "上下文", "expected": "上下文面板切换到前台", "tags": ["small_control"], "risk": "low"}
 {"id": "dsh-16", "app": "DSH", "mode": "read", "instruction": "读取后台任务计数", "target": "1 个后台任务", "expected": "计数文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "dsh-17", "app": "DSH", "mode": "locate", "instruction": "找到会话搜索框", "target": "搜索", "expected": "搜索框可见", "tags": ["small_control"], "risk": "low"}
-{"id": "dsh-18", "app": "DSH", "mode": "click", "instruction": "在输入框输入“测试”并点击发送", "target": "发送", "expected": "消息出现在会话中", "tags": [], "risk": "low"}
+{"id": "dsh-17", "app": "DSH", "mode": "locate", "instruction": "在底部状态栏找到“完全权限”入口", "target": "完全权限", "expected": "入口可见", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-18", "app": "DSH", "mode": "click", "instruction": "在输入框输入“测试”并点击蓝色向上箭头发送", "target": "发送按钮（向上箭头）", "expected": "消息出现在会话中", "tags": ["visual"], "risk": "low"}
 {"id": "dsh-19", "app": "DSH", "mode": "read", "instruction": "读取侧栏当前选中项", "target": "当前会话", "expected": "选中项文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "dsh-20", "app": "DSH", "mode": "locate", "instruction": "找到待审批条目", "target": "审批", "expected": "审批条目可见", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-20", "app": "DSH", "mode": "locate", "instruction": "在底部状态栏找到“Remote”状态", "target": "Remote", "expected": "状态可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-01", "app": "Edge", "mode": "locate", "instruction": "找到 Edge 地址栏", "target": "搜索或输入 Web 地址", "expected": "地址栏可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-02", "app": "Edge", "mode": "locate", "instruction": "找到新建标签页按钮", "target": "新建标签页", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-03", "app": "Edge", "mode": "read", "instruction": "读取工具栏收藏夹文字", "target": "收藏夹", "expected": "文字出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}

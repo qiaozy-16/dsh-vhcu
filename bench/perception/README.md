@@ -93,3 +93,8 @@ toolbar `清除格式设置`, `查看` → `自动换行`, `文件` → `新建�
 `编辑` → `撤消` (Win11 spelling). If the matrix is run on a classic Win10
 Notepad, record those four as environment mismatches rather than perception
 failures.
+
+Icon-only targets (e.g. DSH send/stop) carry a `visual` tag. For those, the
+operator may set `grounding=true` only after visually confirming the icon in
+`vhcu_get_full_frame`; OCR/UIA text is not required. Record the visual evidence
+in `notes` so an icon hit is distinguishable from a text hit.

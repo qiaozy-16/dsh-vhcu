@@ -1,0 +1,146 @@
+{
+  "benchmark": "real-ui-matrix-v1",
+  "tasks": 100,
+  "recorded": 20,
+  "missing": [
+    "dsh-01",
+    "dsh-02",
+    "dsh-03",
+    "dsh-04",
+    "dsh-05",
+    "dsh-06",
+    "dsh-07",
+    "dsh-08",
+    "dsh-09",
+    "dsh-10",
+    "dsh-11",
+    "dsh-12",
+    "dsh-13",
+    "dsh-14",
+    "dsh-15",
+    "dsh-16",
+    "dsh-17",
+    "dsh-18",
+    "dsh-19",
+    "dsh-20",
+    "explorer-01",
+    "explorer-02",
+    "explorer-03",
+    "explorer-04",
+    "explorer-05",
+    "explorer-06",
+    "explorer-07",
+    "explorer-08",
+    "explorer-09",
+    "explorer-10",
+    "explorer-11",
+    "explorer-12",
+    "explorer-13",
+    "explorer-14",
+    "explorer-15",
+    "explorer-16",
+    "explorer-17",
+    "explorer-18",
+    "explorer-19",
+    "explorer-20",
+    "notepad-01",
+    "notepad-02",
+    "notepad-03",
+    "notepad-04",
+    "notepad-05",
+    "notepad-06",
+    "notepad-07",
+    "notepad-08",
+    "notepad-09",
+    "notepad-10",
+    "notepad-11",
+    "notepad-12",
+    "notepad-13",
+    "notepad-14",
+    "notepad-15",
+    "notepad-16",
+    "notepad-17",
+    "notepad-18",
+    "notepad-19",
+    "notepad-20",
+    "settings-01",
+    "settings-02",
+    "settings-03",
+    "settings-04",
+    "settings-05",
+    "settings-06",
+    "settings-07",
+    "settings-08",
+    "settings-09",
+    "settings-10",
+    "settings-11",
+    "settings-12",
+    "settings-13",
+    "settings-14",
+    "settings-15",
+    "settings-16",
+    "settings-17",
+    "settings-18",
+    "settings-19",
+    "settings-20"
+  ],
+  "grounding": {
+    "n": 14,
+    "passed": 13,
+    "rate": 0.9286
+  },
+  "dense_ocr": {
+    "n": 6,
+    "passed": 4,
+    "rate": 0.6667
+  },
+  "small_control": {
+    "n": 8,
+    "passed": 7,
+    "rate": 0.875
+  },
+  "click": {
+    "n": 4,
+    "passed": 4,
+    "rate": 1.0
+  },
+  "by_app": {
+    "Edge": {
+      "grounding": {
+        "n": 14,
+        "passed": 13,
+        "rate": 0.9286
+      },
+      "ocr": {
+        "n": 6,
+        "passed": 4,
+        "rate": 0.6667
+      },
+      "click": {
+        "n": 4,
+        "passed": 4,
+        "rate": 1.0
+      }
+    }
+  },
+  "tokens": {
+    "n": 0,
+    "mean": null,
+    "baseline_n": 0,
+    "baseline_mean": null,
+    "reduction": null
+  },
+  "thresholds": {
+    "grounding": 0.9,
+    "dense_ocr": 0.9,
+    "small_control": 0.85,
+    "token_reduction": 0.4
+  },
+  "checks": {
+    "grounding": true,
+    "dense_ocr": false,
+    "small_control": true,
+    "token_reduction": false
+  },
+  "passed": false
+}

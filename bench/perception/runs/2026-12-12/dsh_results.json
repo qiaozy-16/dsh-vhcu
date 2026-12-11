@@ -1,0 +1,182 @@
+{
+  "dsh-01": {
+    "id": "dsh-01",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "侧栏顶部按钮：OCR 区域 (0,112,300,44) 只识别出“新会话”，全窗 OCR 为“④新会话”。点击 (150,135) 后进入空白新会话（见 dsh-05）。"
+  },
+  "dsh-02": {
+    "id": "dsh-02",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "侧栏导航项：带边距的区域 (0,180,320,130) OCR 得“这工具是干嘛的/插件市场/Superagent”（紧贴裁切会裁字返回空）；点击 (60,240) 打开插件市场（见 dsh-11）。"
+  },
+  "dsh-03": {
+    "id": "dsh-03",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "全窗/标题区 OCR 得“修复附件清理导致API断连”（CJK 空格归一化即目标）；窗口标题同为“修复附件清理导致 API 断连 — DeepSeek Harness”。"
+  },
+  "dsh-04": {
+    "id": "dsh-04",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "区块标题“正在调用工具”在 OCR 中：区域 (330,690,860,140) 得“正在调用工具 / 深度求索中，用时8分2秒”，本轮全窗 OCR 亦含“正在调用工具”。注意：区块未展开，未见具体工具名（expected 里的“包含工具名”未满足）。"
+  },
+  "dsh-05": {
+    "id": "dsh-05",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击 (150,135)。点击后窗口标题变为“DeepSeek Harness”，主区显示“探索未至之境/预览版/默认工作区/标准模式/描述你想要构建的内容，/ 调用指令，@ 文件或对话”，侧栏新增空白“新会话”条目 → 空白新会话确认（本轮两次进入该状态）。"
+  },
+  "dsh-06": {
+    "id": "dsh-06",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "标签行 OCR 得“上下文轨迹编队统计对话”；“上下文”标签约 x478..519、y126，同位置点击后上下文面板出现（见 dsh-15）。"
+  },
+  "dsh-07": {
+    "id": "dsh-07",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "发送“测试”后助手状态 OCR 得“正在分析请求”+“深度求索中，用时1秒”（Test 会话，00:12）；此前观测到“正在调用工具/深度求索中”亦为同族状态文本。"
+  },
+  "dsh-08": {
+    "id": "dsh-08",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "视觉确认（vhcu_get_full_frame 全屏帧，8x 放大校验）：发送按钮=蓝色圆形+白色“向上箭头（↑）”，输入为空时箭头为灰色禁用态。矩阵写的“纸飞机图标”与实际不符，实际是↑（请在矩阵中更正；元素本身已由 dsh-18 点击发送成功佐证）。OCR/UIA 无任何文本标签。"
+  },
+  "dsh-09": {
+    "id": "dsh-09",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "默认界面无设置入口：侧栏“更多”弹层仅“浏览更多插件/创建你的插件”，顶栏“应用”菜单为“关于 DeepSeek Harness/检查更新.../管理 dsh 命令.../开发者工具/退出”。点击左下角用户“乔子逸”后菜单 OCR 得“设置 Ctrl+, / 意见反馈 / 退出登录”（本轮复验）→ 设置入口可见。已 Esc 关闭，未点击任何菜单项。"
+  },
+  "dsh-10": {
+    "id": "dsh-10",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "标题栏 OCR 得“○3个子智能体”（多次复核一致），与目标“3 个子智能体”一致。"
+  },
+  "dsh-11": {
+    "id": "dsh-11",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击 (60,240) 打开插件市场页，OCR 得“dsh-market v1.85.0 / 有新版 / 发现 / 主题 收藏 已安装（17） / 搜索插件，例如：通知、终端、记忆”及插件卡片；未安装/未改动任何插件，随后经“新会话”返回会话。"
+  },
+  "dsh-12": {
+    "id": "dsh-12",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "视觉确认（vhcu_get_full_frame 全屏帧，运行中：区块“正在调用工具”、深度求索中，8x 放大校验）：原会话运行中时，同一位置的输入区右侧按钮=蓝色圆形+白色圆角方块（■，停止），与“方块图标”一致；空闲态则变回↑（见 dsh-08）。"
+  },
+  "dsh-13": {
+    "id": "dsh-13",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "区域 (1000,890,700,80) OCR 得“DeepSeek-V4.1 -Flash High”，归一化去空格后匹配 DeepSeek-V4.1-Flash。"
+  },
+  "dsh-14": {
+    "id": "dsh-14",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "侧栏“工作区”分组标题在 OCR 中（全窗 OCR 得“工作区”）；新会话空状态另有“默认工作区”选择器。"
+  },
+  "dsh-15": {
+    "id": "dsh-15",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击 (498,126) 后主区切换为上下文视图，OCR 得“统计对话轨迹上下文编队 / 日 轮次 日 调用 日子 调用 / 输入 / 模型 / 工具 / 助手（仅工具调用）”；随后点击“对话”(390,126) 已恢复会话视图。"
+  },
+  "dsh-16": {
+    "id": "dsh-16",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "标题栏 OCR 得“○3个子智能体 ≤1个后台任务”，与目标“1 个后台任务”一致。"
+  },
+  "dsh-17": {
+    "id": "dsh-17",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "输入区底部状态栏 OCR 得“①完全权限”（与“工作区内修改”同一行；空白新会话该位置显示“工作区内修改”）→ 入口可见。locate 未点击。"
+  },
+  "dsh-18": {
+    "id": "dsh-18",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "在 dsh-05 新建的空会话输入“测试”（OCR 确认输入框内容），点击发送图标 (1668,650)（视觉确认为蓝色圆形+↑）。结果：窗口标题变“Test — DeepSeek Harness”，会话出现用户消息“测试 00:12”，助手转“正在分析请求/深度求索中，用时1秒”，侧栏出现 Test 会话。全程未向用户原会话发送。图标描述不符已在 dsh-08 注明。"
+  },
+  "dsh-19": {
+    "id": "dsh-19",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "读取时侧栏选中行为高亮的“修复附件清理导致 API 断连”（行内时间“19分钟”），区域 (0,742,300,44) 精确读出该标题。target 字段为“当前会话”，实际选中项文本是会话标题。"
+  },
+  "dsh-20": {
+    "id": "dsh-20",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "左下角状态 OCR 得“Remote ↑ 0.6.9”，含目标“Remote”。"
+  }
+}

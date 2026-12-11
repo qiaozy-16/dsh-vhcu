@@ -1,0 +1,182 @@
+{
+  "explorer-01": {
+    "id": "explorer-01",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-02": {
+    "id": "explorer-02",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-03": {
+    "id": "explorer-03",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-04": {
+    "id": "explorer-04",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-05": {
+    "id": "explorer-05",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-06": {
+    "id": "explorer-06",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-07": {
+    "id": "explorer-07",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-08": {
+    "id": "explorer-08",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-09": {
+    "id": "explorer-09",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-10": {
+    "id": "explorer-10",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-11": {
+    "id": "explorer-11",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-12": {
+    "id": "explorer-12",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-13": {
+    "id": "explorer-13",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-14": {
+    "id": "explorer-14",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-15": {
+    "id": "explorer-15",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-16": {
+    "id": "explorer-16",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-17": {
+    "id": "explorer-17",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-18": {
+    "id": "explorer-18",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-19": {
+    "id": "explorer-19",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  },
+  "explorer-20": {
+    "id": "explorer-20",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+  }
+}

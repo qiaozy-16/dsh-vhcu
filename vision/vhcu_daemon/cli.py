@@ -877,11 +877,11 @@ class Daemon:
         if target <= 0:
             return False
         try:
-            from .win_capture import window_title
+            from .win_capture import window_privacy_title
         except Exception:  # noqa: BLE001
             return True
         try:
-            title = str(window_title(target) or "")
+            title = str(window_privacy_title(target) or "")
         except Exception:  # noqa: BLE001
             return True
         if not title:
@@ -939,7 +939,7 @@ class Daemon:
                 "激活目标窗口后重试；禁止在无法校验窗口标题时使用 UIA",
             )
         try:
-            from .win_capture import window_title
+            from .win_capture import window_privacy_title
         except Exception as error:  # noqa: BLE001 - no title reader => fail closed
             raise ProtocolError(
                 "E_PRIVACY_BLOCKED",
@@ -947,7 +947,7 @@ class Daemon:
                 PRIVACY_BLOCKED_HINT,
             ) from error
         try:
-            title = str(window_title(int(hwnd)) or "")
+            title = str(window_privacy_title(int(hwnd)) or "")
         except Exception as error:  # noqa: BLE001 - closed window / API failure
             raise ProtocolError(
                 "E_PRIVACY_BLOCKED",

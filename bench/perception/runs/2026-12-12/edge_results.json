@@ -1,0 +1,182 @@
+{
+  "edge-01": {
+    "id": "edge-01",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA Edit name='地址和搜索栏' view_1017 bounds=(130,60,1262,30) center=(761,75)；OCR 在地址栏区域读到占位符 '搜索或输入Web地址'（无空格，规范化后与矩阵 target '搜索或输入 Web 地址' 一致）。"
+  },
+  "edge-02": {
+    "id": "edge-02",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA Button name='新建标签页' view_28 bounds=(355,0,40,52) center=(375,26) patterns=Invoke；标签栏右端 + 按钮可见。"
+  },
+  "edge-03": {
+    "id": "edge-03",
+    "grounding": null,
+    "ocr": false,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "工具栏收藏夹为纯图标按钮（UIA Button name='收藏夹' view_1007 bounds=(1785,55,40,40)），无可见文字标签；清洁态 OCR 中不含 '收藏夹'。该字样只在打开收藏夹面板（见 edge-18）或主菜单项 '收藏夹(O)' 时出现。→ 矩阵 target '收藏夹' 假定工具栏有文字标签，本 zh-CN Edge 版本不成立（属矩阵假设，不是 OCR 弱项）。"
+  },
+  "edge-04": {
+    "id": "edge-04",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "主菜单展开后 UIA MenuItem name='历史记录(H)' bounds=(1428,345,492,40) patterns=Invoke；OCR 菜单行读到 'Ctrl+H历史记录'。"
+  },
+  "edge-05": {
+    "id": "edge-05",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA InvokePattern 点击 '新建标签页' 后 TabItem 由 1 增至 2（view_24 两块，bounds 40,0 与 339,0），窗口标题变为 '新建标签页 和另外 1 个页面'，OCR 出现两处 '新建标签页'；随后 Ctrl+W 关闭多余标签页恢复单标签。"
+  },
+  "edge-06": {
+    "id": "edge-06",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "本 profile 未把下载按钮固定到工具栏（工具栏仅 扩展/收藏夹/个人资料/设置及其他 四个图标）；'下载' 文本在主菜单项 UIA MenuItem name='下载(D)' bounds=(1428,425,492,40)，OCR 菜单行读到 '下载Ctrl+J'。"
+  },
+  "edge-07": {
+    "id": "edge-07",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "坐标点击 UIA Button name='扩展' view_1010 bounds=(1734,55,40,40) 后出现 UIA Window name='扩展' bounds=(1324,95,450,303)，OCR 读到 '扩展 / 不允许在edge://newtab上使用扩展 / FoxyProxy / 管理扩展 / 获取Microsoft Edge扩展'。"
+  },
+  "edge-08": {
+    "id": "edge-08",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA Button name='设置及其他 (Alt+F)' view_1011 bounds=(1875,55,45,40) patterns=ExpandCollapse；与矩阵 target '设置及更多' 文案不同（本版本为 '设置及其他'），但为同一控件（'...' 主菜单按钮），打开后主菜单可见（见 edge-15）。"
+  },
+  "edge-09": {
+    "id": "edge-09",
+    "grounding": null,
+    "ocr": false,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "对照页 title=示例页面、正文=页面正文内容：标签栏 12px 标题在 ocr_max_width=1920 下被读作 '示例顶面'（页→顶，1 字错）；同一串文本仅在 24px 正文 h1 场景下被正确读出。UIA 窗口标题正确（'示例页面 - 个人 - Microsoft Edge'）。按 '标题出现在 OCR 中' 判定为未命中，属小字号标题 OCR 限制。"
+  },
+  "edge-10": {
+    "id": "edge-10",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA Button name='刷新' view_1003 patterns=Invoke 可见可枚举。⚠ 发现：UIA bounds=(50,55,40,40) 与 '前进' 完全相同（重影），实际刷新按钮在此 Edge 位于 (92,70) 附近；按 bounds 做坐标点击会误击前进，只有按 element_id（InvokePattern）才安全。"
+  },
+  "edge-11": {
+    "id": "edge-11",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "主菜单内点击 UIA MenuItem name='历史记录(H)' 后出现 UIA Window name='历史记录' bounds=(1420,95,450,813)，OCR 读到 '历史记录 / 搜索历史记录 / 最近关闭 / 来自其他设备的标签页 / 全部 / 最近' 及多条按日期分组的条目。"
+  },
+  "edge-12": {
+    "id": "edge-12",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA Button name='返回' view_1001 bounds=(0,55,45,40) patterns=Invoke，当前状态 disabled（新标签页无后退历史）；矩阵 target '后退' 与本版本 '返回' 文案不同。"
+  },
+  "edge-13": {
+    "id": "edge-13",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "新标签页中央搜索框 OCR 读到 '搜索网页'，含目标串 '搜索'；构造页 placeholder=搜索 也在 OCR 行 '登录搜索' 中被读出。"
+  },
+  "edge-14": {
+    "id": "edge-14",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA Button name='前进' view_1002 bounds=(50,55,40,40) patterns=Invoke，当前状态 disabled（无前进历史）。"
+  },
+  "edge-15": {
+    "id": "edge-15",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "坐标点击 UIA Button '设置及其他 (Alt+F)' 后主菜单展开：UIA MenuItem 由 0 增至 23（新建标签页/新建窗口/新建 InPrivate 窗口/缩放 100%/收藏夹/历史记录/标签页组/下载/扩展/密码/删除浏览数据/打印/翻译/分屏/截图/在页面上查找/更多工具/设置/帮助和反馈/关闭 Microsoft Edge），OCR 同步出现全部菜单文本（427 字符）。"
+  },
+  "edge-16": {
+    "id": "edge-16",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "收藏夹栏 UIA ToolBar name='收藏夹栏' view_1041 bounds=(0,100,1920,40)；OCR 正确读出栏内条目：w3school在线教程 / chatos / DeepSeek-探索未... / 抖音-记录美好生活(7封未读) / 网易邮箱 / 在 ambientCG上... / 有没有三维建模的... / 可灵AI / 清华大学开源软件... / BBSMC-我的世界...。本 zh-CN Edge 称 '收藏夹'，界面无 '书签' 字样 → 按意图（书签栏文本可读）判通过，矩阵 target 需改写为 '收藏夹栏'。"
+  },
+  "edge-17": {
+    "id": "edge-17",
+    "grounding": false,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "标签页关闭按钮在本 Edge 为悬停才出现的纯图标，无文字。全树枚举 name 含 '关闭' 仅 1 个元素且是窗口级关闭（view_7 bounds=(1862,0,58,50)）。把鼠标移到活动标签 (200,26) 后重新枚举，UIA 仍未出现标签级关闭元素（无 '关闭标签页'），OCR 亦无 '关闭'。→ 目标控件需悬停才可见且未暴露到 UIA，locate 失败；矩阵假定其常显。"
+  },
+  "edge-18": {
+    "id": "edge-18",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "坐标点击 UIA Button name='收藏夹' view_1007 bounds=(1785,55,40,40) 后出现 UIA Window name='收藏夹' bounds=(1375,95,450,814)；OCR 读到 '收藏夹'、'☆收藏夹栏'、'w3school在线教程'、'chatos' 及完整收藏列表。"
+  },
+  "edge-19": {
+    "id": "edge-19",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "新标签页无登录入口（仅个人资料/头像）；构造 data: 测试页 <a href=x>登录</a> 后 OCR 在 '登录搜索' 行读出 '登录'（与 placeholder=搜索 同行，区分清楚）。→ 页面级登录文本可读；矩阵假定页面自带登录入口，需指定测试页。"
+  },
+  "edge-20": {
+    "id": "edge-20",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "主菜单内 UIA MenuItem name='翻译' bounds=(1428,645,492,40) 存在，但当前 disabled（中文新标签页无需翻译）；OCR 菜单行读到 'a翻译'。→ 入口可见（在主菜单而非页面工具栏），状态为禁用，矩阵 '页面翻译入口' 表述需修正。"
+  }
+}

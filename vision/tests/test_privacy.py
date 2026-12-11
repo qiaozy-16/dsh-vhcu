@@ -195,3 +195,28 @@ class UiaPrivacyGateTest(unittest.TestCase):
             side_effect=OSError("unreadable"),
         ):
             Daemon._assert_uia_privacy(self._daemon(), 123, allow_unprotected=True)
+
+
+class WindowPrivacyTitleTest(unittest.TestCase):
+    def test_empty_target_title_uses_owner_title(self):
+        from vhcu_daemon import win_capture
+
+        user32 = mock.MagicMock()
+        user32.IsWindow.return_value = True
+        user32.GetAncestor.return_value = 42
+        with mock.patch.object(win_capture, "_IS_WINDOWS", True), \
+             mock.patch.object(win_capture, "_api", return_value=(user32, None)), \
+             mock.patch.object(win_capture, "window_title",
+                               side_effect=lambda hwnd: "Notepad" if hwnd == 42 else ""):
+            self.assertEqual(win_capture.window_privacy_title(123), "Notepad")
+
+    def test_empty_target_without_titled_owner_stays_empty(self):
+        from vhcu_daemon import win_capture
+
+        user32 = mock.MagicMock()
+        user32.IsWindow.return_value = True
+        user32.GetAncestor.return_value = 0
+        with mock.patch.object(win_capture, "_IS_WINDOWS", True), \
+             mock.patch.object(win_capture, "_api", return_value=(user32, None)), \
+             mock.patch.object(win_capture, "window_title", return_value=""):
+            self.assertEqual(win_capture.window_privacy_title(123), "")

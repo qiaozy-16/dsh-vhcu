@@ -1,0 +1,182 @@
+{
+  "notepad-01": {
+    "id": "notepad-01",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "菜单栏 UIA MenuItem name=文件 automation_id=File bounds=(253,292,60,40)；OCR 菜单栏行“文件编辑查看”含文件。"
+  },
+  "notepad-02": {
+    "id": "notepad-02",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "菜单栏 UIA MenuItem name=编辑 automation_id=Edit bounds=(323,292,60,40)；OCR 含“编辑”。"
+  },
+  "notepad-03": {
+    "id": "notepad-03",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "读取“清除格式设置”：编辑 菜单展开时 OCR 读到“清除格式设置”（菜单项）；UIA 同时存在工具栏同名 Button(997,292,40,40)。"
+  },
+  "notepad-04": {
+    "id": "notepad-04",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "菜单栏 UIA MenuItem name=查看 automation_id=View bounds=(393,292,60,40)；OCR 含“查看”。"
+  },
+  "notepad-05": {
+    "id": "notepad-05",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "vhcu_click_element(InvokePattern) 点击 文件 后 MenuItem 由 4 增至 17（新建标签页/新建窗口/“新建 Markdown”选项卡/打开/最近使用/保存/另存为/全部保存/页面设置/打印/关闭选项卡/关闭窗口/退出），OCR 同步出现；菜单已关闭。"
+  },
+  "notepad-06": {
+    "id": "notepad-06",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "打开 查看 菜单后 OCR 读到“自动换行”（四项：缩放/状态栏/自动换行/Markdown），UIA MenuItem name=自动换行 bbox=(399,418,278,35)。"
+  },
+  "notepad-07": {
+    "id": "notepad-07",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "文件 菜单内 UIA MenuItem name=新建标签页 bounds=(259,338,335,36)；OCR 含“新建标签页Ctrl+N”。"
+  },
+  "notepad-08": {
+    "id": "notepad-08",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "文件 菜单内 UIA MenuItem name=打开 bounds=(259,461,335,35)；OCR 含“打开Ctrl+0”。"
+  },
+  "notepad-09": {
+    "id": "notepad-09",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "文件 菜单展开时 OCR 读到“保存Ctrl+S”。"
+  },
+  "notepad-10": {
+    "id": "notepad-10",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "vhcu_click_element 点击 编辑 后 MenuItem 由 4 增至 20（撤消/剪切/复制/粘贴/删除/清除格式设置/使用必应搜索/使用必应进行定义/查找/查找下一个/查找上一个/替换/转到/全选/时间日期/字体），OCR 同步；随后收起。"
+  },
+  "notepad-11": {
+    "id": "notepad-11",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "文件 菜单内 UIA MenuItem name=另存为 bounds=(259,583,335,35)；OCR 含“另存为Ctrl+Shift+S”。未点击。"
+  },
+  "notepad-12": {
+    "id": "notepad-12",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "文件 菜单展开时 OCR 读到“页面设置”（位于 全部保存 与 打印 之间）。"
+  },
+  "notepad-13": {
+    "id": "notepad-13",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "文件 菜单内 UIA MenuItem name=打印 bounds=(259,710,335,36)；OCR 含“打印Ctrl+P”。未点击。"
+  },
+  "notepad-14": {
+    "id": "notepad-14",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "编辑 菜单内 UIA MenuItem name=撤消 (Win11 拼写) bounds=(329,338,278,36)；OCR 含“撤消Ctrl+Z”。"
+  },
+  "notepad-15": {
+    "id": "notepad-15",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "vhcu_click_element 点击 查看 后 MenuItem 由 4 增至 8（缩放/状态栏/自动换行/Markdown）；再次点击 查看 收起，MenuItem 回到 4 个。"
+  },
+  "notepad-16": {
+    "id": "notepad-16",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "编辑 菜单展开时 OCR 读到“剪切Ctrl+X”。"
+  },
+  "notepad-17": {
+    "id": "notepad-17",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "编辑 菜单内 UIA MenuItem name=复制 bounds=(329,424,278,36)；OCR 含“复制Ctrl+C”。未点击。"
+  },
+  "notepad-18": {
+    "id": "notepad-18",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "编辑 菜单展开时 OCR 读到“查找Ctrl+F”（另含 查找下一个F3/查找上一个Shift+F3）。"
+  },
+  "notepad-19": {
+    "id": "notepad-19",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击 文件 展开 17 项 → vhcu_key_press Escape → UIA MenuItem 回到 4（系统/文件/编辑/查看），菜单关闭；窗口标题仍无 *，文档仍为 423 个字符，文件未被改写。"
+  },
+  "notepad-20": {
+    "id": "notepad-20",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "编辑 菜单内 UIA MenuItem name=全选 bounds=(329,891,278,36)；OCR 含“全选Ctrl+A”。未点击。"
+  }
+}
