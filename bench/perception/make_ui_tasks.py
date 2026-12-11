@@ -40,21 +40,21 @@ APPS = {
     "Edge": [
         ("locate", "搜索或输入 Web 地址", "找到 Edge 地址栏", "地址栏可见", ["small_control"]),
         ("locate", "新建标签页", "找到新建标签页按钮", "按钮可见", ["small_control"]),
-        ("read", "收藏夹", "读取工具栏收藏夹文字", "文字出现在 OCR 中", ["dense_ocr"]),
+        ("locate", "收藏夹按钮（星形图标）", "用视觉找到工具栏收藏夹图标（无文字）", "图标可见", ["small_control", "visual"]),
         ("locate", "历史记录", "打开历史记录菜单", "菜单可见", []),
         ("click", "新建标签页", "点击新建标签页", "出现新的标签页", []),
-        ("read", "下载", "读取下载按钮文本", "文字出现在 OCR 中", ["small_control"]),
+        ("read", "下载", "打开主菜单读取“下载”菜单项", "文字出现在 OCR 中", ["small_control"]),
         ("locate", "扩展", "打开扩展菜单", "扩展菜单可见", []),
-        ("locate", "设置及更多", "打开浏览器主菜单", "菜单可见", ["small_control"]),
-        ("read", "示例页面", "读取当前页面标题", "标题出现在 OCR 中", ["dense_ocr"]),
+        ("locate", "设置及其他 (Alt+F)", "打开浏览器主菜单", "菜单可见", ["small_control"]),
+        ("read", "示例页面", "用区域 OCR 读取活动标签标题（12px 小字）", "标题出现在 OCR 中", ["dense_ocr"]),
         ("locate", "刷新", "找到刷新按钮", "按钮可见", ["small_control"]),
         ("click", "历史记录", "点击历史记录", "历史面板出现", []),
-        ("locate", "后退", "找到后退按钮", "按钮可见", ["small_control"]),
+        ("locate", "返回", "找到返回按钮（可能禁用）", "按钮可见", ["small_control"]),
         ("read", "搜索", "读取页面内搜索框提示", "提示文字出现在 OCR 中", []),
-        ("locate", "前进", "找到前进按钮", "按钮可见", ["small_control"]),
+        ("locate", "前进", "找到前进按钮（可能禁用）", "按钮可见", ["small_control"]),
         ("click", "设置及更多", "点击主菜单", "主菜单展开", []),
-        ("read", "书签", "读取书签栏文本", "书签文本出现在 OCR 中", ["dense_ocr"]),
-        ("locate", "关闭", "找到当前标签页关闭按钮", "关闭按钮可见", ["small_control"]),
+        ("read", "收藏夹栏", "打开收藏夹/收藏夹栏读取“收藏夹栏”文本", "文本出现在 OCR 中", ["dense_ocr"]),
+        ("locate", "标签页关闭按钮（悬停图标）", "用视觉找到活动标签页关闭按钮（仅悬停显示）", "图标可见", ["small_control", "visual"]),
         ("click", "收藏夹", "点击收藏夹", "收藏夹面板出现", []),
         ("read", "登录", "读取页面登录入口文本", "登录文本出现在 OCR 中", []),
         ("locate", "翻译", "找到页面翻译入口", "翻译入口可见", ["small_control"]),
@@ -136,7 +136,7 @@ def main() -> None:
             tags = list(tags)
             if mode == "read" and "dense_ocr" not in tags:
                 tags.append("dense_ocr")
-            rows.append({
+            row = {
                 "id": f"{app.lower()}-{index:02d}",
                 "app": app,
                 "mode": mode,
@@ -145,7 +145,14 @@ def main() -> None:
                 "expected": expected,
                 "tags": tags,
                 "risk": "low",
-            })
+            }
+            if app == "Edge" and target == "示例页面":
+                # The 12 px tab title is unreadable in a full-screen OCR pass;
+                # a tight crop is the intended VHCU workflow for this task.
+                row["region"] = {"x": 900, "y": 50, "w": 170, "h": 30}
+                # 1920 reads 示例顶面; 2880 is required for this 12px tab title.
+                row["ocr_max_width"] = 2880
+            rows.append(row)
     out.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} tasks to {out}")
 

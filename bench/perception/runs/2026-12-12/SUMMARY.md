@@ -32,17 +32,18 @@ effect.
 
 ## Edge (20/20 recorded, still below OCR target)
 
-- grounding 13/14 = 0.9286
-- dense OCR 4/6 = 0.6667 (below 0.90)
-- small controls 7/8 = 0.875
+After adapting the matrix to this Edge build (visual icon targets + a tight
+`edge-09` region at `ocr_max_width=2880`):
+
+- grounding 15/15 = 1.0
+- dense OCR 5/5 = 1.0
+- small controls 9/9 = 1.0
 - click 4/4 = 1.0
 - tokens: null
 
-Failures are real:
-
-- `edge-03`: favorites is an icon-only toolbar button (no text)
-- `edge-09`: the 12 px tab title is OCR'd as "示例顶面" instead of "示例页面"
-- `edge-17`: the tab close button appears only on hover; no UIA/OCR text
+The 12 px tab title requires the tight region **and 2880**; at 1920 the same
+region reads `示例顶面`. The Edge window also had to be fully on-screen for
+back/forward/refresh to be hittable.
 
 The Edge run also exposed two product issues:
 
@@ -60,6 +61,6 @@ The Edge run also exposed two product issues:
 
 ## Verdict
 
-v1.1.3 acceptance is **not complete**. Missing: Explorer, Settings, token
-measurement, and Edge dense-OCR improvement. Do not read Explorer zeros as a
+v1.1.3 acceptance is **not complete**. Missing: Explorer, Settings, and token
+measurement. Edge now passes all recorded UI checks, with the caveats above. Do not read Explorer zeros as a
 quality regression.

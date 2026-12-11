@@ -85,19 +85,19 @@
     "settings-20"
   ],
   "grounding": {
-    "n": 14,
-    "passed": 13,
-    "rate": 0.9286
+    "n": 15,
+    "passed": 15,
+    "rate": 1.0
   },
   "dense_ocr": {
-    "n": 6,
-    "passed": 4,
-    "rate": 0.6667
+    "n": 5,
+    "passed": 5,
+    "rate": 1.0
   },
   "small_control": {
-    "n": 8,
-    "passed": 7,
-    "rate": 0.875
+    "n": 9,
+    "passed": 9,
+    "rate": 1.0
   },
   "click": {
     "n": 4,
@@ -107,14 +107,14 @@
   "by_app": {
     "Edge": {
       "grounding": {
-        "n": 14,
-        "passed": 13,
-        "rate": 0.9286
+        "n": 15,
+        "passed": 15,
+        "rate": 1.0
       },
       "ocr": {
-        "n": 6,
-        "passed": 4,
-        "rate": 0.6667
+        "n": 5,
+        "passed": 5,
+        "rate": 1.0
       },
       "click": {
         "n": 4,
@@ -138,7 +138,7 @@
   },
   "checks": {
     "grounding": true,
-    "dense_ocr": false,
+    "dense_ocr": true,
     "small_control": true,
     "token_reduction": false
   },

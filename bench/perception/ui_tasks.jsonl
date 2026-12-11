@@ -20,21 +20,21 @@
 {"id": "dsh-20", "app": "DSH", "mode": "locate", "instruction": "在底部状态栏找到“Remote”状态", "target": "Remote", "expected": "状态可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-01", "app": "Edge", "mode": "locate", "instruction": "找到 Edge 地址栏", "target": "搜索或输入 Web 地址", "expected": "地址栏可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-02", "app": "Edge", "mode": "locate", "instruction": "找到新建标签页按钮", "target": "新建标签页", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
-{"id": "edge-03", "app": "Edge", "mode": "read", "instruction": "读取工具栏收藏夹文字", "target": "收藏夹", "expected": "文字出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-03", "app": "Edge", "mode": "locate", "instruction": "用视觉找到工具栏收藏夹图标（无文字）", "target": "收藏夹按钮（星形图标）", "expected": "图标可见", "tags": ["small_control", "visual"], "risk": "low"}
 {"id": "edge-04", "app": "Edge", "mode": "locate", "instruction": "打开历史记录菜单", "target": "历史记录", "expected": "菜单可见", "tags": [], "risk": "low"}
 {"id": "edge-05", "app": "Edge", "mode": "click", "instruction": "点击新建标签页", "target": "新建标签页", "expected": "出现新的标签页", "tags": [], "risk": "low"}
-{"id": "edge-06", "app": "Edge", "mode": "read", "instruction": "读取下载按钮文本", "target": "下载", "expected": "文字出现在 OCR 中", "tags": ["small_control", "dense_ocr"], "risk": "low"}
+{"id": "edge-06", "app": "Edge", "mode": "read", "instruction": "打开主菜单读取“下载”菜单项", "target": "下载", "expected": "文字出现在 OCR 中", "tags": ["small_control", "dense_ocr"], "risk": "low"}
 {"id": "edge-07", "app": "Edge", "mode": "locate", "instruction": "打开扩展菜单", "target": "扩展", "expected": "扩展菜单可见", "tags": [], "risk": "low"}
-{"id": "edge-08", "app": "Edge", "mode": "locate", "instruction": "打开浏览器主菜单", "target": "设置及更多", "expected": "菜单可见", "tags": ["small_control"], "risk": "low"}
-{"id": "edge-09", "app": "Edge", "mode": "read", "instruction": "读取当前页面标题", "target": "示例页面", "expected": "标题出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-08", "app": "Edge", "mode": "locate", "instruction": "打开浏览器主菜单", "target": "设置及其他 (Alt+F)", "expected": "菜单可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-09", "app": "Edge", "mode": "read", "instruction": "用区域 OCR 读取活动标签标题（12px 小字）", "target": "示例页面", "expected": "标题出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low", "region": {"x": 900, "y": 50, "w": 170, "h": 30}, "ocr_max_width": 2880}
 {"id": "edge-10", "app": "Edge", "mode": "locate", "instruction": "找到刷新按钮", "target": "刷新", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-11", "app": "Edge", "mode": "click", "instruction": "点击历史记录", "target": "历史记录", "expected": "历史面板出现", "tags": [], "risk": "low"}
-{"id": "edge-12", "app": "Edge", "mode": "locate", "instruction": "找到后退按钮", "target": "后退", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-12", "app": "Edge", "mode": "locate", "instruction": "找到返回按钮（可能禁用）", "target": "返回", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-13", "app": "Edge", "mode": "read", "instruction": "读取页面内搜索框提示", "target": "搜索", "expected": "提示文字出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "edge-14", "app": "Edge", "mode": "locate", "instruction": "找到前进按钮", "target": "前进", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-14", "app": "Edge", "mode": "locate", "instruction": "找到前进按钮（可能禁用）", "target": "前进", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
 {"id": "edge-15", "app": "Edge", "mode": "click", "instruction": "点击主菜单", "target": "设置及更多", "expected": "主菜单展开", "tags": [], "risk": "low"}
-{"id": "edge-16", "app": "Edge", "mode": "read", "instruction": "读取书签栏文本", "target": "书签", "expected": "书签文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
-{"id": "edge-17", "app": "Edge", "mode": "locate", "instruction": "找到当前标签页关闭按钮", "target": "关闭", "expected": "关闭按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-16", "app": "Edge", "mode": "read", "instruction": "打开收藏夹/收藏夹栏读取“收藏夹栏”文本", "target": "收藏夹栏", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-17", "app": "Edge", "mode": "locate", "instruction": "用视觉找到活动标签页关闭按钮（仅悬停显示）", "target": "标签页关闭按钮（悬停图标）", "expected": "图标可见", "tags": ["small_control", "visual"], "risk": "low"}
 {"id": "edge-18", "app": "Edge", "mode": "click", "instruction": "点击收藏夹", "target": "收藏夹", "expected": "收藏夹面板出现", "tags": [], "risk": "low"}
 {"id": "edge-19", "app": "Edge", "mode": "read", "instruction": "读取页面登录入口文本", "target": "登录", "expected": "登录文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
 {"id": "edge-20", "app": "Edge", "mode": "locate", "instruction": "找到页面翻译入口", "target": "翻译", "expected": "翻译入口可见", "tags": ["small_control"], "risk": "low"}

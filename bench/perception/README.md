@@ -98,3 +98,8 @@ Icon-only targets (e.g. DSH send/stop) carry a `visual` tag. For those, the
 operator may set `grounding=true` only after visually confirming the icon in
 `vhcu_get_full_frame`; OCR/UIA text is not required. Record the visual evidence
 in `notes` so an icon hit is distinguishable from a text hit.
+
+Edge `edge-09` carries both a tight `region` and `ocr_max_width: 2880`:
+at 1920 the 12 px tab title is read as `示例顶面`, at 2880 as `示例页面`.
+Edge also needs its window fully on-screen for the back/forward/refresh
+buttons to be hittable; record the window position with the result.
