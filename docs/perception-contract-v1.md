@@ -74,7 +74,7 @@ Returns the foreground window's structured scene without a screenshot:
 - Windows OCR text and lines over the same frame;
 - OCR failure is reported as `ocr_error` but does not discard the UIA scene;
 - `ocr_region` (optional `{x,y,w,h}` in screen physical coordinates) limits OCR to a crop and upscales it;
-- `ocr_max_width` controls OCR input size (1920 fast, 2880 default, 3840 most accurate);
+- `ocr_max_width` controls OCR input size (1920 default/reliable, 2880/3840 optional for accuracy);
   this affects latency, never the coordinate space (coordinates are scaled back).
 
 UIA is sparse in Electron/Chromium windows; OCR is the text fallback. OCR is
