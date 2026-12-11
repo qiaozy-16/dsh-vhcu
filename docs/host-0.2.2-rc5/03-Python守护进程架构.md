@@ -268,9 +268,9 @@ Node supervisor.spawn(python, ['-u','-m','vhcu_daemon','--parent-pid',<hostPid>,
 ## 5. 打包与依赖
 
 - PyInstaller spec：**onedir**（`COLLECT`），入口 `vision/vhcu_daemon/entrypoint.py`，`pathex=[vision]`，hiddenimports 只列 `drivers.windows/factory`、`paths`、`interrupts`；排除 tkinter/pandas/torch/tensorflow 等（`vision/vhcu_daemon.spec:15-65`）。注释明确「模型不打包、不做 onefile 解压到 %TEMP%」（`spec:1-9`）。
-- 产物：`dist/vhcu-daemon/vhcu-daemon.exe` + `_internal/`，本机实测目录约 239 MB（只读 `du`，未运行）。
+- 产物：`dist/vhcu-daemon/vhcu-daemon.exe` + `_internal/`，本机实测目录约 394 MB（2026-12-11 含 RapidOCR 模型重建，只读 `du`，未运行）。
 - 依赖：运行时 6 个直接依赖（`requirements.txt`：mss/numpy/soundcard/webrtcvad-wheels/faster-whisper/uiautomation），完整闭包在 `requirements.lock`（35 项）；离线安装用 `requirements-offline.txt`（`--no-index --find-links .\wheels`）。
-- wheelhouse：`scripts/build-wheelhouse.ps1` 用 `pip download --only-binary --platform win_amd64 --python-version 3.13`，强制 CPython 3.13，输出 `manifest.json`（name/bytes/sha256）（`build-wheelhouse.ps1:8-62`）。
+- wheelhouse：`scripts/build-wheelhouse.ps1` 用 `pip download --only-binary --platform win_amd64 --python-version 3.13`，强制 CPython 3.13，输出 `manifest.json`（name/bytes/sha256）（`build-wheelhouse.ps1:8-62`）。2026-12-11 重建为 41 wheels，含 `rapidocr-onnxruntime`/`opencv-python`/`pillow`。
 - 源码调试开关：`VHCU_PYTHON` 指向 venv python 即可；`resolvePython` 会跳过其他候选（`python.js:26-29`）。本机实际安装是软链：`~/.dsh/profiles/desktop/node_modules/dsh-vhcu -> <workspace>/dsh-vhcu`（只读 `ls -l`），即当前运行的是源码模式。
 - **重要事实**：仓库 Node 代码里没有任何地方选择 `dist/vhcu-daemon/vhcu-daemon.exe`；`Supervisor` 永远 spawn Python 解释器 + `-m vhcu_daemon`（`host/lib/index.js:1061-1068`、`host/lib/supervisor.js:65,335-344`，全仓 grep `vhcu-daemon.exe` 只命中 pidfile 允许名单、spec、RELEASE_NOTES/README）。RELEASE_NOTES 的 "Engine: dist/vhcu-daemon/vhcu-daemon.exe"（`RELEASE_NOTES.md:5`）与运行时装配不一致；是发布脚本另有动作，还是文档超前，需要发布负责人确认（见 §7、§9）。
 
