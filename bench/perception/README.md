@@ -55,3 +55,35 @@ measurable.
 - token cost or latency of the full agent loop.
 
 Those need a real-app matrix and a recorded task set; that is the next benchmark.
+
+## Real-UI matrix (`ui_tasks.jsonl`)
+
+`make_ui_tasks.py` generates the stable **5 apps × 20 tasks = 100** matrix:
+DSH, Edge, Explorer, Notepad, Settings. Modes: `locate`, `read`, `click`;
+tags include `dense_ocr` and `small_control`.
+
+```bash
+py -3 bench/perception/make_ui_tasks.py
+
+# Copy the template, mark each run, then score:
+cp bench/perception/ui_results.template.json bench/perception/out/ui_results.json
+py -3 bench/perception/score_ui.py \
+  --results bench/perception/out/ui_results.json \
+  --out bench/perception/out/ui_report.json --strict
+```
+
+Result fields per task:
+
+- `grounding` — target element/label found (locate/click)
+- `ocr` — target text read correctly (read/dense_ocr)
+- `click` — expected post-click state observed (click)
+- `tokens` / `baseline_tokens` — optional per-task token comparison
+- `notes` — failure detail
+
+Thresholds: grounding ≥ 0.90, dense OCR ≥ 0.90, small controls ≥ 0.85,
+token reduction ≥ 0.40. Unset fields are never counted as passes.
+
+This matrix is a **task protocol**, not an automated app driver: the operator
+(or agent) focuses the named app, runs the task with VHCU, and records the
+observed outcome. That keeps OS/app version differences explicit and avoids
+scripted clicks on the user's live desktop.

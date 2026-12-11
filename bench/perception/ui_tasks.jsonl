@@ -1,0 +1,100 @@
+{"id": "dsh-01", "app": "DSH", "mode": "locate", "instruction": "在 DSH 侧栏找到“新会话”入口", "target": "新会话", "expected": "目标元素可见且可点击", "tags": [], "risk": "low"}
+{"id": "dsh-02", "app": "DSH", "mode": "locate", "instruction": "在 DSH 侧栏找到“插件市场”", "target": "插件市场", "expected": "目标元素可见且可点击", "tags": [], "risk": "low"}
+{"id": "dsh-03", "app": "DSH", "mode": "read", "instruction": "读取当前会话标题", "target": "修复附件清理导致 API 断连", "expected": "标题文本出现在 OCR/场景中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-04", "app": "DSH", "mode": "locate", "instruction": "找到当前会话的“工具调用”区块", "target": "工具调用", "expected": "区块可见且包含工具名", "tags": [], "risk": "low"}
+{"id": "dsh-05", "app": "DSH", "mode": "click", "instruction": "点击“新会话”", "target": "新会话", "expected": "出现新会话空状态", "tags": [], "risk": "low"}
+{"id": "dsh-06", "app": "DSH", "mode": "locate", "instruction": "找到“上下文”标签", "target": "上下文", "expected": "标签可见", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-07", "app": "DSH", "mode": "read", "instruction": "读取助手当前状态文本", "target": "正在分析需求", "expected": "状态文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-08", "app": "DSH", "mode": "locate", "instruction": "找到消息发送按钮", "target": "发送", "expected": "按钮可见且可点击", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-09", "app": "DSH", "mode": "locate", "instruction": "打开 DSH 设置入口", "target": "设置", "expected": "设置面板或菜单可见", "tags": [], "risk": "low"}
+{"id": "dsh-10", "app": "DSH", "mode": "read", "instruction": "读取当前子智能体统计", "target": "1 个子智能体", "expected": "统计文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-11", "app": "DSH", "mode": "click", "instruction": "点击“插件市场”", "target": "插件市场", "expected": "打开插件市场页面", "tags": [], "risk": "low"}
+{"id": "dsh-12", "app": "DSH", "mode": "locate", "instruction": "找到当前运行的“停止”按钮", "target": "停止", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-13", "app": "DSH", "mode": "read", "instruction": "读取当前模型名", "target": "DeepSeek-V4.1-Flash", "expected": "模型名出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-14", "app": "DSH", "mode": "locate", "instruction": "找到“工作区”入口", "target": "工作区", "expected": "入口可见", "tags": [], "risk": "low"}
+{"id": "dsh-15", "app": "DSH", "mode": "click", "instruction": "点击“上下文”标签", "target": "上下文", "expected": "上下文面板切换到前台", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-16", "app": "DSH", "mode": "read", "instruction": "读取后台任务计数", "target": "1 个后台任务", "expected": "计数文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-17", "app": "DSH", "mode": "locate", "instruction": "找到会话搜索框", "target": "搜索", "expected": "搜索框可见", "tags": ["small_control"], "risk": "low"}
+{"id": "dsh-18", "app": "DSH", "mode": "click", "instruction": "在输入框输入“测试”并点击发送", "target": "发送", "expected": "消息出现在会话中", "tags": [], "risk": "low"}
+{"id": "dsh-19", "app": "DSH", "mode": "read", "instruction": "读取侧栏当前选中项", "target": "当前会话", "expected": "选中项文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "dsh-20", "app": "DSH", "mode": "locate", "instruction": "找到待审批条目", "target": "审批", "expected": "审批条目可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-01", "app": "Edge", "mode": "locate", "instruction": "找到 Edge 地址栏", "target": "搜索或输入 Web 地址", "expected": "地址栏可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-02", "app": "Edge", "mode": "locate", "instruction": "找到新建标签页按钮", "target": "新建标签页", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-03", "app": "Edge", "mode": "read", "instruction": "读取工具栏收藏夹文字", "target": "收藏夹", "expected": "文字出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-04", "app": "Edge", "mode": "locate", "instruction": "打开历史记录菜单", "target": "历史记录", "expected": "菜单可见", "tags": [], "risk": "low"}
+{"id": "edge-05", "app": "Edge", "mode": "click", "instruction": "点击新建标签页", "target": "新建标签页", "expected": "出现新的标签页", "tags": [], "risk": "low"}
+{"id": "edge-06", "app": "Edge", "mode": "read", "instruction": "读取下载按钮文本", "target": "下载", "expected": "文字出现在 OCR 中", "tags": ["small_control", "dense_ocr"], "risk": "low"}
+{"id": "edge-07", "app": "Edge", "mode": "locate", "instruction": "打开扩展菜单", "target": "扩展", "expected": "扩展菜单可见", "tags": [], "risk": "low"}
+{"id": "edge-08", "app": "Edge", "mode": "locate", "instruction": "打开浏览器主菜单", "target": "设置及更多", "expected": "菜单可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-09", "app": "Edge", "mode": "read", "instruction": "读取当前页面标题", "target": "示例页面", "expected": "标题出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-10", "app": "Edge", "mode": "locate", "instruction": "找到刷新按钮", "target": "刷新", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-11", "app": "Edge", "mode": "click", "instruction": "点击历史记录", "target": "历史记录", "expected": "历史面板出现", "tags": [], "risk": "low"}
+{"id": "edge-12", "app": "Edge", "mode": "locate", "instruction": "找到后退按钮", "target": "后退", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-13", "app": "Edge", "mode": "read", "instruction": "读取页面内搜索框提示", "target": "搜索", "expected": "提示文字出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-14", "app": "Edge", "mode": "locate", "instruction": "找到前进按钮", "target": "前进", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-15", "app": "Edge", "mode": "click", "instruction": "点击主菜单", "target": "设置及更多", "expected": "主菜单展开", "tags": [], "risk": "low"}
+{"id": "edge-16", "app": "Edge", "mode": "read", "instruction": "读取书签栏文本", "target": "书签", "expected": "书签文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-17", "app": "Edge", "mode": "locate", "instruction": "找到当前标签页关闭按钮", "target": "关闭", "expected": "关闭按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "edge-18", "app": "Edge", "mode": "click", "instruction": "点击收藏夹", "target": "收藏夹", "expected": "收藏夹面板出现", "tags": [], "risk": "low"}
+{"id": "edge-19", "app": "Edge", "mode": "read", "instruction": "读取页面登录入口文本", "target": "登录", "expected": "登录文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "edge-20", "app": "Edge", "mode": "locate", "instruction": "找到页面翻译入口", "target": "翻译", "expected": "翻译入口可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-01", "app": "Explorer", "mode": "locate", "instruction": "在导航窗格找到“此电脑”", "target": "此电脑", "expected": "目标可见", "tags": [], "risk": "low"}
+{"id": "explorer-02", "app": "Explorer", "mode": "locate", "instruction": "找到“下载”文件夹", "target": "下载", "expected": "目标可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-03", "app": "Explorer", "mode": "read", "instruction": "读取导航窗格“文档”文本", "target": "文档", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "explorer-04", "app": "Explorer", "mode": "locate", "instruction": "找到“桌面”文件夹", "target": "桌面", "expected": "目标可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-05", "app": "Explorer", "mode": "click", "instruction": "点击“此电脑”", "target": "此电脑", "expected": "右侧显示磁盘列表", "tags": [], "risk": "low"}
+{"id": "explorer-06", "app": "Explorer", "mode": "read", "instruction": "读取“图片”文件夹文本", "target": "图片", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "explorer-07", "app": "Explorer", "mode": "locate", "instruction": "找到文件搜索框", "target": "搜索", "expected": "搜索框可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-08", "app": "Explorer", "mode": "locate", "instruction": "打开“查看”菜单", "target": "查看", "expected": "菜单可见", "tags": [], "risk": "low"}
+{"id": "explorer-09", "app": "Explorer", "mode": "read", "instruction": "读取“音乐”文件夹文本", "target": "音乐", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "explorer-10", "app": "Explorer", "mode": "click", "instruction": "点击“下载”文件夹", "target": "下载", "expected": "右侧显示下载目录内容", "tags": [], "risk": "low"}
+{"id": "explorer-11", "app": "Explorer", "mode": "locate", "instruction": "打开排序菜单", "target": "排序", "expected": "菜单可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-12", "app": "Explorer", "mode": "read", "instruction": "读取“视频”文件夹文本", "target": "视频", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "explorer-13", "app": "Explorer", "mode": "locate", "instruction": "找到新建按钮", "target": "新建", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-14", "app": "Explorer", "mode": "locate", "instruction": "找到复制按钮", "target": "复制", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-15", "app": "Explorer", "mode": "click", "instruction": "在搜索框输入“readme”", "target": "搜索", "expected": "搜索结果出现", "tags": [], "risk": "low"}
+{"id": "explorer-16", "app": "Explorer", "mode": "read", "instruction": "读取当前路径文本", "target": "地址栏", "expected": "路径出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "explorer-17", "app": "Explorer", "mode": "locate", "instruction": "找到粘贴按钮", "target": "粘贴", "expected": "按钮可见", "tags": ["small_control"], "risk": "low"}
+{"id": "explorer-18", "app": "Explorer", "mode": "click", "instruction": "点击“查看”菜单", "target": "查看", "expected": "菜单展开", "tags": [], "risk": "low"}
+{"id": "explorer-19", "app": "Explorer", "mode": "read", "instruction": "读取文件列表表头", "target": "修改日期", "expected": "表头出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "explorer-20", "app": "Explorer", "mode": "locate", "instruction": "找到属性入口", "target": "属性", "expected": "入口可见", "tags": [], "risk": "low"}
+{"id": "notepad-01", "app": "Notepad", "mode": "locate", "instruction": "找到记事本“文件”菜单", "target": "文件", "expected": "菜单可见", "tags": [], "risk": "low"}
+{"id": "notepad-02", "app": "Notepad", "mode": "locate", "instruction": "找到“编辑”菜单", "target": "编辑", "expected": "菜单可见", "tags": [], "risk": "low"}
+{"id": "notepad-03", "app": "Notepad", "mode": "read", "instruction": "读取菜单栏“格式”文本", "target": "格式", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-04", "app": "Notepad", "mode": "locate", "instruction": "找到“查看”菜单", "target": "查看", "expected": "菜单可见", "tags": [], "risk": "low"}
+{"id": "notepad-05", "app": "Notepad", "mode": "click", "instruction": "点击“文件”菜单", "target": "文件", "expected": "下拉菜单展开", "tags": [], "risk": "low"}
+{"id": "notepad-06", "app": "Notepad", "mode": "read", "instruction": "读取“帮助”菜单文本", "target": "帮助", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-07", "app": "Notepad", "mode": "locate", "instruction": "找到“新建”菜单项", "target": "新建", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-08", "app": "Notepad", "mode": "locate", "instruction": "找到“打开”菜单项", "target": "打开", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-09", "app": "Notepad", "mode": "read", "instruction": "读取“保存”菜单项文本", "target": "保存", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-10", "app": "Notepad", "mode": "click", "instruction": "点击“编辑”菜单", "target": "编辑", "expected": "下拉菜单展开", "tags": [], "risk": "low"}
+{"id": "notepad-11", "app": "Notepad", "mode": "locate", "instruction": "找到“另存为”菜单项", "target": "另存为", "expected": "菜单项可见", "tags": [], "risk": "low"}
+{"id": "notepad-12", "app": "Notepad", "mode": "read", "instruction": "读取“页面设置”文本", "target": "页面设置", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-13", "app": "Notepad", "mode": "locate", "instruction": "找到“打印”菜单项", "target": "打印", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-14", "app": "Notepad", "mode": "locate", "instruction": "找到“撤销”菜单项", "target": "撤销", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-15", "app": "Notepad", "mode": "click", "instruction": "点击“查看”菜单", "target": "查看", "expected": "下拉菜单展开", "tags": [], "risk": "low"}
+{"id": "notepad-16", "app": "Notepad", "mode": "read", "instruction": "读取“剪切”菜单项文本", "target": "剪切", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-17", "app": "Notepad", "mode": "locate", "instruction": "找到“复制”菜单项", "target": "复制", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "notepad-18", "app": "Notepad", "mode": "read", "instruction": "读取“查找”菜单项文本", "target": "查找", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "notepad-19", "app": "Notepad", "mode": "click", "instruction": "点击“文件”后按 Esc 关闭", "target": "文件", "expected": "菜单可打开和关闭", "tags": [], "risk": "low"}
+{"id": "notepad-20", "app": "Notepad", "mode": "locate", "instruction": "找到“全选”菜单项", "target": "全选", "expected": "菜单项可见", "tags": ["small_control"], "risk": "low"}
+{"id": "settings-01", "app": "Settings", "mode": "locate", "instruction": "在设置首页找到“系统”", "target": "系统", "expected": "目标可见", "tags": [], "risk": "low"}
+{"id": "settings-02", "app": "Settings", "mode": "locate", "instruction": "找到“蓝牙和其他设备”", "target": "蓝牙和其他设备", "expected": "目标可见", "tags": [], "risk": "low"}
+{"id": "settings-03", "app": "Settings", "mode": "read", "instruction": "读取“网络和 Internet”文本", "target": "网络和 Internet", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "settings-04", "app": "Settings", "mode": "locate", "instruction": "找到“个性化”", "target": "个性化", "expected": "目标可见", "tags": [], "risk": "low"}
+{"id": "settings-05", "app": "Settings", "mode": "click", "instruction": "点击“系统”", "target": "系统", "expected": "进入系统设置页", "tags": [], "risk": "low"}
+{"id": "settings-06", "app": "Settings", "mode": "read", "instruction": "读取“应用”文本", "target": "应用", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "settings-07", "app": "Settings", "mode": "locate", "instruction": "找到“账户”", "target": "账户", "expected": "目标可见", "tags": ["small_control"], "risk": "low"}
+{"id": "settings-08", "app": "Settings", "mode": "locate", "instruction": "找到“时间和语言”", "target": "时间和语言", "expected": "目标可见", "tags": [], "risk": "low"}
+{"id": "settings-09", "app": "Settings", "mode": "read", "instruction": "读取“游戏”文本", "target": "游戏", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "settings-10", "app": "Settings", "mode": "click", "instruction": "点击“蓝牙和其他设备”", "target": "蓝牙和其他设备", "expected": "进入蓝牙设置页", "tags": [], "risk": "low"}
+{"id": "settings-11", "app": "Settings", "mode": "locate", "instruction": "找到“辅助功能”", "target": "辅助功能", "expected": "目标可见", "tags": [], "risk": "low"}
+{"id": "settings-12", "app": "Settings", "mode": "read", "instruction": "读取“隐私和安全性”文本", "target": "隐私和安全性", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "settings-13", "app": "Settings", "mode": "locate", "instruction": "找到“更新和安全”", "target": "更新和安全", "expected": "目标可见", "tags": ["small_control"], "risk": "low"}
+{"id": "settings-14", "app": "Settings", "mode": "locate", "instruction": "找到设置搜索框", "target": "搜索设置", "expected": "搜索框可见", "tags": ["small_control"], "risk": "low"}
+{"id": "settings-15", "app": "Settings", "mode": "click", "instruction": "点击“个性化”", "target": "个性化", "expected": "进入个性化设置页", "tags": [], "risk": "low"}
+{"id": "settings-16", "app": "Settings", "mode": "read", "instruction": "读取“显示”设置文本", "target": "显示", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "settings-17", "app": "Settings", "mode": "locate", "instruction": "找到“声音”设置", "target": "声音", "expected": "目标可见", "tags": ["small_control"], "risk": "low"}
+{"id": "settings-18", "app": "Settings", "mode": "read", "instruction": "读取“通知”设置文本", "target": "通知", "expected": "文本出现在 OCR 中", "tags": ["dense_ocr"], "risk": "low"}
+{"id": "settings-19", "app": "Settings", "mode": "click", "instruction": "点击“账户”", "target": "账户", "expected": "进入账户设置页", "tags": [], "risk": "low"}
+{"id": "settings-20", "app": "Settings", "mode": "locate", "instruction": "找到“关于”入口", "target": "关于", "expected": "入口可见", "tags": [], "risk": "low"}

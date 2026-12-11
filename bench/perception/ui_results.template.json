@@ -1,0 +1,902 @@
+{
+  "dsh-01": {
+    "id": "dsh-01",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-02": {
+    "id": "dsh-02",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-03": {
+    "id": "dsh-03",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-04": {
+    "id": "dsh-04",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-05": {
+    "id": "dsh-05",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-06": {
+    "id": "dsh-06",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-07": {
+    "id": "dsh-07",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-08": {
+    "id": "dsh-08",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-09": {
+    "id": "dsh-09",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-10": {
+    "id": "dsh-10",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-11": {
+    "id": "dsh-11",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-12": {
+    "id": "dsh-12",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-13": {
+    "id": "dsh-13",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-14": {
+    "id": "dsh-14",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-15": {
+    "id": "dsh-15",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-16": {
+    "id": "dsh-16",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-17": {
+    "id": "dsh-17",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-18": {
+    "id": "dsh-18",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-19": {
+    "id": "dsh-19",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "dsh-20": {
+    "id": "dsh-20",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-01": {
+    "id": "edge-01",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-02": {
+    "id": "edge-02",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-03": {
+    "id": "edge-03",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-04": {
+    "id": "edge-04",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-05": {
+    "id": "edge-05",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-06": {
+    "id": "edge-06",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-07": {
+    "id": "edge-07",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-08": {
+    "id": "edge-08",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-09": {
+    "id": "edge-09",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-10": {
+    "id": "edge-10",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-11": {
+    "id": "edge-11",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-12": {
+    "id": "edge-12",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-13": {
+    "id": "edge-13",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-14": {
+    "id": "edge-14",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-15": {
+    "id": "edge-15",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-16": {
+    "id": "edge-16",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-17": {
+    "id": "edge-17",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-18": {
+    "id": "edge-18",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-19": {
+    "id": "edge-19",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "edge-20": {
+    "id": "edge-20",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-01": {
+    "id": "explorer-01",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-02": {
+    "id": "explorer-02",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-03": {
+    "id": "explorer-03",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-04": {
+    "id": "explorer-04",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-05": {
+    "id": "explorer-05",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-06": {
+    "id": "explorer-06",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-07": {
+    "id": "explorer-07",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-08": {
+    "id": "explorer-08",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-09": {
+    "id": "explorer-09",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-10": {
+    "id": "explorer-10",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-11": {
+    "id": "explorer-11",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-12": {
+    "id": "explorer-12",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-13": {
+    "id": "explorer-13",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-14": {
+    "id": "explorer-14",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-15": {
+    "id": "explorer-15",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-16": {
+    "id": "explorer-16",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-17": {
+    "id": "explorer-17",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-18": {
+    "id": "explorer-18",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-19": {
+    "id": "explorer-19",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "explorer-20": {
+    "id": "explorer-20",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-01": {
+    "id": "notepad-01",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-02": {
+    "id": "notepad-02",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-03": {
+    "id": "notepad-03",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-04": {
+    "id": "notepad-04",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-05": {
+    "id": "notepad-05",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-06": {
+    "id": "notepad-06",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-07": {
+    "id": "notepad-07",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-08": {
+    "id": "notepad-08",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-09": {
+    "id": "notepad-09",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-10": {
+    "id": "notepad-10",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-11": {
+    "id": "notepad-11",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-12": {
+    "id": "notepad-12",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-13": {
+    "id": "notepad-13",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-14": {
+    "id": "notepad-14",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-15": {
+    "id": "notepad-15",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-16": {
+    "id": "notepad-16",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-17": {
+    "id": "notepad-17",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-18": {
+    "id": "notepad-18",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-19": {
+    "id": "notepad-19",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "notepad-20": {
+    "id": "notepad-20",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-01": {
+    "id": "settings-01",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-02": {
+    "id": "settings-02",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-03": {
+    "id": "settings-03",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-04": {
+    "id": "settings-04",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-05": {
+    "id": "settings-05",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-06": {
+    "id": "settings-06",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-07": {
+    "id": "settings-07",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-08": {
+    "id": "settings-08",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-09": {
+    "id": "settings-09",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-10": {
+    "id": "settings-10",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-11": {
+    "id": "settings-11",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-12": {
+    "id": "settings-12",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-13": {
+    "id": "settings-13",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-14": {
+    "id": "settings-14",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-15": {
+    "id": "settings-15",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-16": {
+    "id": "settings-16",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-17": {
+    "id": "settings-17",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-18": {
+    "id": "settings-18",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-19": {
+    "id": "settings-19",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  },
+  "settings-20": {
+    "id": "settings-20",
+    "grounding": null,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": ""
+  }
+}
