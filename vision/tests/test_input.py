@@ -673,6 +673,34 @@ class MacroRunnerTest(unittest.TestCase):
         self.assertEqual(result["texts"], ["D:\/VHCU"])
         self.assertEqual(result["variables"], ["a", "b"])
 
+    def test_run_macro_expected_foreground_fails_before_step(self):
+        controller = InputController(dry_run=True)
+        controller.dry_run = False
+        with mock.patch("vhcu_daemon.input.foreground_identity", return_value={"hwnd": 1, "title": "one"}), \
+             mock.patch.object(controller, "_rate_limit"), \
+             mock.patch.object(controller, "_failsafe"), \
+             mock.patch.object(controller, "_run_step") as run_step:
+            with self.assertRaises(InputError) as ctx:
+                controller.run_macro([{"op": "wait", "ms": 1}], expected_foreground={"hwnd": 2})
+        self.assertEqual(ctx.exception.code, "E_FOCUS_LOST")
+        run_step.assert_not_called()
+
+    def test_run_macro_stop_on_focus_change_after_step(self):
+        controller = InputController(dry_run=True)
+        controller.dry_run = False
+        foregrounds = [
+            {"hwnd": 1, "title": "one"},
+            {"hwnd": 1, "title": "one"},
+            {"hwnd": 2, "title": "two"},
+        ]
+        with mock.patch("vhcu_daemon.input.foreground_identity", side_effect=foregrounds), \
+             mock.patch.object(controller, "_rate_limit"), \
+             mock.patch.object(controller, "_failsafe"), \
+             mock.patch.object(controller, "_run_step"):
+            with self.assertRaises(InputError) as ctx:
+                controller.run_macro([{"op": "wait", "ms": 1}], stop_on_focus_change=True)
+        self.assertEqual(ctx.exception.code, "E_FOCUS_LOST")
+
     def test_run_macro_track_foreground_is_optional(self):
         controller = InputController(dry_run=True)
         result = controller.run_macro([{"op": "wait", "ms": 1}], track_foreground=True)

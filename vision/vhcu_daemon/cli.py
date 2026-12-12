@@ -823,6 +823,8 @@ class Daemon:
                     args.get("originX") if "originX" in args else args.get("origin_x"),
                     args.get("originY") if "originY" in args else args.get("origin_y"),
                     bool(args.get("trackForeground")),
+                    args.get("expectedForeground"),
+                    bool(args.get("stopOnFocusChange")),
                 ),
                 args.get("expectedForeground"),
                 allow_unprotected=allow_unprotected,

@@ -1506,7 +1506,9 @@ class InputController:
                   humanize_profile=None, cursor_injection_mode=None,
                   scale_x=None, scale_y=None,
                   origin_x=None, origin_y=None,
-                  track_foreground=False) -> dict:
+                  track_foreground=False,
+                  expected_foreground=None,
+                  stop_on_focus_change=False) -> dict:
         """Execute steps; replace {{name}} placeholders and optional image scale.
 
         ``track_foreground`` records the foreground HWND/title before and after
@@ -1551,6 +1553,20 @@ class InputController:
         started = time.perf_counter()
         executed = []
         step_states = []
+        expected_hwnd = 0
+        if isinstance(expected_foreground, dict):
+            try:
+                expected_hwnd = int(expected_foreground.get("hwnd") or 0)
+            except (TypeError, ValueError):
+                expected_hwnd = 0
+        elif expected_foreground is not None:
+            try:
+                expected_hwnd = int(expected_foreground)
+            except (TypeError, ValueError):
+                expected_hwnd = 0
+        baseline_hwnd = 0
+        if track_foreground or stop_on_focus_change or expected_hwnd:
+            baseline_hwnd = expected_hwnd or focus_state()["hwnd"]
         with self._lock:
             self._rate_limit()
             self._failsafe()
@@ -1572,7 +1588,14 @@ class InputController:
                 }
             for index, step in enumerate(resolved):
                 op = str(step.get("op") or "")
-                before = focus_state() if track_foreground else None
+                need_focus = track_foreground or stop_on_focus_change or bool(expected_hwnd)
+                before = focus_state() if need_focus else None
+                if expected_hwnd and before and int(before.get("hwnd") or 0) != expected_hwnd:
+                    raise InputError(
+                        "E_FOCUS_LOST",
+                        f"macro step {index + 1} ({op}): foreground is not the expected window {expected_hwnd}",
+                        "批次开始前先 activate_window/click 目标窗口，或关闭 expectedForeground 检查",
+                    )
                 try:
                     self.interrupt.check()
                     self._run_step(op, step, profile)
@@ -1587,12 +1610,20 @@ class InputController:
                 except Exception as error:  # noqa: BLE001
                     raise InputError("E_MACRO_FAILED", f"macro step {index + 1} ({op}) failed: {error}") from error
                 executed.append(op)
+                after = focus_state() if need_focus else None
+                if stop_on_focus_change and baseline_hwnd and after and int(after.get("hwnd") or 0) != baseline_hwnd:
+                    raise InputError(
+                        "E_FOCUS_LOST",
+                        f"macro step {index + 1} ({op}) changed foreground "
+                        f"from {baseline_hwnd} to {after.get('hwnd')}",
+                        "批次已停止；若步骤本来就要切换窗口，请关闭 stopOnFocusChange",
+                    )
                 if track_foreground:
                     step_states.append({
                         "index": index + 1,
                         "op": op,
                         "before": before,
-                        "after": focus_state(),
+                        "after": after,
                     })
             return {
                 "dryRun": False,
