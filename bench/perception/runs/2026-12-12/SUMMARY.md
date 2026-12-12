@@ -78,9 +78,21 @@ zh-CN 26200 adaptations: `更新和安全` → `Windows 更新`, `显示` page e
 `屏幕`, and `关于` was reached via Settings search because the page would not
 scroll to it. No setting was toggled and Settings was closed after the run.
 
+## Token pilot
+
+A controlled read-only task (read the foreground window title three times) was
+run in two fresh sessions and measured from DSH provider `tokenUsage`:
+
+- baseline (`vhcu_get_full_frame` + active-window checks): 2,579,876 tokens
+- new (`vhcu_observe` only): 1,422,838 tokens
+- reduction: **44.85%** (threshold 40%)
+
+Evidence: `token-pilot.json`. This is a pilot, not the full 100-task token
+matrix; the baseline also needed more model steps.
+
 ## Verdict
 
-v1.1.3 UI acceptance now has all five apps at 20/20 and every recorded perception
-metric at 1.0. The only remaining acceptance item is **token measurement**
-(`tokens` / `baseline_tokens` are still null), so `passed` remains false.
-Do not read that false as a UI regression.
+All five app slices are 20/20 with recorded perception metrics at 1.0. The token
+**pilot** passes 44.85%, but the full 100-task token matrix is still not measured,
+so the aggregate `score_ui.py` `passed` flag remains false. Do not present the
+pilot as full acceptance.
