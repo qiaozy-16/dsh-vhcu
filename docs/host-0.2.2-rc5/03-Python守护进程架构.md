@@ -166,7 +166,8 @@ Node supervisor.spawn(python, ['-u','-m','vhcu_daemon','--parent-pid',<hostPid>,
 - 启动/退出无条件 `release_all()`：对 `RELEASE_VKS` 与鼠标三键发送 KEYUP/UP，防止崩溃后按键卡住（`input.py:98-110,457-491`；调用点 `cli.py:189-192,955-959`）。
 - 注入模式三选一 `physical|virtual|hybrid`（`input.py:518-527`）：
   - `virtual` 走 PostMessage，不移动物理光标（`input.py:688-701`；实现 `virtual_cursor.py:347-446`）；
-  - `hybrid` 在「首条消息尚未投递」时才允许降级为物理，投递过就不重放，避免双击副作用（`virtual_cursor.py:7-11`；`input.py:777-797`）。
+  - `hybrid` 在「首条消息尚未投递」时才允许降级为物理，投递过就不重放，避免双击副作用（`virtual_cursor.py:7-11`；`input.py:777-797`）；
+  - 宿主 `hybrid` 在坐标点击时先尝试 UIA，UIA 不可用/无元素才交给 daemon 的 virtual→physical；UIA 失败会返回 `method_chain`/`fallback_reason`，不会静默伪装。
 - 拟人化：`off|precise|balanced`（`human_input.py:21-29`），balanced 为三次贝塞尔 + ease-in-out + 低频抖动，按绝对 deadline 逐点发送（`input.py:567-615`）；虚拟模式用 `virtual_duration_ms`（80-100ms）单独计时（`input.py:648-676`）。
 - 高密度绘制：`draw_shape` 支持 line/parabola/sine/cosine，采样 160（上限 512），`curve` 为垂直幅度，最终由 `shapes.py:34-125` 生成并夹屏。
 - 宏执行：1..100 步、≤20 个变量，`{{name}}` 只在 text/x/y/x1/y1/x2/y2 上替换（`input.py:1435-1460,1523-1553`）；坐标先乘 scale 再加 origin 并夹屏；`virtual` 模式拒绝宏回放（`input.py:1445-1450`）；步骤失败统一 `E_MACRO_FAILED`（`input.py:1484-1498`，同样会被降级）。

@@ -43,7 +43,7 @@ test('P5.2 uia mode + hybrid preferred_method are wired', () => {
   assert.match(hostSource, /preferred_method: \{/);
   assert.match(hostSource, /enum: \['physical', 'virtual', 'uia'\]/);
   assert.match(hostSource, /'uia\.click_point'/);
-  assert.match(hostSource, /if \(method === 'uia'\)/);
+  assert.match(hostSource, /method === 'uia' \|\| method === 'hybrid'/);
 });
 
 test('P5.3 setting labels match the four requested plain-language strings', () => {

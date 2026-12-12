@@ -623,6 +623,8 @@ test('P5 input tools: eyes-before-hands gate, dry-run injection, key validation,
     assert.equal(clicked.ok, true, JSON.stringify(clicked));
     assert.equal(clicked.action, 'click');
     assert.equal(clicked.dry_run, true);
+    assert.deepEqual(clicked.method_chain, ['uia', 'virtual', 'physical']);
+    assert.equal(clicked.fallback_reason, null);
     assert.equal(clicked.verify.tool, 'vhcu_get_vision_events');
 
     // Slow lane: without a read-back, the next action is refused.
