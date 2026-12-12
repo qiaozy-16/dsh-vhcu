@@ -70,7 +70,12 @@ VHCU does not pretend one injection method fits every app.
 | `virtual` | `PostMessage` background cursor | Web/CEF windows without stealing focus | Some surfaces reject posted input |
 | `uia` | UI Automation `InvokePattern` / coordinates | Semantic controls, menus | Does not move the pointer, but may activate the target window |
 
-`hybrid` chooses per surface and falls back deliberately. Focus ownership,
+`hybrid` chooses per surface and falls back deliberately. A coordinate click
+tries UIA, then virtual, then physical. If `expect_hwnd` /
+`expect_title_contains` is supplied, a click that does not reach the expected
+foreground earns one strike; only three consecutive invalid clicks switch the
+method. Pre-send failures switch immediately (nothing was injected); physical is
+terminal and is never followed by another UIA/virtual attempt. Focus ownership,
 frame timestamps, and readback are checked on every path.
 
 ### Resilient Macro
