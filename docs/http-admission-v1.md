@@ -42,3 +42,17 @@ browser cookie would break image delivery. It remains excluded from the wrapper.
 - `/vhcu/frame` still rejects an invalid capability (403) without being converted
   to a 401 admission failure.
 - Full Node suite: 286/286; Python: 286/286.
+
+## Live smoke (2026-12-12, DSH :57922)
+
+- `GET /vhcu/state` with no credential → **401** `connection admission rejected`
+- same GET with `Origin: https://evil.example` → **403**
+- same GET with `Host: evil.example` → **403**
+- `POST /vhcu/control` with no cookie → **401**
+- `POST /vhcu/control` with evil Origin → **403**
+- `GET /vhcu/events` with no cookie → **401**
+- signed frame URL fetched without a browser cookie → **200 image/png** (43 KB)
+
+Still pending: an authenticated DSH panel GET/POST/SSE click-through, because the
+local test harness cannot mint the DSH browser cookie. The mock suite covers the
+allowed path; a human panel check is required before merging.
