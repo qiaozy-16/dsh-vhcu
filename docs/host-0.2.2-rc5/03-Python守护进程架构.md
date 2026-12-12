@@ -77,7 +77,7 @@ Node supervisor.spawn(python, ['-u','-m','vhcu_daemon','--parent-pid',<hostPid>,
 
 ## 2. 命令面
 
-命令白名单是契约里的 `OPS`，共 **31** 项（`contract/lib/contract.js:35-63`）。Node 在 `send()` 入口先拒绝白名单外的 op（`host/lib/supervisor.js:146-149`），Python 在 `_dispatch()` 末尾对未知 op 抛 `E_DENIED`（`cli.py:766`）。两边是双保险，但**白名单只有 Node 侧一份**，Python 没有独立清单（事实）。
+命令白名单是契约里的 `OPS`，共 **32** 项（`contract/lib/contract.js:35-63`）。Node 在 `send()` 入口先拒绝白名单外的 op（`host/lib/supervisor.js:146-149`），Python 在 `_dispatch()` 末尾对未知 op 抛 `E_DENIED`（`cli.py:766`）。两边是双保险，但**白名单只有 Node 侧一份**，Python 没有独立清单（事实）。
 
 | op | Python handler | 关键参数 | 主要返回 / 错误码 |
 |---|---|---|---|
@@ -93,7 +93,8 @@ Node supervisor.spawn(python, ['-u','-m','vhcu_daemon','--parent-pid',<hostPid>,
 | `vision.stop` | `cli.py:540-547` | `reason?` | `{stopped}`；停止前先关 overlay |
 | `vision.status` | `cli.py:548-550` | — | Runner.status() |
 | `vision.snapshot` | `cli.py:551-554` | — | ack + `snapshot` 帧（`asOfSeq`） |
-| `vision.capture` | `cli.py:555-572` | `targetHwnd?`,`allowUnprotected`,`strictOcclusion`,`privacyBlockMode` | 目标窗口或全屏一帧 |
+| `vision.capture` | `cli.py` | `targetHwnd?`,`allowUnprotected`,`strictOcclusion`,`privacyBlockMode` | 目标窗口或全屏一帧 |
+| `vision.roi_signature` | `cli.py` | `region{x,y,w,h}` | 16×16 灰度 ROI 签名，用于点击前后变化比较 |
 | `vision.observe` | `cli.py`（v1.1.3） | — | 当前帧/change 快照，不返回像素 |
 | `vision.wait` | `cli.py`（v1.1.3） | `timeoutMs`,`sinceChangeId` | 异步线程等待差分；`changed/reason/elapsed_ms` |
 | `vision.ocr` | `cli.py`（v1.1.3） | `frameId?`,`maxWidth`,`timeoutMs`,`region?` | 异步 OCR（RapidOCR 优先，Windows fallback）；返回 text/lines/words（屏幕物理坐标） |
