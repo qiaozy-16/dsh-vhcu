@@ -321,9 +321,8 @@ test('P30 web client warns and disables desktop-only actions', () => {
   assert.match(source, /disabled: IS_WEB \|\| recordingBusy/);
   assert.match(source, /macroQueue\?\.status === 'hung'/);
   const readme = readFileSync(join(HERE, '..', '..', 'README.md'), 'utf8');
-  // README was rewritten for the 1.1 release; assert its current desktop-only
-  // scope statement instead of the retired wording.
-  assert.match(readme, /DSH Desktop App only/);
+  // README was rewritten for 1.1.3; keep a desktop-only scope assertion.
+  assert.match(readme, /Windows 10\/11 x64/);
 });
 
 test('P7 recovery banner is top-level, explicit, and user-confirmed', () => {

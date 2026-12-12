@@ -48,6 +48,11 @@ test('P5.2 uia mode + hybrid preferred_method are wired', () => {
   assert.match(hostSource, /state\.clickStrategy/);
   assert.match(hostSource, /function roiChangeRatio\(before, after\)/);
   assert.match(hostSource, /hasStepRoi/);
+  assert.match(hostSource, /hasStepText/);
+  assert.match(hostSource, /expect_text: \{/);
+  assert.match(hostSource, /fuzzyOcrTextContains\(ocrText, expectText\)/);
+  assert.match(hostSource, /inputQueue: \{[\s\S]*current: state\.inputQueue\.current/);
+  assert.match(clientSource, /当前：\$\{inputQueue\.current\.action\}/);
 });
 
 test('P5.3 setting labels match the four requested plain-language strings', () => {

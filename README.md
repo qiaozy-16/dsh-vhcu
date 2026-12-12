@@ -40,6 +40,19 @@ Requirements:
 - Node.js **20+**
 - ~400 MB free disk for the daemon engine
 
+### Compatibility
+
+| DSH Desktop | Status |
+|---|---|
+| 0.2.2-rc.5 | **Tested** |
+| 0.2.1-rc.3 | Best-effort; API-level inference only |
+| 0.2.1-rc.2 | Best-effort; API-level inference only |
+| 0.2.0-rc.2 | Declared, not verified |
+
+Only 0.2.2-rc.5 has been installed and exercised on this machine. The older
+entries are theoretical compatibility targets, not test results. See
+[docs/host-0.2.2-rc5/10-兼容性理论推导与支持边界.md](docs/host-0.2.2-rc5/10-兼容性理论推导与支持边界.md).
+
 ### npm / npx
 
 ```bash
@@ -128,7 +141,8 @@ If the panel shows the daemon running and a frame id, the install is live.
 ## What’s new in 1.1.3
 
 - **Batch actions**: `vhcu_run_actions` accepts 1–20 steps, each with optional
-  `expect_hwnd`, `expect_title_contains`, or `expect_roi`.
+  `expect_hwnd`, `expect_title_contains`, `expect_text`, `expect_region`, or
+  `expect_roi`.
 - **Bounded retry**: `retry_unverified` (per call) or the panel setting
   “批量 expect 失败自动重试” retries the failed step up to 3 times per method,
   then switches to physical. Retried attempts are deduplicated in `step_states`.
@@ -139,8 +153,8 @@ If the panel shows the daemon running and a frame id, the install is live.
   physical is the final fallback.
 - **Text/ROI verification**: `expect_text` (OCR, small-text tolerant) and
   `expect_roi` (16×16 grayscale signature before/after, cursor hidden).
-- **Input queue UI**: Action tab shows `输入队列 n/4` and the last rejection
-  reason.
+- **Input queue UI**: Action tab shows `输入队列 n/4`, the current action, and the
+  last rejection reason.
 - **Tests**: Node 289/289, Python 290/290.
 
 See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the full history.

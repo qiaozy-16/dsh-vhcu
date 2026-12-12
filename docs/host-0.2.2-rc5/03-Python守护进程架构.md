@@ -77,7 +77,7 @@ Node supervisor.spawn(python, ['-u','-m','vhcu_daemon','--parent-pid',<hostPid>,
 
 ## 2. 命令面
 
-命令白名单是契约里的 `OPS`，共 **32** 项（`contract/lib/contract.js:35-63`）。Node 在 `send()` 入口先拒绝白名单外的 op（`host/lib/supervisor.js:146-149`），Python 在 `_dispatch()` 末尾对未知 op 抛 `E_DENIED`（`cli.py:766`）。两边是双保险，但**白名单只有 Node 侧一份**，Python 没有独立清单（事实）。
+命令白名单是契约里的 `OPS`，共 **33** 项（`contract/lib/contract.js:35-63`）。Node 在 `send()` 入口先拒绝白名单外的 op（`host/lib/supervisor.js:146-149`），Python 在 `_dispatch()` 末尾对未知 op 抛 `E_DENIED`（`cli.py:766`）。两边是双保险，但**白名单只有 Node 侧一份**，Python 没有独立清单（事实）。
 
 | op | Python handler | 关键参数 | 主要返回 / 错误码 |
 |---|---|---|---|
