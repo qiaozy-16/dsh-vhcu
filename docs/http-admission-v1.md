@@ -53,6 +53,7 @@ browser cookie would break image delivery. It remains excluded from the wrapper.
 - `GET /vhcu/events` with no cookie → **401**
 - signed frame URL fetched without a browser cookie → **200 image/png** (43 KB)
 
-Still pending: an authenticated DSH panel GET/POST/SSE click-through, because the
-local test harness cannot mint the DSH browser cookie. The mock suite covers the
-allowed path; a human panel check is required before merging.
+The user reported the DSH panel still works after this fix (2026-12-12). An
+automated authenticated GET/POST/SSE click-through is still not possible from
+the local shell because it cannot mint the DSH browser cookie; the mock suite
+covers the allowed path.
