@@ -47,6 +47,25 @@ Do the same for the new path, then compare the two `delta_total` values.
 
 ## Current state
 
-The snapshot source is verified live (four buckets present). The actual
-baseline/new task runs are still pending because they require creating two
-disposable DSH sessions and issuing the same task prompt twice.
+The snapshot source is verified live (four buckets present). A first controlled
+pilot was run in two fresh sessions with the same read-only task (read the
+foreground window title three times):
+
+| path | model steps | total provider tokens |
+|---|---:|---:|
+| baseline: `vhcu_get_full_frame` + active-window checks | 9 | 2,579,876 |
+| new: `vhcu_observe` only | 5 | 1,422,838 |
+
+Reduction = **44.85%**, above the 40% threshold. Evidence:
+`runs/2026-12-12/token-pilot.json`.
+
+Caveat: this is one pilot, not the full 100-task matrix. The baseline naturally
+needs more model steps, so the reduction includes step-count and image cost; it
+is still provider-accounted tokenUsage, not a tokenizer estimate.
+
+Per-session aggregation:
+
+```bash
+node bench/perception/token_session.mjs --session-id session-...
+```
+

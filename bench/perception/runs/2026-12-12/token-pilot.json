@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-12",
+  "kind": "pilot",
+  "source": "dsh-island provider tokenUsage + DSH session logs",
+  "task": "read the current foreground window title three times, read-only",
+  "baseline": {
+    "session_id": "session-0b757f4e-7f83-47d1-b309-c1a9cc7029a5",
+    "path": "vhcu_get_full_frame(attachment) x3 + vhcu_get_active_window x3",
+    "usage_records": 9,
+    "parts": {
+      "inputTokens": 6619,
+      "outputTokens": 841,
+      "cacheReadTokens": 2572416,
+      "cacheWriteTokens": 0
+    },
+    "tokens_total": 2579876
+  },
+  "new": {
+    "session_id": "session-cc6592d1-a2a4-4b1f-bcf7-9098cc9f3712",
+    "path": "vhcu_observe x3",
+    "usage_records": 5,
+    "parts": {
+      "inputTokens": 13227,
+      "outputTokens": 203,
+      "cacheReadTokens": 1409408,
+      "cacheWriteTokens": 0
+    },
+    "tokens_total": 1422838
+  },
+  "reduction": 0.4485,
+  "threshold": 0.4,
+  "checks": {
+    "token_reduction": true
+  },
+  "caveats": [
+    "Pilot: one read-only task, not the full 100-task matrix.",
+    "Both sessions used deepseek-account/deepseek-flash and were fresh.",
+    "Baseline naturally needs more model steps (full frame + title checks), so the reduction includes step-count and image cost.",
+    "This is provider tokenUsage, not a tokenizer estimate."
+  ]
+}
