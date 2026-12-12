@@ -130,7 +130,7 @@ function collectSse(response) {
   return { frames, waiters };
 }
 
-test('plugin mounts eleven routes, registers thirty-three tools, and reports idle state', { timeout: 20000 }, async () => {
+test('plugin mounts eleven routes, registers thirty-four tools, and reports idle state', { timeout: 20000 }, async () => {
   const { ctx, routes, tools, dispose } = createMockCtx({ logger: { info() {}, warn() {}, error() {}, debug() {} } });
   apply(ctx);
   assert.deepEqual(
@@ -171,6 +171,7 @@ test('plugin mounts eleven routes, registers thirty-three tools, and reports idl
     'vhcu_mouse_middle_drag',
     'vhcu_mouse_scroll',
     'vhcu_observe',
+    'vhcu_run_actions',
     'vhcu_run_macro',
     'vhcu_save_macro',
     'vhcu_scene',
@@ -664,6 +665,17 @@ test('P5 input tools: eyes-before-hands gate, dry-run injection, key validation,
     const longText = await type.execute({ text: 'x'.repeat(2001) }, {});
     assert.equal(longText.ok, false);
     assert.equal(longText.code, 'E_PROTO');
+
+    // clear the pending read-back left by the previous valid click
+    await getEvents.execute({ limit: 1 }, {});
+    const batch = tools.get('vhcu_run_actions');
+    const batched = await batch.execute({
+      steps: [{ op: 'click', x: 5, y: 5 }, { op: 'key', keys: ['a'] }],
+    }, {});
+    assert.equal(batched.ok, true, JSON.stringify(batched));
+    assert.equal(batched.count, 2);
+    assert.equal(batched.state_check.ok, true, JSON.stringify(batched.state_check));
+    assert.equal(batched.needs_readback, false);
   } finally {
     await stop.execute({}, {}).catch(() => {});
     dispose();
@@ -1407,6 +1419,26 @@ test('P14 destructive hotkeys require confirm_destructive', async () => {
   }
 });
 
+test('P14b batch actions reject destructive hotkeys and oversized batches', async () => {
+  const { ctx, tools, dispose } = createMockCtx({
+    logger: { info() {}, warn() {}, error() {}, debug() {} },
+  });
+  apply(ctx);
+  try {
+    const batch = tools.get('vhcu_run_actions');
+    const destructive = await batch.execute({ steps: [{ op: 'key', keys: ['alt', 'f4'] }] }, {});
+    assert.equal(destructive.ok, false);
+    assert.equal(destructive.code, 'E_DENIED');
+    const tooMany = await batch.execute({
+      steps: Array.from({ length: 21 }, () => ({ op: 'wait', ms: 1 })),
+    }, {});
+    assert.equal(tooMany.ok, false);
+    assert.equal(tooMany.code, 'E_PROTO');
+  } finally {
+    dispose();
+  }
+});
+
 test('P15 multimodal tool returns an empty fused timeline with metadata', async () => {
   const { ctx, tools, dispose } = createMockCtx({
     logger: { info() {}, warn() {}, error() {}, debug() {} },
@@ -1568,7 +1600,7 @@ test('P21 every VHCU tool advertises priority over official vp_* tools', async (
   });
   apply(ctx);
   try {
-    assert.equal(tools.size, 33);
+    assert.equal(tools.size, 34);
     for (const tool of tools.values()) {
       assert.match(tool.description, /^\[首选\]/, `${tool.name} is missing the short priority prefix`);
       assert.match(tool.description, /vp_\*/, `${tool.name} is missing the vp_* comparison`);
@@ -1796,7 +1828,7 @@ test('A1 plugin mount survives unavailable Cordis profile services', { timeout: 
   });
   try {
     assert.doesNotThrow(() => apply(ctx));
-    assert.equal(tools.size, 33);
+    assert.equal(tools.size, 34);
   } finally {
     dispose();
   }
