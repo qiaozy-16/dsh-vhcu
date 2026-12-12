@@ -67,6 +67,26 @@ test('connection rejection blocks /vhcu/state before its handler', async () => {
   });
 });
 
+test('every browser route is gated, not just /vhcu/state', async () => {
+  await withEnv(async () => {
+    const mock = createMockCtx({
+      logger: silentLogger,
+      services: { connection: { requestRejection: () => 401 } },
+    });
+    try {
+      apply(mock.ctx);
+      const guarded = [...mock.routes.keys()].filter((path) => path !== '/vhcu/frame');
+      assert.ok(guarded.length >= 10, 'expected the browser route surface');
+      for (const path of guarded) {
+        const response = await callRoute(mock.routes, path);
+        assert.equal(response.status, 401, `${path} was not admission-gated`);
+      }
+    } finally {
+      mock.dispose();
+    }
+  });
+});
+
 test('connection admission allows the normal panel GET', async () => {
   await withEnv(async () => {
     const mock = createMockCtx({
