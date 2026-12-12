@@ -46,6 +46,8 @@ test('P5.2 uia mode + hybrid preferred_method are wired', () => {
   assert.match(hostSource, /const autoHybrid = requestedMethod === 'hybrid'/);
   assert.match(hostSource, /async function settleClick/);
   assert.match(hostSource, /state\.clickStrategy/);
+  assert.match(hostSource, /function roiChangeRatio\(before, after\)/);
+  assert.match(hostSource, /hasStepRoi/);
 });
 
 test('P5.3 setting labels match the four requested plain-language strings', () => {
