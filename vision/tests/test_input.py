@@ -673,6 +673,12 @@ class MacroRunnerTest(unittest.TestCase):
         self.assertEqual(result["texts"], ["D:\/VHCU"])
         self.assertEqual(result["variables"], ["a", "b"])
 
+    def test_run_macro_track_foreground_is_optional(self):
+        controller = InputController(dry_run=True)
+        result = controller.run_macro([{"op": "wait", "ms": 1}], track_foreground=True)
+        self.assertIn("step_states", result)
+        self.assertEqual(result["step_states"], [])
+
     def test_run_macro_missing_variable_fails(self):
         controller = InputController(dry_run=True)
         with self.assertRaises(InputError) as ctx:

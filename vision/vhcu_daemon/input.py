@@ -1505,8 +1505,14 @@ class InputController:
     def run_macro(self, steps, variables=None, scale_factor=None,
                   humanize_profile=None, cursor_injection_mode=None,
                   scale_x=None, scale_y=None,
-                  origin_x=None, origin_y=None) -> dict:
-        """Execute steps; replace {{name}} placeholders and optional image scale."""
+                  origin_x=None, origin_y=None,
+                  track_foreground=False) -> dict:
+        """Execute steps; replace {{name}} placeholders and optional image scale.
+
+        ``track_foreground`` records the foreground HWND/title before and after
+        each step. It is diagnostic state for batched actions: it does not change
+        the target or add a per-step focus gate.
+        """
         if not isinstance(steps, list) or not (1 <= len(steps) <= 100):
             raise InputError("E_PROTO", "macro steps must be an array of 1..100 operations")
         resolved_vars = self._validate_variables(variables)
@@ -1531,8 +1537,20 @@ class InputController:
         texts = [step["text"] for step in resolved if step.get("op") == "type" and isinstance(step.get("text"), str)]
         coords = [step["coords"] for step in resolved if "coords" in step]
         warnings = ["坐标越界，已修正"] if any(step.get("clamped") for step in resolved) else []
+
+        def focus_state() -> dict:
+            try:
+                identity = foreground_identity()
+                return {
+                    "hwnd": int(identity.get("hwnd") or 0),
+                    "title": str(identity.get("title") or "")[:200],
+                }
+            except Exception:  # noqa: BLE001 - diagnostics must not break the batch
+                return {"hwnd": 0, "title": ""}
+
         started = time.perf_counter()
         executed = []
+        step_states = []
         with self._lock:
             self._rate_limit()
             self._failsafe()
@@ -1549,10 +1567,12 @@ class InputController:
                     "scaleY": scale_y,
                     "elapsedMs": 0.0,
                     "humanizeProfile": profile,
+                    **({"step_states": step_states} if track_foreground else {}),
                     **({"warnings": warnings} if warnings else {}),
                 }
             for index, step in enumerate(resolved):
                 op = str(step.get("op") or "")
+                before = focus_state() if track_foreground else None
                 try:
                     self.interrupt.check()
                     self._run_step(op, step, profile)
@@ -1567,6 +1587,13 @@ class InputController:
                 except Exception as error:  # noqa: BLE001
                     raise InputError("E_MACRO_FAILED", f"macro step {index + 1} ({op}) failed: {error}") from error
                 executed.append(op)
+                if track_foreground:
+                    step_states.append({
+                        "index": index + 1,
+                        "op": op,
+                        "before": before,
+                        "after": focus_state(),
+                    })
             return {
                 "dryRun": False,
                 "count": len(resolved),
@@ -1579,6 +1606,7 @@ class InputController:
                 "scaleY": scale_y,
                 "elapsedMs": round((time.perf_counter() - started) * 1000.0, 1),
                 "humanizeProfile": profile,
+                **({"step_states": step_states} if track_foreground else {}),
                 **({"warnings": warnings} if warnings else {}),
             }
 

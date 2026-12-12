@@ -822,6 +822,7 @@ class Daemon:
                     args.get("scaleY") if "scaleY" in args else args.get("scale_y"),
                     args.get("originX") if "originX" in args else args.get("origin_x"),
                     args.get("originY") if "originY" in args else args.get("origin_y"),
+                    bool(args.get("trackForeground")),
                 ),
                 args.get("expectedForeground"),
                 allow_unprotected=allow_unprotected,
