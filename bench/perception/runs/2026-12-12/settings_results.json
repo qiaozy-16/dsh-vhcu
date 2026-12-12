@@ -1,0 +1,182 @@
+{
+  "settings-01": {
+    "id": "settings-01",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA ListItem「系统」bounds=(264,268,349,45) 可见；OCR 侧栏区域亦读到「系统」。"
+  },
+  "settings-02": {
+    "id": "settings-02",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA ListItem「蓝牙和其他设备」bounds=(264,318,349,45)；OCR 侧栏含「蓝牙和其他设备」。"
+  },
+  "settings-03": {
+    "id": "settings-03",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "OCR 侧栏区域（x244..619,y215..815）读到「网络和Internet」（OCR 输出去掉了空格）；UIA Text 同名存在。"
+  },
+  "settings-04": {
+    "id": "settings-04",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA ListItem「个性化」bounds=(264,418,349,45)；OCR 侧栏含「个性化」。"
+  },
+  "settings-05": {
+    "id": "settings-05",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击侧栏「系统」后页面标题=「系统」，OCR 读到 屏幕/声音/通知/专注/电源和电池/存储/共享/多任务处理；UIA ListItem 列表同步更新（选中态）。"
+  },
+  "settings-06": {
+    "id": "settings-06",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "OCR 侧栏区域读到「应用」；UIA Text 同名存在。"
+  },
+  "settings-07": {
+    "id": "settings-07",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "small_control：UIA ListItem「账户」bounds=(264,518,349,45)；OCR 侧栏含「账户」。"
+  },
+  "settings-08": {
+    "id": "settings-08",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA ListItem「时间和语言」bounds=(264,568,349,45)；OCR 侧栏含「时间和语言」。"
+  },
+  "settings-09": {
+    "id": "settings-09",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "OCR 侧栏区域读到「游戏」；UIA Text 同名存在。"
+  },
+  "settings-10": {
+    "id": "settings-10",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击侧栏「蓝牙和其他设备」后页面 OCR 变为：蓝牙和其他设备/添加设备/显示更多设备/蓝牙/打印机和扫描仪，UIA 导航选中项同步。"
+  },
+  "settings-11": {
+    "id": "settings-11",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "UIA ListItem「辅助功能」bounds=(264,668,349,45)；OCR 侧栏含「辅助功能」。"
+  },
+  "settings-12": {
+    "id": "settings-12",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "OCR 侧栏区域读到「隐私和安全性」；UIA Text 同名存在。"
+  },
+  "settings-13": {
+    "id": "settings-13",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "环境适配：Win11 26200 中文版无「更新和安全」条目，对应项为「Windows 更新」。UIA ListItem「Windows 更新」bounds=(264,768,349,45)，主页也有「Windows 更新 需要注意」卡片；OCR 含 Windows 更新。"
+  },
+  "settings-14": {
+    "id": "settings-14",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "small_control：搜索框 UIA Edit name=「搜索框，查找设置」automation_id=CommandSearchTextBox bounds=(651,48,645,41)，placeholder「查找设置」；实际控件名与目标「搜索设置」措辞不同，按语义映射记为命中。"
+  },
+  "settings-15": {
+    "id": "settings-15",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击侧栏「个性化」后页面 OCR：个性化/选择要应用的主题/背景/颜色/主题/动态光效，UIA 导航选中项同步。"
+  },
+  "settings-16": {
+    "id": "settings-16",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "环境适配：26200 中文版系统页条目名为「屏幕」，不是「显示」。OCR 读到「屏幕」及其描述「显示器、亮度、夜间模式、显示器配置文件」（文本含「显示」二字），按适配记为可读。"
+  },
+  "settings-17": {
+    "id": "settings-17",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "small_control：系统页 UIA ListItem「声音」bounds=(645,403,1030,88)；OCR 含「声音 / 音量、输出、输入、声音设备」。"
+  },
+  "settings-18": {
+    "id": "settings-18",
+    "grounding": null,
+    "ocr": true,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "系统页 OCR 读到「通知 / 来自应用和系统的通知，请勿打扰」；UIA ListItem 通知 bounds=(645,493,1030,88)。"
+  },
+  "settings-19": {
+    "id": "settings-19",
+    "grounding": true,
+    "ocr": null,
+    "click": true,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "点击侧栏「账户」后页面 OCR：帐户/你的信息/登录选项/关联的设备/添加或管理 Windows 中使用的帐户（26300 词形「帐户」），UIA 导航选中项同步。"
+  },
+  "settings-20": {
+    "id": "settings-20",
+    "grounding": true,
+    "ocr": null,
+    "click": null,
+    "tokens": null,
+    "baseline_tokens": null,
+    "notes": "环境适配：26200 系统页入口名为「系统信息/关于你的电脑」，无独立「关于」侧栏项。通过设置搜索框输入「关于」后，OCR 结果区读到「关于你的电脑 / 设备信息 / 系统」，入口可见；UIA 系统页 also 存在 offscreen ListItem「系统信息」（bounds 为 0，未滚动到可视，故不作为主要证据）。"
+  }
+}

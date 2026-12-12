@@ -53,14 +53,34 @@ The Edge run also exposed two product issues:
 2. `刷新` and `前进` can share identical UIA bounds; element_id actions are
    reliable, raw coordinate actions are not.
 
-## Explorer / Settings
+## Explorer (20/20 recorded)
 
-- Explorer: **not run** (stopped on request; 20 rows are null placeholders, not
-  observed failures).
-- Settings: **not run**.
+- grounding 14/14 = 1.0
+- dense OCR 6/6 = 1.0
+- small controls 7/7 = 1.0
+- click 4/4 = 1.0
+- tokens: null
+
+zh-CN Win11 25H2 navigation labels carry a ` (已固定)` suffix; the pinned
+`桌面` row also has a mangled UIA name. Properties lives in the `…` menu, not a
+dedicated toolbar button, and copy/paste were disabled in the observed states.
+Search was typed but not submitted.
+
+## Settings (20/20 recorded)
+
+- grounding 14/14 = 1.0
+- dense OCR 6/6 = 1.0
+- small controls 4/4 = 1.0
+- click 4/4 = 1.0
+- tokens: null
+
+zh-CN 26200 adaptations: `更新和安全` → `Windows 更新`, `显示` page entry is
+`屏幕`, and `关于` was reached via Settings search because the page would not
+scroll to it. No setting was toggled and Settings was closed after the run.
 
 ## Verdict
 
-v1.1.3 acceptance is **not complete**. Missing: Explorer, Settings, and token
-measurement. Edge now passes all recorded UI checks, with the caveats above. Do not read Explorer zeros as a
-quality regression.
+v1.1.3 UI acceptance now has all five apps at 20/20 and every recorded perception
+metric at 1.0. The only remaining acceptance item is **token measurement**
+(`tokens` / `baseline_tokens` are still null), so `passed` remains false.
+Do not read that false as a UI regression.

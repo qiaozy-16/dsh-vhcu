@@ -86,40 +86,40 @@
   ],
   "grounding": {
     "n": 14,
-    "passed": 0,
-    "rate": 0.0
+    "passed": 14,
+    "rate": 1.0
   },
   "dense_ocr": {
     "n": 6,
-    "passed": 0,
-    "rate": 0.0
+    "passed": 6,
+    "rate": 1.0
   },
   "small_control": {
     "n": 7,
-    "passed": 0,
-    "rate": 0.0
+    "passed": 7,
+    "rate": 1.0
   },
   "click": {
     "n": 4,
-    "passed": 0,
-    "rate": 0.0
+    "passed": 4,
+    "rate": 1.0
   },
   "by_app": {
     "Explorer": {
       "grounding": {
         "n": 14,
-        "passed": 0,
-        "rate": 0.0
+        "passed": 14,
+        "rate": 1.0
       },
       "ocr": {
         "n": 6,
-        "passed": 0,
-        "rate": 0.0
+        "passed": 6,
+        "rate": 1.0
       },
       "click": {
         "n": 4,
-        "passed": 0,
-        "rate": 0.0
+        "passed": 4,
+        "rate": 1.0
       }
     }
   },
@@ -137,9 +137,9 @@
     "token_reduction": 0.4
   },
   "checks": {
-    "grounding": false,
-    "dense_ocr": false,
-    "small_control": false,
+    "grounding": true,
+    "dense_ocr": true,
+    "small_control": true,
     "token_reduction": false
   },
   "passed": false

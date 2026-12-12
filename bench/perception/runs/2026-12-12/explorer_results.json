@@ -1,182 +1,182 @@
 {
   "explorer-01": {
     "id": "explorer-01",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "导航窗格 TreeItem name=\"此电脑\" bounds=(254,642,49,40) screen_physical（滚动后可见）；区域 OCR 读到“此电脑/系统(C:)/软件(D:)/网络”。窗口 hwnd=1771664，zh-CN Win11 25H2 (26200)。"
   },
   "explorer-02": {
     "id": "explorer-02",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "TreeItem UIA name=\"下载 (已固定)\" bounds=(254,282,34,40)（首次可见位置；滚动后 370）；导航窗格区域 OCR 读到“下载”（图标与文字粘连成“业下载”）。标签适配：UIA 名称带“ (已固定)”后缀，视觉标签为“下载”，矩阵 target 与视觉标签一致。"
   },
   "explorer-03": {
     "id": "explorer-03",
     "grounding": null,
-    "ocr": null,
+    "ocr": true,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "导航窗格区域 OCR（x180..355,y190..520）原文含“文档”一行；UIA TreeItem name=\"文档 (已固定)\"。"
   },
   "explorer-04": {
     "id": "explorer-04",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "视觉标签“桌面”在导航窗格首行 bounds≈(254,242,34,40)；区域 OCR 读到“桌面”。标签适配：该行 UIA 名称异常为“快速访问开始 - 桌面 (已固定)”（无障碍名称拼接缺陷），按视觉标签+OCR 判定为“桌面”。"
   },
   "explorer-05": {
     "id": "explorer-05",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
-    "click": null,
+    "click": true,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "vhcu_click_element(TreeItem 此电脑) 后标题变“此电脑 - 文件资源管理器”，右侧出现“设备和驱动器”列表：系统(C:) 40.5GB 可用/共149GB、软件(D:) 175GB/共315GB，“此电脑 (3个项目)”。click 判据=点击后磁盘列表出现，已观察。"
   },
   "explorer-06": {
     "id": "explorer-06",
     "grounding": null,
-    "ocr": null,
+    "ocr": true,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "导航窗格区域 OCR 原文含“图片”；UIA TreeItem name=\"图片 (已固定)\"。"
   },
   "explorer-07": {
     "id": "explorer-07",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "搜索框 UIA Edit name=\" 在 下载 中搜索\" automation_id=TextBox bounds=(1323,93,354,41)；同区域 Button name=\"搜索\" (QueryButton, 1633,100,37,27)；OCR 读到“在 下载 中搜索”。"
   },
   "explorer-08": {
     "id": "explorer-08",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "工具栏 Button name=\"查看\" bounds=(790,144,106,54)（Invoke+ExpandCollapse）；点击后弹出“主机弹出窗口” Pane (723,206,242,481)，区域 OCR 读到菜单项 超大图标/大图标/中图标/小图标/列表/详细信息/平铺/内容/详细信息窗格/预览窗格。"
   },
   "explorer-09": {
     "id": "explorer-09",
     "grounding": null,
-    "ocr": null,
+    "ocr": true,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "导航窗格区域 OCR 原文含“音乐”；UIA TreeItem name=\"音乐 (已固定)\"。"
   },
   "explorer-10": {
     "id": "explorer-10",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
-    "click": null,
+    "click": true,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "vhcu_click_element(TreeItem 下载) 后标题变“下载 - 文件资源管理器”，右侧显示下载目录内容：OBS-Studio-33.0.3-Windows-x64-Ins…、npm_recovery_codes.txt、QuarkPC_V7.5.0.1049…、dsh-go-1.1.0-arm64.apk、icon.png、github-recovery-codes.txt、tinified.zip、GameViewer 等，“下载 (89 个项目)”。"
   },
   "explorer-11": {
     "id": "explorer-11",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "工具栏 Button name=\"排序\" automation_id=SortAndGroupButton bounds=(678,144,106,54)；点击后菜单出现：名称/#/标题/更多/递增/递减/分组依据（OCR 区域 x745..985,y195..625）。标签与矩阵 target“排序”一致，无需改为“排序方式”。"
   },
   "explorer-12": {
     "id": "explorer-12",
     "grounding": null,
-    "ocr": null,
+    "ocr": true,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "导航窗格区域 OCR 原文含“视频”；UIA TreeItem name=\"视频 (已固定)\"。"
   },
   "explorer-13": {
     "id": "explorer-13",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "工具栏 Button name=\"新建\" bounds=(196,144,106,54) patterns=Invoke,ExpandCollapse（带下拉箭头），可见于命令栏最左。"
   },
   "explorer-14": {
     "id": "explorer-14",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "工具栏 Button name=\"复制​​\" bounds=(375,144,50,54)，当前状态 disabled（无选中项故置灰），UIA 名称与位置明确，按钮可见。"
   },
   "explorer-15": {
     "id": "explorer-15",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
-    "click": null,
+    "click": true,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "Ctrl+E 聚焦搜索框后输入“readme”（未按 Enter）：搜索框显示 readme，标签页标题变为“readme - “下载”中的搜索结果”，结果列表出现 README.md×4、readme.txt、README.txt、ReadMe.txt 等，“readme (221 个项目)”。仅搜索，未修改任何文件。期间系统前台曾被 DeepSeek Harness 窗口抢占（焦点丢失），按用户接管处理等待后重试成功，未强行注入。"
   },
   "explorer-16": {
     "id": "explorer-16",
     "grounding": null,
-    "ocr": null,
+    "ocr": true,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "地址栏 OCR：初始视图（以 explorer.exe C:\\Users\\mate 打开）整屏 OCR 捕获到“此电脑系统(C:) >用户mate”，即完整面包屑路径 此电脑 › 系统(C:) › 用户 › mate。标签适配：后续以点击方式导航时，本机地址栏仅渲染本地化名称（“mate”/“下载”/“桌面”），不显示 C:\\... 完整路径；未改动任何设置。"
   },
   "explorer-17": {
     "id": "explorer-17",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "工具栏 Button name=\"粘贴​​\" bounds=(435,144,50,54)，当前 disabled（剪贴板无可粘贴内容），UIA 名称与位置明确，按钮可见。"
   },
   "explorer-18": {
     "id": "explorer-18",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
-    "click": null,
+    "click": true,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "点击工具栏“查看”后菜单展开（弹出 Pane (723,206,242,481) 含 超大图标…预览窗格），即“菜单展开”已观察；随后 Esc 关闭。click 判据达成。"
   },
   "explorer-19": {
     "id": "explorer-19",
     "grounding": null,
-    "ocr": null,
+    "ocr": true,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "C:\\Users\\mate 详细信息视图表头 OCR 读到“名称修改日期”；UIA 表头 Edit name=\"修改日期\" automation_id=System.DateModified bounds=(728,246,180,24)。"
   },
   "explorer-20": {
     "id": "explorer-20",
-    "grounding": null,
+    "grounding": true,
     "ocr": null,
     "click": null,
     "tokens": null,
     "baseline_tokens": null,
-    "notes": "NOT RUN: benchmark slice aborted by user request before task execution (vision started, Explorer launched, 0 tasks performed; no observation made for this task)."
+    "notes": "点击工具栏“…” (Button name=\"更多选项\" automation_id=MoreButton bounds=(904,144,60,54)) 后菜单 OCR 含“属性”（菜单项：撤消/固定到快速访问/全部选择/全部取消/反向选择/属性/选项），入口可见；Esc 关闭。"
   }
 }
