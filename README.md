@@ -54,9 +54,10 @@ boring on purpose.
   model can poll cheaply instead of re-reading full frames.
 - **Precision frames** at 100% physical pixels for dense text and small
   controls, with explicit scale mapping back to click coordinates.
-- **UIA hybrid targeting**: coordinate clicks try UIA first, then virtual
-  `PostMessage`, then physical `SendInput`; semantic `element_id` clicks remain
-  the most reliable path when UIA exposes the control. Browser/Electron page
+- **UIA hybrid targeting**: coordinate clicks choose the first method by surface:
+  native/shell controls use UIA, browser/Electron pages use virtual, and both
+  fall back to physical `SendInput`. Semantic `element_id` clicks remain the
+  most reliable path when UIA exposes the control. Browser/Electron page
   controls are often not exposed by UIA; the tool says so and falls back rather
   than locking UIA out.
 

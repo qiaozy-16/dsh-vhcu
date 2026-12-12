@@ -30,9 +30,16 @@ def foreground_identity() -> dict:
             buffer = ctypes.create_unicode_buffer(length + 1)
             user32.GetWindowTextW(hwnd, buffer, length + 1)
             title = buffer.value.strip()
-        return {"hwnd": hwnd, "pid": int(pid.value), "title": title}
+        cls = ""
+        try:
+            from .win_capture import window_class
+
+            cls = str(window_class(hwnd) or "")
+        except Exception:  # noqa: BLE001 - class is diagnostic, not a gate
+            cls = ""
+        return {"hwnd": hwnd, "pid": int(pid.value), "title": title, "class": cls}
     except Exception:  # noqa: BLE001
-        return {"hwnd": 0, "pid": 0, "title": ""}
+        return {"hwnd": 0, "pid": 0, "title": "", "class": ""}
 
 
 def foreground_title() -> str:

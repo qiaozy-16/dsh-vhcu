@@ -400,6 +400,7 @@ class Daemon:
                     "active_window": title,
                     "hwnd": identity.get("hwnd", 0),
                     "pid": identity.get("pid", 0),
+                    "class": identity.get("class", ""),
                     "ts": int(time.time() * 1000),
                 },
             )
