@@ -42,7 +42,7 @@ test('P1 8.8 model-facing captures hide and restore the overlay', () => {
   assert.match(runnerSource, /overlay\.hide_sync\(\)/);
   assert.match(runnerSource, /overlay\.restore_after_capture\(\)/);
   // capture_now + capture_window are guarded; the fingerprint path too.
-  assert.equal((runnerSource.match(/with self\.capture_guard\(\):/g) ?? []).length, 2);
+  assert.equal((runnerSource.match(/with self\.capture_guard\(\):/g) ?? []).length, 3);
   assert.equal((cliSource.match(/with self\.runner\.capture_guard\(\):/g) ?? []).length, 1);
   // The 8-15fps diff tick stays unguarded on purpose (would strobe the cursor).
   assert.match(runnerSource, /frame = self\._source\.grab\(\)/);

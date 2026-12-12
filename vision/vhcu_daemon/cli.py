@@ -633,6 +633,10 @@ class Daemon:
             self.proto.ack(cmd_id, True, self.runner.status())
             self.proto.snapshot(self.runner.snapshot_values())
             return True
+        if op == "vision.roi_signature":
+            result = self.runner.roi_signature(args.get("region"))
+            self.proto.ack(cmd_id, True, result)
+            return True
         if op == "vision.capture":
             target_hwnd = args.get("targetHwnd", args.get("target_hwnd"))
             allow_unprotected = bool(args.get("allowUnprotected"))

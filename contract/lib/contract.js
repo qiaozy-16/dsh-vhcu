@@ -43,6 +43,7 @@ export const OPS = Object.freeze([
   'vision.configure',
   'vision.snapshot',
   'vision.capture',
+  'vision.roi_signature',
   'vision.observe',
   'vision.wait',
   'vision.ocr',

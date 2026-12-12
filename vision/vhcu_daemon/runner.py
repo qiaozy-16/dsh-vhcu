@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import gc
 import threading
@@ -666,6 +667,68 @@ class Runner:
             target_hwnd=hwnd,
             privacy_blocked=blocked,
         )
+
+    def roi_signature(self, region: dict) -> dict:
+        """Capture a small grayscale grid for before/after ROI comparison.
+
+        The grid deliberately excludes the overlay cursor (capture_guard) and
+        returns only 16x16 luminance samples, so the host can compare regions
+        without shipping a full frame to the model.
+        """
+        blocked = self._privacy_should_block()
+        if blocked:
+            raise ProtocolError("E_PRIVACY_BLOCKED", PRIVACY_BLOCKED_MESSAGE, PRIVACY_BLOCKED_HINT)
+        if not isinstance(region, dict):
+            raise ProtocolError("E_PROTO", "roi region must be an object")
+        try:
+            rx = int(region.get("x"))
+            ry = int(region.get("y"))
+            rw = int(region.get("w"))
+            rh = int(region.get("h"))
+        except (TypeError, ValueError) as error:
+            raise ProtocolError("E_PROTO", "roi region needs integer x/y/w/h") from error
+        if rw <= 0 or rh <= 0:
+            raise ProtocolError("E_PROTO", "roi region w/h must be positive")
+        with self._lock:
+            source = self._source
+        if source is None:
+            raise ProtocolError("E_UNAVAILABLE", "视觉源未就绪，无法读取 ROI")
+        with self.capture_guard():
+            frame = source.grab()
+        scale = float(getattr(frame, "scale", 1.0) or 1.0)
+        origin_x = int(getattr(frame, "origin_x", 0) or 0)
+        origin_y = int(getattr(frame, "origin_y", 0) or 0)
+        left = int(round((rx - origin_x) * scale))
+        top = int(round((ry - origin_y) * scale))
+        width = max(1, int(round(rw * scale)))
+        height = max(1, int(round(rh * scale)))
+        if left < 0 or top < 0 or left + width > frame.width or top + height > frame.height:
+            raise ProtocolError(
+                "E_PROTO",
+                f"roi region out of bounds ({rx},{ry},{rw},{rh}) for frame {frame.width}x{frame.height}",
+            )
+        grid_size = 16
+        data = frame.data
+        channels = int(getattr(frame, "channels", 4) or 4)
+        samples = bytearray(grid_size * grid_size)
+        stride = frame.width * channels
+        for gy in range(grid_size):
+            sy = top + min(height - 1, int((gy + 0.5) * height / grid_size))
+            row = sy * stride
+            for gx in range(grid_size):
+                sx = left + min(width - 1, int((gx + 0.5) * width / grid_size))
+                offset = row + sx * channels
+                # BGRA; luminance is enough for ROI change detection.
+                b = data[offset]
+                g = data[offset + 1]
+                r = data[offset + 2]
+                samples[gy * grid_size + gx] = (r * 299 + g * 587 + b * 114) // 1000
+        return {
+            "region": {"x": rx, "y": ry, "w": rw, "h": rh},
+            "grid": base64.b64encode(bytes(samples)).decode("ascii"),
+            "grid_size": grid_size,
+            "backend": getattr(frame, "backend", "unknown"),
+        }
 
     def capture_now(self, allow_unprotected: bool = False,
                    privacy_block_mode: str = "warning_image") -> dict:
