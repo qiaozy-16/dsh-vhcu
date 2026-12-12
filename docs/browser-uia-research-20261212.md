@@ -88,3 +88,11 @@ msedge.exe --force-renderer-accessibility \
 
 `浏览器/Electron UIA fail-fast` 的“页面 UIA 适配”部分暂缓；真正要做的只是
 **在工具提示中明确：页面内容 UIA 不可依赖，优先 OCR/键盘**，不再投入页面 UIA 探测。
+
+## 2026-12-12 follow-up: model-facing hint
+
+Per user guidance, do not hard-lock UIA. `vhcu_find_elements` and `vhcu_scene`
+now say in their tool descriptions that browsers/Electron normally expose only
+the shell; when page controls are missing, use OCR (`vhcu_scene` with
+`ocr_region`), full-frame coordinates, or keyboard input instead of widening
+depth or retrying UIA.
