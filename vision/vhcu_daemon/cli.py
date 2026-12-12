@@ -404,6 +404,28 @@ class Daemon:
                 },
             )
             return True
+        if op == "sys.activate_window":
+            try:
+                hwnd = int(args.get("hwnd") or 0)
+            except (TypeError, ValueError) as error:
+                raise ProtocolError("E_PROTO", "sys.activate_window hwnd must be an integer") from error
+            if hwnd <= 0:
+                raise ProtocolError("E_PROTO", "sys.activate_window needs a positive hwnd")
+            if not bool(args.get("allowUnprotected")):
+                self._assert_uia_privacy(hwnd)
+            try:
+                from .win_capture import activate_window
+                result = activate_window(hwnd, timeout_ms=int(args.get("timeoutMs") or 1200))
+            except Exception as error:  # noqa: BLE001
+                raise ProtocolError("E_FOCUS_LOST", f"window activation failed: {error}") from error
+            if not result.get("activated"):
+                raise ProtocolError(
+                    "E_FOCUS_LOST",
+                    f"window {hwnd} did not acquire foreground",
+                    "确认窗口未最小化/未被系统阻止置前，再重试 activate_window",
+                )
+            self.proto.ack(cmd_id, True, result)
+            return True
         if op == "uia.find":
             hwnd = args.get("hwnd")
             allow_unprotected = bool(args.get("allowUnprotected"))

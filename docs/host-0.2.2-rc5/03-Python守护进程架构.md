@@ -77,13 +77,14 @@ Node supervisor.spawn(python, ['-u','-m','vhcu_daemon','--parent-pid',<hostPid>,
 
 ## 2. 命令面
 
-命令白名单是契约里的 `OPS`，共 **30** 项（`contract/lib/contract.js:35-63`）。Node 在 `send()` 入口先拒绝白名单外的 op（`host/lib/supervisor.js:146-149`），Python 在 `_dispatch()` 末尾对未知 op 抛 `E_DENIED`（`cli.py:766`）。两边是双保险，但**白名单只有 Node 侧一份**，Python 没有独立清单（事实）。
+命令白名单是契约里的 `OPS`，共 **31** 项（`contract/lib/contract.js:35-63`）。Node 在 `send()` 入口先拒绝白名单外的 op（`host/lib/supervisor.js:146-149`），Python 在 `_dispatch()` 末尾对未知 op 抛 `E_DENIED`（`cli.py:766`）。两边是双保险，但**白名单只有 Node 侧一份**，Python 没有独立清单（事实）。
 
 | op | Python handler | 关键参数 | 主要返回 / 错误码 |
 |---|---|---|---|
 | `ping` | `cli.py:369-371` | — | `{pong,pid}` |
 | `sys.info` | `cli.py:372-391` | — | pid/python/platform/protocol/daemon/sources/cwd/input/paths/interrupt/uia |
 | `sys.active_window` | `cli.py:392-406` | — | `{title,active_window,hwnd,pid,ts}` |
+| `sys.activate_window` | `cli.py`（v1.1.3） | `hwnd`,`timeoutMs?` | 置前并确认前台；失败 `E_FOCUS_LOST` |
 | `uia.find` | `cli.py:407-443` | `hwnd?`,`locator`,`options`,`timeoutMs`,`allowUnprotected` | 异步线程回 ack；`E_UNAVAILABLE`/`E_PRIVACY_BLOCKED`/`E_UIA_*`/`E_PROTO` |
 | `uia.click` | `cli.py:444-475` | `elementId`,`retryMaxAttempts`,`allowUnprotected` | 异步线程；`E_ELEMENT_NOT_FOUND`/`E_ELEMENT_STALE`/`E_CAPTURE`/`E_UIA_*` |
 | `uia.click_point` | `cli.py:476-527` | `x`,`y`,`clickType`,`allowUnprotected`,`humanizeProfile` | Invoke 或降级坐标点击 |

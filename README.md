@@ -192,7 +192,7 @@ npm test          # contract + Node host
 npm run test:py   # Python daemon
 ```
 
-Current baselines: **Node 282/282, Python 286/286**. `npm pack` builds the
+Current baselines: **Node 287/287, Python 286/286**. `npm pack` builds the
 code-only npm tarball; `pyinstaller --clean` rebuilds the engine asset.
 
 ## Architecture & Safety
@@ -202,7 +202,7 @@ DSH, and the host never touches a pixel.
 
 **Node host** (`lib/index.js`, `host/lib/*`)
 
-- registers 32 tools, 11 same-origin `/vhcu/*` routes, and SSE status;
+- registers 33 tools, 11 same-origin `/vhcu/*` routes, and SSE status;
 - owns settings, macros, session breakpoints, readback/privacy guards, the
   Python supervisor, and prompt-level tool contracts;
 - never captures pixels and never injects input itself.

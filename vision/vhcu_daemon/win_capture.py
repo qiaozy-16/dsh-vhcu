@@ -137,6 +137,16 @@ def _configure_prototypes(user32, gdi32) -> None:
     user32.WindowFromPoint.restype = HWND
     user32.GetAncestor.argtypes = [HWND, wintypes.UINT]
     user32.GetAncestor.restype = HWND
+    user32.ShowWindow.argtypes = [HWND, ctypes.c_int]
+    user32.ShowWindow.restype = wintypes.BOOL
+    user32.BringWindowToTop.argtypes = [HWND]
+    user32.BringWindowToTop.restype = wintypes.BOOL
+    user32.SetForegroundWindow.argtypes = [HWND]
+    user32.SetForegroundWindow.restype = wintypes.BOOL
+    user32.AllowSetForegroundWindow.argtypes = [wintypes.DWORD]
+    user32.AllowSetForegroundWindow.restype = wintypes.BOOL
+    user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
+    user32.AttachThreadInput.restype = wintypes.BOOL
     user32.PrintWindow.argtypes = [HWND, HDC, wintypes.UINT]
     user32.PrintWindow.restype = wintypes.BOOL
     user32.SendMessageW.argtypes = [HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
@@ -604,10 +614,73 @@ def window_info(hwnd: int) -> dict:
     }
 
 
+def activate_window(hwnd: int, timeout_ms: int = 1200) -> dict:
+    """Bring one window to the foreground with an explicit focus lease.
+
+    A click on the taskbar can leave Explorer as the foreground window. Before
+    any input, callers should activate the target and verify the foreground,
+    instead of assuming a click landed there.
+    """
+    if not _IS_WINDOWS:
+        raise WindowCaptureError("E_UNAVAILABLE", "window activation requires Windows")
+    user32, _ = _api()
+    target = int(hwnd or 0)
+    if target <= 0 or not user32.IsWindow(target):
+        raise WindowCaptureError("E_UNAVAILABLE", f"window {hwnd} no longer exists")
+    title = window_title(target)
+    if user32.IsIconic(target):
+        user32.ShowWindow(target, 9)  # SW_RESTORE
+
+    def is_active() -> bool:
+        foreground = int(user32.GetForegroundWindow() or 0)
+        if not foreground:
+            return False
+        return int(user32.GetAncestor(foreground, _GA_ROOT) or foreground) == int(
+            user32.GetAncestor(target, _GA_ROOT) or target
+        )
+
+    attached = False
+    thread = 0
+    current_thread = 0
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        pid = wintypes.DWORD()
+        thread = int(user32.GetWindowThreadProcessId(target, ctypes.byref(pid)) or 0)
+        current_thread = int(kernel32.GetCurrentThreadId())
+        if thread and current_thread and thread != current_thread:
+            attached = bool(user32.AttachThreadInput(current_thread, thread, True))
+        try:
+            user32.AllowSetForegroundWindow(0xFFFFFFFF)  # ASFW_ANY
+        except Exception:  # noqa: BLE001 - optional on some Windows versions
+            pass
+        user32.BringWindowToTop(target)
+        user32.SetForegroundWindow(target)
+    finally:
+        if attached:
+            try:
+                user32.AttachThreadInput(current_thread, thread, False)
+            except Exception:  # noqa: BLE001
+                pass
+
+    deadline = time.monotonic() + max(0.1, timeout_ms / 1000.0)
+    while time.monotonic() < deadline:
+        if is_active():
+            return {"hwnd": target, "title": window_title(target), "activated": True, "attached": attached}
+        time.sleep(0.03)
+    return {
+        "hwnd": target,
+        "title": window_title(target),
+        "activated": False,
+        "attached": attached,
+        "reason": "foreground-not-acquired",
+    }
+
+
 __all__ = [
     "CaptureImage",
     "Quality",
     "WindowCaptureError",
+    "activate_window",
     "analyze_capture",
     "capture_window",
     "ensure_dpi_awareness",

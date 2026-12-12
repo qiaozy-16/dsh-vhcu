@@ -46,7 +46,7 @@ test('P4.3 UIA find/click are gated by privacy on both daemon and Node', () => {
     cliSource,
     /def _assert_uia_privacy\(self, hwnd: int, allow_unprotected: bool = False\)/,
   );
-  assert.equal((cliSource.match(/self\._assert_uia_privacy\(/g) ?? []).length, 4);
+  assert.equal((cliSource.match(/self\._assert_uia_privacy\(/g) ?? []).length, 5);
   assert.match(cliSource, /E_PRIVACY_BLOCKED/);
   // Node findElements must return before ensureDaemonReady when privacy is on.
   const findStart = hostSource.indexOf('async function findElements');

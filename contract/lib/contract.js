@@ -36,6 +36,7 @@ export const OPS = Object.freeze([
   'ping',
   'sys.info',
   'sys.active_window',
+  'sys.activate_window',
   'vision.start',
   'vision.stop',
   'vision.status',
