@@ -29,13 +29,13 @@ import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { createInflateRaw } from 'node:zlib';
 
-export const ENGINE_VERSION = '1.1.2';
+export const ENGINE_VERSION = '1.1.3';
 export const ENGINE_TAG = `v${ENGINE_VERSION}`;
 export const ENGINE_ASSET = `vhcu-engine-${ENGINE_VERSION}.zip`;
 export const OFFICIAL_ENGINE_URL = `https://github.com/qiaozy-16/dsh-vhcu/releases/download/${ENGINE_TAG}/${ENGINE_ASSET}`;
 export const ENGINE_URL = process.env.VHCU_ENGINE_URL || OFFICIAL_ENGINE_URL;
-// SHA-256 of vhcu-engine-1.1.2.zip (95,765,049 bytes). Update with every engine asset.
-export const ENGINE_SHA256 = '17500826295633677ff7bc978d23ee199a1cd48753bfe0722cad07af2852388f';
+// SHA-256 of vhcu-engine-1.1.3.zip (95,789,185 bytes). Update with every engine asset.
+export const ENGINE_SHA256 = 'ab898f10bff61a51717a63b62f6fa62a553ede99cc7c05cf71643a4a1e7afc3a';
 
 const MB = 1024 * 1024;
 

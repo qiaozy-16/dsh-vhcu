@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon.png" width="128" height="128" alt="VHCU logo"></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.2-4d6bfe" alt="Version 1.1.2">
+  <img src="https://img.shields.io/badge/version-1.1.3-4d6bfe" alt="Version 1.1.3">
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6" alt="Platform: Windows 10/11 x64">
   <img src="https://img.shields.io/badge/node-%3E%3D20-339933" alt="Node >= 20">
   <img src="https://img.shields.io/badge/engine-onedir-4d6bfe" alt="PyInstaller onedir engine">
@@ -94,11 +94,11 @@ frame timestamps, and readback are checked on every path.
 
 | Channel | Version | Artifact |
 |---|---|---|
-| npm / dsh-market | **1.1.2** | `dsh-vhcu-1.1.2.tgz` + `vhcu-engine-1.1.2.zip` |
+| npm / dsh-market | **1.1.3** | `dsh-vhcu-1.1.3.tgz` + `vhcu-engine-1.1.3.zip` |
 | GitHub Releases (full) | 1.1.1 | `dsh-vhcu-v1.1.1.zip` |
 
-V1.1.2 is an npm/dsh-market packaging release. The GitHub full zip remains
-v1.1.1; use the npm channel for the current runtime and installer.
+V1.1.3 is an npm/dsh-market release for the 1.1.x line. The GitHub full zip
+remains v1.1.1; use the npm channel for the current runtime and installer.
 
 ### Option A — npm / dsh-market (recommended)
 
@@ -110,14 +110,14 @@ node scripts/install.mjs
 `npm install` ships **code only** (`dist/` and `models/` are excluded). Its
 `postinstall` is a no-op safety check: it never links, downloads, or fails npm
 install. Running `scripts/install.mjs` is the explicit step that downloads
-`vhcu-engine-1.1.2.zip` (~91 MB; ~239 MB unpacked), verifies its pinned SHA-256,
+`vhcu-engine-1.1.3.zip` (~91 MB; ~239 MB unpacked), verifies its pinned SHA-256,
 unpacks it with a pure-Node ZIP reader, checks
 `dist/vhcu-daemon/vhcu-daemon.exe`, and only then registers the profile. Any
 download, checksum, or extraction failure aborts without a half-installed
 profile.
 
 **Offline Engine Setup:** If `node scripts/install.mjs` is extremely slow or
-fails while downloading the 91MB engine, download `vhcu-engine-1.1.2.zip` from
+fails while downloading the 91MB engine, download `vhcu-engine-1.1.3.zip` from
 GitHub Releases manually, extract it to the plugin root directory (ensure the
 `dist/` folder exists), and run the install script again. It will automatically
 detect the existing engine and skip downloading.
@@ -126,13 +126,13 @@ detect the existing engine and skip downloading.
 `VHCU_ENGINE_URL` environment variable before running the install script:
 
 ```powershell
-$env:VHCU_ENGINE_URL="https://ghfast.top/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.2/vhcu-engine-1.1.2.zip"
+$env:VHCU_ENGINE_URL="https://ghfast.top/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.3/vhcu-engine-1.1.3.zip"
 node scripts/install.mjs
 ```
 
 When using a mirror, also set `VHCU_ENGINE_SHA256` to the official digest so the
 downloaded bytes are verified. A local zip works too:
-`node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.2.zip"`.
+`node scripts/install.mjs --engine-url "file:///D:/path/vhcu-engine-1.1.3.zip"`.
 
 The downloader honors `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`. If Node reports
 `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (corporate TLS inspection), run
@@ -246,7 +246,7 @@ to pass through the same envelope, not around it.
 
 ## Engineering Self-Assessment
 
-Measured against **v1.1.2** (Node 282/282, Python 273/273). This is an internal
+Measured against **v1.1.3** (Node 289/289, Python 290/290). This is an internal
 engineering review, not a third-party benchmark; no OSWorld/WindowsAgentArena
 number is claimed.
 

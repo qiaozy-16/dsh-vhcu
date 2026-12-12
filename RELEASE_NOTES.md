@@ -1,3 +1,35 @@
+# v1.1.3 - Batch Actions, Verification, Window-Aware Clicks
+
+**Release date:** 2026-12-12  
+**Platform:** Windows 10/11 x64, DSH Desktop App  
+**Plugin version:** 1.1.3  
+**Engine asset:** `vhcu-engine-1.1.3.zip` (95,789,185 bytes)  
+**Engine SHA-256:** `ab898f10bff61a51717a63b62f6fa62a553ede99cc7c05cf71643a4a1e7afc3a`
+
+V1.1.3 closes the 1.1.x line with a safer action layer:
+
+- **Batch actions** now support per-step `expect_hwnd`, `expect_title_contains`,
+  and `expect_roi`; a failed expectation stops the batch at that step and returns
+  `step_index` / `effect` / `roi_change`.
+- **Opt-in retry** (`retry_unverified`, default off, also a settings checkbox):
+  retries the failed step up to 3 times per method, then switches to physical.
+  Retried attempts are deduplicated in `step_states`.
+- **Target re-resolution**: click steps can carry
+  `target_name` / `target_automation_id` / `target_control_type`; coordinates are
+  re-resolved through UIA before every attempt, including retries.
+- **Window-aware first method**: native/shell windows use UIA first; browser /
+  Electron windows use virtual (`post_message`) first, then physical.
+- **Verification split**: clicks expose `resolution`, `injection`, `chain`,
+  `effect` (`confirmed` / `unverifiable` / `suspected_noop`), and OCR
+  `expect_text` with one-edit tolerance for small-text OCR noise.
+- **ROI pixel verification**: `expect_roi` compares a 16×16 grayscale signature
+  before/after the click; cursor overlay is hidden during capture.
+- **Input queue UI**: Action tab shows `输入队列 n/4` and the last rejection
+  reason; queue depth is exposed in `/vhcu/state.inputQueue`.
+- **Tests:** Node 289/289, Python 290/290.
+
+---
+
 # v1.1.2 - npm / dsh-market Packaging
 
 **Release date:** 2026-12-02  
