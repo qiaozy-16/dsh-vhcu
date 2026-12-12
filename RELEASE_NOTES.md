@@ -9,8 +9,8 @@
 V1.1.3 closes the 1.1.x line with a safer action layer:
 
 - **Batch actions** now support per-step `expect_hwnd`, `expect_title_contains`,
-  and `expect_roi`; a failed expectation stops the batch at that step and returns
-  `step_index` / `effect` / `roi_change`.
+  `expect_text`, `expect_region`, and `expect_roi`; a failed expectation stops the
+  batch at that step and returns `step_index` / `effect` / `roi_change`.
 - **Opt-in retry** (`retry_unverified`, default off, also a settings checkbox):
   retries the failed step up to 3 times per method, then switches to physical.
   Retried attempts are deduplicated in `step_states`.
