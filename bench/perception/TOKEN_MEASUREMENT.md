@@ -53,11 +53,13 @@ foreground window title three times):
 
 | path | model steps | total provider tokens |
 |---|---:|---:|
-| baseline: `vhcu_get_full_frame` + active-window checks | 9 | 2,579,876 |
-| new: `vhcu_observe` only | 5 | 1,422,838 |
+| pilot baseline: `vhcu_get_full_frame` + active-window checks | 9 | 2,579,876 |
+| pilot new: `vhcu_observe` only | 5 | 1,422,838 |
+| point-2 baseline: `vhcu_get_full_frame` x3 | 9 | 2,580,634 |
+| point-2 new: `vhcu_observe` x3 | 5 | 1,424,395 |
 
-Reduction = **44.85%**, above the 40% threshold. Evidence:
-`runs/2026-12-12/token-pilot.json`.
+Pilot reduction = **44.85%**; second point = **44.80%**. Both above 40%.
+Evidence: `runs/2026-12-12/token-pilot.json` and `token-point-2.json`.
 
 Caveat: this is one pilot, not the full 100-task matrix. The baseline naturally
 needs more model steps, so the reduction includes step-count and image cost; it

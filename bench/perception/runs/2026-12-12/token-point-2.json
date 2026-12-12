@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-12",
+  "kind": "point",
+  "source": "dsh-island provider tokenUsage + DSH session logs",
+  "task": "read the current foreground window title three times, read-only",
+  "baseline": {
+    "session_id": "session-1e5b2f6b-5f11-4289-8fcd-9fb97f27bca3",
+    "path": "vhcu_get_full_frame(attachment) x3",
+    "usage_records": 9,
+    "parts": {
+      "inputTokens": 6544,
+      "outputTokens": 650,
+      "cacheReadTokens": 2573440,
+      "cacheWriteTokens": 0
+    },
+    "tokens_total": 2580634
+  },
+  "new": {
+    "session_id": "session-d936f027-6f34-400e-94bd-0e14bdc28384",
+    "path": "vhcu_observe x3",
+    "usage_records": 5,
+    "parts": {
+      "inputTokens": 9040,
+      "outputTokens": 315,
+      "cacheReadTokens": 1415040,
+      "cacheWriteTokens": 0
+    },
+    "tokens_total": 1424395
+  },
+  "reduction": 0.448,
+  "threshold": 0.4,
+  "checks": {
+    "token_reduction": true
+  },
+  "caveats": [
+    "Point sample, not the full 100-task matrix.",
+    "Both sessions were fresh and used deepseek-account/deepseek-flash.",
+    "The baseline naturally needs more model steps, so the reduction includes step-count and image cost.",
+    "Provider tokenUsage, not a tokenizer estimate."
+  ]
+}
