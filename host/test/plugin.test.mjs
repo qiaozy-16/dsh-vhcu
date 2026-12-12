@@ -676,6 +676,9 @@ test('P5 input tools: eyes-before-hands gate, dry-run injection, key validation,
     assert.equal(batched.count, 2);
     assert.equal(batched.state_check.ok, true, JSON.stringify(batched.state_check));
     assert.equal(batched.needs_readback, false);
+    const batchText = batch.output.render({}, batched)[0].text;
+    assert.match(batchText, /动作数：2/);
+    assert.match(batchText, /状态回读：通过/);
   } finally {
     await stop.execute({}, {}).catch(() => {});
     dispose();

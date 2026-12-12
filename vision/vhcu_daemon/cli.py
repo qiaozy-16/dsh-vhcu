@@ -878,10 +878,12 @@ class Daemon:
                 except (TypeError, ValueError):
                     hwnd = 0
             guard = getattr(self.input, "assert_privacy", None)
+            if expected_foreground:
+                # A stale/unknown expected HWND is a focus error, not a privacy
+                # verdict. Check focus first; privacy still runs before injection.
+                self.input.assert_foreground(expected_foreground)
             if callable(guard) and not allow_unprotected:
                 guard(hwnd)
-            if expected_foreground:
-                self.input.assert_foreground(expected_foreground)
             return action()
         except InterruptError as error:
             raise ProtocolError(error.code, str(error), error.hint) from error

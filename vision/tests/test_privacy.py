@@ -232,3 +232,28 @@ class WindowPrivacyTitleTest(unittest.TestCase):
              mock.patch.object(win_capture, "window_title", return_value=""), \
              mock.patch.object(win_capture, "window_class", return_value="Shell_TrayWnd"):
             self.assertEqual(win_capture.window_privacy_title(123), "shell:Shell_TrayWnd")
+
+
+class InputExpectedForegroundOrderTest(unittest.TestCase):
+    def test_stale_expected_hwnd_is_focus_error_before_privacy(self):
+        from types import SimpleNamespace
+        from vhcu_daemon.cli import Daemon
+        from vhcu_daemon.input import InputError
+        from vhcu_daemon.protocol import ProtocolError
+
+        privacy_calls = []
+
+        class FakeInput:
+            def assert_foreground(self, expected):
+                raise InputError("E_FOCUS_LOST", "stale focus", "refocus")
+
+            def assert_privacy(self, hwnd):
+                privacy_calls.append(hwnd)
+
+        daemon = Daemon.__new__(Daemon)
+        daemon.input = FakeInput()
+        daemon.runner = SimpleNamespace(privacy_blacklist=[])
+        with self.assertRaises(ProtocolError) as raised:
+            Daemon._input(daemon, lambda: {"ok": True}, {"hwnd": 99999999})
+        self.assertEqual(raised.exception.code, "E_FOCUS_LOST")
+        self.assertEqual(privacy_calls, [])
