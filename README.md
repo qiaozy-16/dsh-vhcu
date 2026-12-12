@@ -299,7 +299,7 @@ Mirror:
 
 ```powershell
 $env:VHCU_ENGINE_URL="https://ghfast.top/https://github.com/qiaozy-16/dsh-vhcu/releases/download/v1.1.3/vhcu-engine-1.1.3.zip"
-$env:VHCU_ENGINE_SHA256="ab898f10bff61a51717a63b62f6fa62a553ede99cc7c05cf71643a4a1e7afc3a"
+$env:VHCU_ENGINE_SHA256="1dc8fc64040735dadc3065f008de0c3b2df15d3b0e7e1add68ae4580af388918"
 dsh-vhcu
 ```
 
