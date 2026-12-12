@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   privacyUnprotected: false,
   autoApproveDestructive: false,
   turboMode: false,
+  batchRetryUnverified: false,
   humanizeProfile: 'off',
   cursorInjectionMode: 'hybrid',
   allowHighPrecisionVision: true,
@@ -102,6 +103,7 @@ function baseSettings(current = {}) {
     privacyUnprotected: Boolean(current.privacyUnprotected),
     autoApproveDestructive: Boolean(current.autoApproveDestructive),
     turboMode: Boolean(current.turboMode),
+    batchRetryUnverified: Boolean(current.batchRetryUnverified),
     humanizeProfile: HUMANIZE_PROFILES.has(current.humanizeProfile)
       ? current.humanizeProfile
       : DEFAULT_SETTINGS.humanizeProfile,
@@ -144,6 +146,9 @@ export function mergeSettings(current, patch) {
     next.autoApproveDestructive = patch.autoApproveDestructive;
   }
   if (typeof patch.turboMode === 'boolean') next.turboMode = patch.turboMode;
+  if (typeof patch.batchRetryUnverified === 'boolean') {
+    next.batchRetryUnverified = patch.batchRetryUnverified;
+  }
   if (HUMANIZE_PROFILES.has(patch.humanizeProfile)) {
     next.humanizeProfile = patch.humanizeProfile;
   }

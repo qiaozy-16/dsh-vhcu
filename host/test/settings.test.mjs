@@ -59,6 +59,12 @@ test('UIA depth is configurable, defaulting to 6 and clamped to 1..10', () => {
   assert.equal(mergeSettings(DEFAULT_SETTINGS, { uiaDefaultDepth: '7' }).uiaDefaultDepth, 7);
 });
 
+test('batch retry is off by default and opt-in via settings', () => {
+  assert.equal(DEFAULT_SETTINGS.batchRetryUnverified, false);
+  assert.equal(mergeSettings(DEFAULT_SETTINGS, {}).batchRetryUnverified, false);
+  assert.equal(mergeSettings(DEFAULT_SETTINGS, { batchRetryUnverified: true }).batchRetryUnverified, true);
+});
+
 test('P6 corrupt settings are backed up, never silently ignored', () => {
   const { dir, path } = tempPath('corrupt');
   try {
