@@ -53,6 +53,8 @@ test('P5.2 uia mode + hybrid preferred_method are wired', () => {
   assert.match(hostSource, /fuzzyOcrTextContains\(ocrText, expectText\)/);
   assert.match(hostSource, /inputQueue: \{[\s\S]*current: state\.inputQueue\.current/);
   assert.match(clientSource, /当前：\$\{inputQueue\.current\.action\}/);
+  assert.match(hostSource, /resolution: 'uia',[\s\S]*injection: 'invoke'/);
+  assert.match(hostSource, /window_class: windowClass/);
 });
 
 test('P5.3 setting labels match the four requested plain-language strings', () => {
