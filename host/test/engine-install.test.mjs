@@ -126,6 +126,22 @@ test('engine zip: full.zip dsh-vhcu/dist prefix is stripped', async () => {
   }
 });
 
+test('engine zip: backslash directory entries are directories, not empty files', async () => {
+  const dir = tempDir();
+  const zip = join(dir, 'backslash.zip');
+  try {
+    writeFileSync(zip, buildZip([
+      { name: 'dist\\vhcu-daemon\\_internal\\numpy\\', data: '' },
+      { name: 'dist\\vhcu-daemon\\_internal\\numpy\\fft\\x.txt', data: 'x' },
+    ]));
+    const out = join(dir, 'out');
+    await extractZip(zip, out);
+    assert.equal(readFileSync(join(out, 'dist/vhcu-daemon/_internal/numpy/fft/x.txt'), 'utf8'), 'x');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('engine zip: path traversal is rejected before any write', async () => {
   const dir = tempDir();
   const zip = join(dir, 'evil.zip');

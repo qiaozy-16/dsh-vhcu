@@ -501,7 +501,11 @@ export async function extractZip(zipPath, stagingDir) {
     for (const entry of entries) {
       const relative = includedRelative(entry.name);
       if (relative === null) continue;
-      if (entry.name.endsWith('/') || relative.endsWith('/')) {
+      // PyInstaller zips may use backslashes in central-directory names. Detect
+      // a directory from the original name after normalising separators, or the
+      // zero-size entry is created as a file and the next mkdir fails ENOTDIR.
+      const directoryEntry = /[\\/]$/.test(entry.name) || relative.endsWith('/');
+      if (directoryEntry) {
         mkdirSync(join(root, relative), { recursive: true });
         continue;
       }
