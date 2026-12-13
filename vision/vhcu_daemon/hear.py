@@ -254,9 +254,9 @@ def load_whisper_model(whisper_model_cls, model_root):
         model_dir = root / "faster-whisper-base"
         raise HearError(
             "E_MODEL_MISSING",
-            f"Hear model missing. Download faster-whisper-base from the GitHub "
-            f"Release and extract it to: {model_dir} (model.bin required).",
-            "GitHub Release assets -> faster-whisper-base",
+            f"缺少 Hear 模型：请从 GitHub Release 下载 faster-whisper-base，"
+            f"解压到 {model_dir}（需包含 model.bin）；或设置 VHCU_MODEL_PATH 指向模型目录。",
+            "从 GitHub Release 下载 faster-whisper-base（含 model.bin）",
         )
     print(f"[hear] 本地模型不存在，回退镜像下载: {root}", file=sys.stderr, flush=True)
     model = whisper_model_cls(

@@ -58,6 +58,10 @@ ERROR_CODES = {
     "E_FOCUS_LOST",  # input.* foreground assertion failed before injection
     "E_MACRO_FAILED",  # input.macro.run / steps macro step failure
     "E_MEMORY",  # daemon memory watermark trip (emitted by cli.py)
+    # Added 2026-12-13: Hear model absent (raised by hear.load_whisper_model).
+    # Without this entry ProtocolError rewrites it to E_INTERNAL, losing the
+    # only actionable code for "download the model".
+    "E_MODEL_MISSING",
 }
 
 # Codes that are local/startup-only and must NEVER travel in a protocol frame.

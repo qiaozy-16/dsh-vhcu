@@ -55,6 +55,7 @@
             "E_AUDIO_DEVICE",
             "E_FOCUS_LOST",
             "E_MACRO_FAILED",
+            "E_MODEL_MISSING",
             "E_MACRO_GENERATION_DISABLED",
             "E_MACRO_NOT_REUSABLE",
             "E_SCRIPT_WRITE_DENIED"

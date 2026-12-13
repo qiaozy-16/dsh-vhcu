@@ -88,6 +88,10 @@ export const ERROR_CODES = Object.freeze({
   E_BUSY: { retryable: true, hint: 'daemon 忙：等待当前任务结束后重试。' },
   E_DENIED: { retryable: false, hint: '命令不在白名单或被权限拒绝。' },
   E_UNAVAILABLE: { retryable: true, hint: '依赖/数据源不可用：检查 Python venv 与 mss 安装。' },
+  E_MODEL_MISSING: {
+    retryable: false,
+    hint: 'Hear 模型缺失：从 GitHub Release 下载 faster-whisper-base 解压到插件 models 目录，或设置 VHCU_MODEL_PATH。',
+  },
   E_STATE: { retryable: false, hint: '当前状态不允许该操作：先 stop 再 start。' },
   E_CAPTURE: { retryable: true, hint: '抓屏失败：可能是独占全屏、锁屏或 DRM 内容。' },
   E_CAPTURE_MINIMIZED: {
