@@ -7,6 +7,29 @@ environments, and `node_modules/` are not part of the repository.
 
 ---
 
+## 0. Release gates (mandatory since 2026-12-13, after v1.1.3)
+
+A release is not publishable unless both gates pass. They exist because v1.1.3
+shipped with one red Python test and a tag pointing at an older commit.
+
+- [ ] **Dual suites green, run serially.** Run `npm test`, then
+      `py -3 -m unittest discover -s vision/tests -t vision`. Both must pass,
+      one after the other. Do **not** run them concurrently: the Node daemon
+      fixtures and the Python pidfile/port assertions can collide and produce
+      false failures (observed 2026-12-13: 2 Python failures in parallel,
+      291/291 serially). Record both counts in `RELEASE_NOTES.md`.
+- [ ] **Tag points at the build commit.** Build the engine and npm tarball
+      first (any Python change requires a PyInstaller rebuild, otherwise the
+      shipped engine keeps the old behavior), then tag that exact commit and do
+      not commit afterwards. Verify:
+      `git ls-remote --tags origin | grep vX.Y.Z` and `git rev-parse vX.Y.Z^{}`
+      must both resolve to the build commit. If a tag was already pushed on an
+      older commit, move it explicitly
+      (`git push --force origin refs/tags/vX.Y.Z`) and note that GitHub's
+      auto-generated "Source code" archives change with the tag.
+
+---
+
 ## 1. Repository cleanup
 
 - [x] Scanned the project tree, excluding `node_modules/`, `.venv/`, `build/`,
