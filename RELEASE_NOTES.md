@@ -1,16 +1,26 @@
-# v1.1.3 - Batch Actions, Verification, Window-Aware Clicks
+# v1.1.3 - Perception-to-Action Optimization
 
-**Release date:** 2026-12-12  
+**Release date:** 2026-12-13  
 **Platform:** Windows 10/11 x64, DSH Desktop App  
 **Plugin version:** 1.1.3  
 **Engine asset:** `vhcu-engine-1.1.3.zip` (96,186,491 bytes)  
 **Engine SHA-256:** `826639d168a531975b3339dcd8e6d2af74cfe4359d40ecd43fbac380f1cc74da`
 
-V1.1.3 closes the 1.1.x line with a safer action layer:
+V1.1.3 is a full pass over how VHCU observes the desktop, decides when to fetch
+pixels, acts, and verifies the result. It is not only a batch-action release.
 
-- **Batch actions** now support per-step `expect_hwnd`, `expect_title_contains`,
-  `expect_text`, `expect_region`, and `expect_roi`; a failed expectation stops the
-  batch at that step and returns `step_index` / `effect` / `roi_change`.
+- **Perception contract**: `vhcu_observe` returns state without a new capture;
+  `vhcu_wait_for_change` blocks on the next meaningful ROI change;
+  `vhcu_scene` returns UIA elements and OCR text without a screenshot; pixels are
+  fetched only through `vhcu_get_frame` / `vhcu_get_full_frame` when needed.
+- **Text-first context**: the model receives compact state, events, and scene
+  text first. There is no continuous video stream and no mandatory screenshot
+  before every action. Internal A/B data exists, but this release makes no public
+  percentage-saving claim.
+- **Batch actions** now support per-step `expect_hwnd`,
+  `expect_title_contains`, `expect_text`, `expect_region`, and `expect_roi`; a
+  failed expectation stops the batch at that step and returns `step_index` /
+  `effect` / `roi_change`.
 - **Opt-in retry** (`retry_unverified`, default off, also a settings checkbox):
   retries the failed step up to 3 times per method, then switches to physical.
   Retried attempts are deduplicated in `step_states`.
@@ -24,8 +34,8 @@ V1.1.3 closes the 1.1.x line with a safer action layer:
   `expect_text` with one-edit tolerance for small-text OCR noise.
 - **ROI pixel verification**: `expect_roi` compares a 16×16 grayscale signature
   before/after the click; cursor overlay is hidden during capture.
-- **Input queue UI**: Action tab shows `输入队列 n/4` and the last rejection
-  reason; queue depth is exposed in `/vhcu/state.inputQueue`.
+- **Input queue UI**: Action tab shows `输入队列 n/4`, the current action, and the
+  last rejection reason; queue depth is exposed in `/vhcu/state.inputQueue`.
 - **Tests:** Node 289/289, Python 290/290.
 
 ---

@@ -22,8 +22,9 @@ VHCU is a DSH Desktop plugin that gives a DeepSeek Harness agent eyes and hands
 on a real Windows desktop: screenshots, UIA elements, OCR, mouse/keyboard input,
 batch actions, and verification.
 
-It is an **execution layer**, not a model and not a cloud agent. DSH decides what
-to do; VHCU does it and reports what happened.
+It is a **perception and execution layer**, not a model and not a cloud agent.
+DSH decides what to do; VHCU observes the desktop, acts on it, and reports what
+happened.
 
 ```text
 resolution: uia
@@ -44,6 +45,10 @@ No silent “done”.
 
 ## Features
 
+- **Perception contract** — cheap `observe`, blocking `wait_for_change`, unified
+  `scene` (UIA + OCR), and explicit `get_frame` only when pixels are needed.
+- **Text-first context** — no continuous video stream; the model reads state and
+  events, and fetches an image only for the current decision.
 - **Real Windows input** — UIA Invoke, virtual `PostMessage`, physical `SendInput`.
 - **Verified actions** — window, title, OCR text, and ROI pixel expectations.
 - **Batch execution** — 1–20 steps, stop at the first failed expectation.
@@ -53,6 +58,31 @@ No silent “done”.
 - **Hear** — WASAPI loopback + local faster-whisper transcription.
 - **Local privacy** — screenshots and input stay on the machine.
 - **Panel UI** — Vision / Action / Hear / fusion tabs in DSH’s sidebar.
+
+---
+
+## Perception contract
+
+v1.1.3 is organized around one loop:
+
+```text
+observe  →  wait_for_change  →  scene  →  get_frame (only if needed)  →  act
+```
+
+| Tool | Purpose |
+|---|---|
+| `vhcu_observe` | Latest runtime state without capturing a new frame |
+| `vhcu_wait_for_change` | Block until the next meaningful ROI change or timeout |
+| `vhcu_scene` | UIA elements + OCR text for the current foreground window, no screenshot |
+| `vhcu_get_frame` | Fetch a specific frame/region only when pixels matter |
+| `vhcu_get_full_frame` | Full-screen fallback when a scene is not enough |
+
+This is also the token-efficiency design: the model gets compact text first and
+does not receive a video stream or a full screenshot before every action. Pixels
+are requested only when the task needs them.
+
+No fixed percentage saving is claimed publicly; the release is judged by the
+perception-to-action flow, not by a marketing token number.
 
 ---
 
@@ -82,6 +112,101 @@ and no visual queue/settings/recording UI.
 
 ---
 
+## Installation completeness
+
+VHCU has three separate parts:
+
+| Part | Required for | Included in npm/Market? |
+|---|---|---|
+| Plugin code | All tools and the panel | Yes |
+| Engine (`dist/`) | Vision, UIA, input, OCR, batch | **No** |
+| Hear model | Hearing only | **No** |
+
+A core install is complete only when all of these are true:
+
+1. `dsh-vhcu` is registered in the DSH profile.
+2. This file exists:
+
+   ```text
+   <plugin-root>\dist\vhcu-daemon\vhcu-daemon.exe
+   ```
+
+3. DSH Desktop has been fully restarted.
+
+The Hear model is optional for vision/UIA/input, but **required for Hear**:
+
+```text
+<plugin-root>\models\faster-whisper-base\model.bin
+```
+
+`npm install` and a DSH Market install only provide the plugin code. They do
+**not** download the engine. That is why they are not one-click solutions.
+
+| Install method | Engine in place after install? | Action still needed |
+|---|---|---|
+| `npm install -g dsh-vhcu` | No | Run `dsh-vhcu` |
+| `npx dsh-vhcu@1.1.3` | Yes | None |
+| Full `.zip` | Yes | Extract, then `node scripts/install.mjs` |
+| DSH Market | No | Run `dsh-vhcu` once |
+
+Do not report VHCU as fully installed just because the panel appears or the
+plugin is listed. Check `dist` first.
+
+---
+
+## For AI agents: diagnose an incomplete install
+
+If a user says VHCU does not work, check these paths before suggesting a
+reinstall:
+
+```text
+<plugin-root>\dist\vhcu-daemon\vhcu-daemon.exe
+<plugin-root>\models\faster-whisper-base\model.bin
+```
+
+`<plugin-root>` is normally:
+
+```text
+%USERPROFILE%\.dsh\profiles\<profile>\node_modules\dsh-vhcu
+```
+
+Interpretation:
+
+- **Missing `dist`** → the engine is missing. The user installed the npm or
+  Market package only.
+  - Ask them to run:
+
+    ```powershell
+    dsh-vhcu --dry-run
+    dsh-vhcu
+    ```
+
+  - For an offline install, ask them to extract the full `.zip` and run:
+
+    ```powershell
+    node scripts/install.mjs
+    ```
+
+  - Typical error: `VHCU engine is missing` or `E_UNAVAILABLE`.
+
+- **Missing `models\faster-whisper-base\model.bin`** → the Hear model is
+  missing. Vision, UIA, and input can still work.
+  - Tell the user to download `faster-whisper-base` from the GitHub Release and
+    extract it to that directory, or set `VHCU_MODEL_PATH` to the model
+    directory.
+  - Do **not** treat this as a broken engine or ask for a full reinstall.
+  - Typical error: `E_MODEL_MISSING`.
+
+- **Both present, but no panel** → check that `dsh-better-sidebar` is installed
+  and enabled in the same profile, then restart DSH.
+
+- **Both present, but clicks fail** → do not reinstall first. Re-read the
+  foreground window, use UIA/scene, and verify focus and frame age.
+
+After repairing, ask the user to fully restart DSH Desktop.
+
+---
+
 ## Quick start
 
 ### npm (recommended)
@@ -90,6 +215,9 @@ and no visual queue/settings/recording UI.
 npm install -g dsh-vhcu
 dsh-vhcu
 ```
+
+`npm install` alone installs code only; it does **not** download the engine.
+The second command is required.
 
 The installer downloads the pinned engine, verifies its SHA-256, unpacks the
 daemon, links the plugin into the DSH desktop profile, and adds the bundle entry.
@@ -117,6 +245,9 @@ The full package already contains `dist/vhcu-daemon` and the runtime
 engine and does not require `npm install`. Best for offline or restricted
 networks.
 
+It does not include the optional Hear model. Download `faster-whisper-base`
+separately if hearing is needed.
+
 ### From source
 
 ```powershell
@@ -143,6 +274,16 @@ node scripts/install.mjs --skip-engine
 
 ## Verify
 
+Before using the panel, confirm the engine exists:
+
+```powershell
+$pkg = "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-vhcu"
+Test-Path "$pkg\dist\vhcu-daemon\vhcu-daemon.exe"
+```
+
+It must print `True`. If it prints `False`, the install is incomplete; see
+[Installation completeness](#installation-completeness).
+
 1. Restart DSH Desktop.
 2. Open the **VHCU** sidebar tab.
 3. Click **开启视觉**.
@@ -158,7 +299,17 @@ Expected:
 当前活动窗口：*notes.txt - Notepad (hwnd 123456, class Notepad)
 ```
 
-Then request a frame:
+Then read the scene without capturing a new image:
+
+```json
+{"tool":"vhcu_observe","arguments":{}}
+```
+
+```json
+{"tool":"vhcu_scene","arguments":{"limit":8}}
+```
+
+Only request pixels when they are actually needed:
 
 ```json
 {"tool":"vhcu_get_full_frame","arguments":{"max_width":1280}}
@@ -166,12 +317,28 @@ Then request a frame:
 
 If you see a frame id and a signed image, the install is live.
 
+For a blocking change wait:
+
+```json
+{"tool":"vhcu_wait_for_change","arguments":{"timeout_ms":3000}}
+```
+
+For hearing, also check:
+
+```powershell
+Test-Path "$pkg\models\faster-whisper-base\model.bin"
+```
+
+`False` is expected unless the optional Hear model was downloaded.
+
 ---
 
 ## What it does
 
 | Capability | Detail |
 |---|---|
+| Observation | `observe` state + `wait_for_change` blocking diff |
+| Scene | UIA elements + OCR text, no screenshot |
 | Screen | Full screen, target window, 1 fps ROI diff |
 | UIA | Find by name/id/type/class; Invoke or coordinate |
 | Input | Keyboard, hotkeys, click, scroll, drag, middle-drag, curves |
@@ -196,7 +363,8 @@ If you see a frame id and a signed image, the install is live.
 
 ```text
 DSH model
-  │  34 tools
+  │  text-first: observe / wait_for_change / scene
+  │  pixels only: get_frame / get_full_frame
   ▼
 Node host (lib/index.js, host/lib)
   │  queue / focus epoch / privacy / signed frames
@@ -208,10 +376,10 @@ Node host (lib/index.js, host/lib)
                            └─ OCR / Hear / overlay
 ```
 
-- Control plane: NDJSON over stdin/stdout, sequence checks, absolute deadlines.
-- Image plane: PNG never crosses stdio; short-lived HMAC URLs through Node.
-- Panel plane: exact `/vhcu/*` routes through DSH host HTTP.
-- No cloud screenshots; the Python image server is loopback-only.
+- **Perception plane**: state, change events, and UIA/OCR scenes stay textual.
+- **Image plane**: PNG never crosses stdio; short-lived HMAC URLs through Node.
+- **Action plane**: UIA / virtual / physical input with post-action verification.
+- **No cloud screenshots**; the Python image server is loopback-only.
 
 ---
 
@@ -246,6 +414,7 @@ theoretical compatibility targets, not test results.
 - Windows only.
 - Not a planner; DSH’s model decides what to do.
 - No public OSWorld/WindowsAgentArena benchmark.
+- Token efficiency is a design goal, not a published percentage claim.
 - OCR can misread small or stylized text.
 - ROI proves “something changed”, not “the right thing changed”.
 - Batch has no conditionals; 1–20 steps.
@@ -320,10 +489,12 @@ VHCU was built in layers:
 4. **Macros and recovery** — parameterized sequences, recording, checkpoints.
 5. **Verification** — `expect_hwnd`, `expect_title_contains`, `expect_text`,
    `expect_roi`, plus the three-state effect model.
-6. **1.1.3** — batch text/ROI verification, target re-resolution, input queue,
-   structured click results, compatibility boundaries.
+6. **1.1.3** — perception contract (`observe` / `wait_for_change` / `scene` /
+   `get_frame`), text-first context, batch text/ROI verification, target
+   re-resolution, input queue, and structured click results.
 
-The through-line is simple: “sent” is not “done”.
+The through-line is simple: observe cheaply, act deliberately, and verify the
+result. “Sent” is not “done”.
 
 </details>
 
@@ -340,7 +511,7 @@ The through-line is simple: “sent” is not “done”.
 | Coverage | 5.0 |
 | Public evidence | 4.0 |
 
-**Overall: 7.0 / 10 as a local Windows execution layer.**
+**Overall: 7.0 / 10 as a local Windows perception-to-action layer.**
 
 Useful today for local Windows tasks with visible verification. Not a complete
 autonomous CUA, not cross-platform, and not a public benchmark result.
