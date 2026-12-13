@@ -112,8 +112,10 @@ Download `dsh-vhcu-v1.1.3.zip`, extract it, then run:
 node scripts/install.mjs
 ```
 
-The full package already contains `dist/vhcu-daemon`, so it does not download
-the 91 MB engine. Best for offline or restricted networks.
+The full package already contains `dist/vhcu-daemon` and the runtime
+`node_modules` (including `uiohook-napi`), so it does not download the 91 MB
+engine and does not require `npm install`. Best for offline or restricted
+networks.
 
 ### From source
 
