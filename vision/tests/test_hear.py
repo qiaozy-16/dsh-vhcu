@@ -140,10 +140,20 @@ class OfflineModelTest(unittest.TestCase):
             self.assertTrue((model_dir / "model.bin").is_file())
             self.assertTrue(any(".locks" in path for path in removed))
 
-    def test_missing_local_model_falls_back_to_download(self):
+    def test_missing_local_model_fails_with_model_hint(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(local_offline_model_dir(tmp))
-            _, loaded_path, offline = load_whisper_model(self.FakeWhisper, tmp)
+            with self.assertRaises(HearError) as caught:
+                load_whisper_model(self.FakeWhisper, tmp)
+            self.assertEqual(caught.exception.code, "E_MODEL_MISSING")
+            self.assertIn("faster-whisper-base", str(caught.exception))
+            self.assertEqual(self.FakeWhisper.calls, [])
+
+    def test_missing_local_model_can_opt_in_to_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(local_offline_model_dir(tmp))
+            with mock.patch.dict(os.environ, {"VHCU_HEAR_ALLOW_DOWNLOAD": "1"}, clear=False):
+                _, loaded_path, offline = load_whisper_model(self.FakeWhisper, tmp)
             self.assertFalse(offline)
             self.assertEqual(loaded_path, tmp)
             args, kwargs = self.FakeWhisper.calls[0]

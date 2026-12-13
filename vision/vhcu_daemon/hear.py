@@ -250,6 +250,14 @@ def load_whisper_model(whisper_model_cls, model_root):
         return model, local_path, True
     force_hf_mirror()
     root.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("VHCU_HEAR_ALLOW_DOWNLOAD") != "1":
+        model_dir = root / "faster-whisper-base"
+        raise HearError(
+            "E_MODEL_MISSING",
+            f"Hear model missing. Download faster-whisper-base from the GitHub "
+            f"Release and extract it to: {model_dir} (model.bin required).",
+            "GitHub Release assets -> faster-whisper-base",
+        )
     print(f"[hear] 本地模型不存在，回退镜像下载: {root}", file=sys.stderr, flush=True)
     model = whisper_model_cls(
         MODEL_NAME,
