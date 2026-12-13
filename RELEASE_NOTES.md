@@ -3,8 +3,8 @@
 **Release date:** 2026-12-12  
 **Platform:** Windows 10/11 x64, DSH Desktop App  
 **Plugin version:** 1.1.3  
-**Engine asset:** `vhcu-engine-1.1.3.zip` (95,788,883 bytes)  
-**Engine SHA-256:** `1dc8fc64040735dadc3065f008de0c3b2df15d3b0e7e1add68ae4580af388918`
+**Engine asset:** `vhcu-engine-1.1.3.zip` (96,186,195 bytes)  
+**Engine SHA-256:** `37f212a131b9d62a0e2b813a259fc83e4450122f135be2e5889304f74b69eda3`
 
 V1.1.3 closes the 1.1.x line with a safer action layer:
 
