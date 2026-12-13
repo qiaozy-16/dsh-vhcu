@@ -2,7 +2,7 @@
   <img src="assets/icon.png" width="96" alt="VHCU icon">
 </p>
 
-<h1 align="center">dsh-vhcu</h1>
+<h1 align="center">DSH-VHCU:Vision/Hear/Computer-Use</h1>
 
 <p align="center">
   <strong>Local-first computer use for DeepSeek Harness on Windows.</strong><br>
