@@ -1,3 +1,37 @@
+# v1.1.4 - DSH 0.3.0-rc.2 Compatibility
+
+**Release date:** 2026-12-14  
+**Platform:** Windows 10/11 x64, DSH Desktop App  
+**Plugin version:** 1.1.4  
+**Engine asset:** `vhcu-engine-1.1.3.zip` (96,186,491 bytes) — unchanged; no Python changes in this release  
+**Engine SHA-256:** `826639d168a531975b3339dcd8e6d2af74cfe4359d40ecd43fbac380f1cc74da`
+
+V1.1.4 adapts the plugin to DSH Desktop **0.3.0-rc.2** while keeping the 0.2.2-rc.5 path working.
+
+- **Host compatibility range**: `engines.dsh` now covers the 0.2.x line and `0.3.0-rc.2+`
+  (`>=0.1.5-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`); `dsh.plugin.json` lists `0.3.0-rc.2`.
+- **Route admission**: DSH 0.3.0's `WebRoute.auth` is declared explicitly. Browser/panel routes are
+  `required`; `/vhcu/frame` stays an `anonymous` signed capability URL (the HMAC is the admission)
+  so readers without a browser cookie can still fetch frames.
+- **Connection API**: DSH 0.3.0 removed `connection.requestRejection()`. On 0.3.0 the plugin now
+  leaves browser-route admission to the platform `webserver/authorize` handler; the old
+  `connectionRejection()` path remains for 0.2.x hosts and becomes a no-op on 0.3.0.
+- **Tests**: Node 294/294 (290 existing + 4 new 0.3.0 compatibility assertions), Python 291/291,
+  run serially.
+- **Panel**: requires Better Sidebar 0.34.0+ on DSH 0.3.x (0.35.1 tested).
+- **Live evidence (2026-12-14, DSH Desktop 0.3.0-rc.2, new model)**: the 34 tools loaded in a fresh
+  session; `vhcu_start_vision`, `vhcu_observe` and `vhcu_get_full_frame` worked and returned
+  `payload_mode: attachment` pixels visible to the model; a signed `/vhcu/frame` URL without a
+  cookie returned 200 `image/png`; a bad signature returned 403; `/vhcu/state` without a cookie
+  returned 401.
+- **0.2.2-rc.5 dual-compat check (2026-12-14, web-profile CLI shadow on Node 24.15 with an
+  isolated DSH_HOME)**: the same v1.1.4 tree loads. Unauthenticated `/vhcu/state` returns 401
+  `connection admission rejected` (VHCU's old wrapper is active); after token login the same
+  request returns 200 `ok:true`; the anonymous `/vhcu/frame` route is reachable without a cookie
+  and still rejects a bad HMAC with 403.
+
+---
+
 # v1.1.3 - Perception-to-Action Optimization
 
 **Release date:** 2026-12-13  

@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.1.3-4d6bfe" alt="Version 1.1.3">
   <img src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4" alt="Windows 10/11 x64">
-  <img src="https://img.shields.io/badge/DSH-0.2.2--rc.5-4d6bfe" alt="DSH 0.2.2-rc.5">
+  <img src="https://img.shields.io/badge/DSH-0.3.0--rc.2-4d6bfe" alt="DSH 0.3.0-rc.2">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
 
@@ -91,7 +91,7 @@ perception-to-action flow, not by a marketing token number.
 | Item | Requirement |
 |---|---|
 | OS | Windows 10/11 x64 |
-| Host | DSH Desktop **0.2.2-rc.5** |
+| Host | DSH Desktop **0.3.0-rc.2** (0.2.2-rc.5 also supported) |
 | Runtime | Node.js **20+** |
 | Disk | ~400 MB for the engine |
 | Panel | **dsh-better-sidebar** in the same DSH profile |
@@ -99,6 +99,8 @@ perception-to-action flow, not by a marketing token number.
 ### Important: Better Sidebar
 
 The VHCU panel is a **`dsh-better-sidebar` tab**.
+
+DSH 0.3.x requires Better Sidebar **0.34.0 or newer** (0.35.1 tested); DSH 0.2.2-rc.5 uses 0.33.0.
 
 Install and enable it in the **same DSH profile**:
 
@@ -399,13 +401,16 @@ Node host (lib/index.js, host/lib)
 
 | DSH Desktop | Status |
 |---|---|
-| 0.2.2-rc.5 | **Tested** |
+| 0.3.0-rc.2 | **Tested** (v1.1.4; bundled Node 24.22.3 runtime, new model) |
+| 0.2.2-rc.5 | **Tested** (v1.1.3 desktop; v1.1.4 web-profile CLI shadow) |
 | 0.2.1-rc.3 | Best-effort; API-level inference only |
 | 0.2.1-rc.2 | Best-effort; API-level inference only |
 | 0.2.0-rc.2 | Declared, not verified |
 
-Only rc.5 has been installed and exercised on this machine. Older entries are
-theoretical compatibility targets, not test results.
+v1.1.4 declares `engines.dsh = ">=0.1.5-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0"`.
+DSH 0.3.0-rc.2 is the tested 0.3 host; 0.3.0-rc.1 and the 0.2.3 pre-releases are
+deliberately not claimed. Older entries than 0.2.2-rc.5 are theoretical
+compatibility targets, not test results.
 
 ---
 
