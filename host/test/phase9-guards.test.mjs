@@ -18,9 +18,13 @@ test('P9 frames stay in memory with a five-minute link and no-store header', () 
   assert.match(hostSource, /markVhcuPng\(image\.buffer\)/);
 });
 
-test('P9 tool prompts forbid downloading frames into the workspace', () => {
+test('P9 tool prompts forbid downloading frames into the workspace and describe the URL honestly', () => {
   assert.match(hostSource, /严禁用 shell\/脚本把截图下载或另存到用户工作区/);
-  assert.match(hostSource, /截图仅在守护进程内存（5 分钟签名 URL）/);
+  // v1.1.4 B+C: attachment-backed URLs say so; daemon-memory URLs no longer
+  // promise five minutes (the 4-frame ring evicts them within seconds).
+  assert.match(hostSource, /截图已存入宿主附件快照（签名 URL 约 5 分钟内有效）/);
+  assert.match(hostSource, /截图仅在守护进程内存（URL 仅数秒内有效，受最近数帧淘汰影响）/);
+  assert.doesNotMatch(hostSource, /截图仅在守护进程内存（5 分钟签名 URL）/);
 });
 
 test('P9 workspace cleanup runs on mount and dispose', () => {

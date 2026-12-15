@@ -16,8 +16,18 @@ V1.1.4 adapts the plugin to DSH Desktop **0.3.0-rc.2** while keeping the 0.2.2-r
 - **Connection API**: DSH 0.3.0 removed `connection.requestRejection()`. On 0.3.0 the plugin now
   leaves browser-route admission to the platform `webserver/authorize` handler; the old
   `connectionRejection()` path remains for 0.2.x hosts and becomes a no-op on 0.3.0.
-- **Tests**: Node 294/294 (290 existing + 4 new 0.3.0 compatibility assertions), Python 291/291,
-  run serially.
+- **URL track durability (B+C)**: frame tools now back their signed URLs with the host attachment
+  snapshot (`/vhcu/frame?att=<64hex>&exp&sig`, HMAC binds the attachment id + expiry, 5-minute TTL).
+  URL mode and `accepts===false` routes still save the snapshot and return `payload_mode:'url'` +
+  `url_attachment_id` (identical frames dedupe by content hash). Daemon-memory URLs (panel/event
+  thumbnails, internal captures, unattached event ROIs) expire after ~5 s and say so; an attach
+  failure with no retrievable daemon frame returns `frame_url: null` with re-observe guidance; a
+  daemon 404 for a seq-bound URL maps to 410 `E_FRAME_EVICTED` (other failures stay 502). Cleanup
+  unions unexpired URL pins after the async session scan. URL is still only a link: DSH 0.3.0-rc.2
+  has no URL image input (`ImageBlock` requires an attachment).
+- **Tests**: Node 308/308 (294 host-compat baseline + 14 URL-track B+C assertions), Python 291/291
+  run serially (Python unchanged; two input-guard tests are environment-sensitive — a full run
+  passes with `VHCU_TAKEOVER_INPUT_IDLE_MS=0` or on an idle machine).
 - **Panel**: requires Better Sidebar 0.34.0+ on DSH 0.3.x (0.35.1 tested).
 - **Live evidence (2026-12-14, DSH Desktop 0.3.0-rc.2, new model)**: the 34 tools loaded in a fresh
   session; `vhcu_start_vision`, `vhcu_observe` and `vhcu_get_full_frame` worked and returned
@@ -28,7 +38,14 @@ V1.1.4 adapts the plugin to DSH Desktop **0.3.0-rc.2** while keeping the 0.2.2-r
   isolated DSH_HOME)**: the same v1.1.4 tree loads. Unauthenticated `/vhcu/state` returns 401
   `connection admission rejected` (VHCU's old wrapper is active); after token login the same
   request returns 200 `ok:true`; the anonymous `/vhcu/frame` route is reachable without a cookie
-  and still rejects a bad HMAC with 403.
+  and still rejects a bad HMAC with 403 (re-run 2026-12-15 with the URL-track changes: same results).
+- **URL-track live evidence (2026-12-15, DSH Desktop 0.3.0-rc.2)**: `vhcu_get_full_frame` returned
+  an `att=` snapshot URL (attachment mode); `curl` without a cookie got 200 `image/png`
+  (90,397 B; `x-vhcu-frame-storage: attachment`) immediately, after 15 s, and again after
+  `vhcu_stop_vision`. `payload_mode_override:"url"` returned `payload_mode:'url'` with an `att=`
+  URL (200, 87,597 B). `vhcu_get_vision_events` rewrote the attached first-ROI URL to `att=` and
+  left other ROIs on the short-TTL daemon URL (exp ≈ now+5 s); `/vhcu/state` without a cookie
+  stayed 401.
 
 ---
 
