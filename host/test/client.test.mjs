@@ -78,6 +78,19 @@ test('client bundle exposes the cordis module shape and registers the tab', () =
   assert.equal(descriptor.icon, undefined);
 });
 
+test('panel event thumbnails show an expired placeholder instead of a broken image', () => {
+  const source = readFileSync(CLIENT, 'utf8');
+  assert.match(source, /function FrameThumb\(\{ src, alt \}\)/);
+  assert.match(source, /const \[expired, setExpired\] = useState\(false\)/);
+  assert.match(source, /onError: \(\) => setExpired\(true\)/);
+  assert.match(source, /className: 'vhcu-thumb vhcu-thumb-expired'/);
+  assert.match(source, /\.vhcu-thumb-expired \{/);
+  assert.equal((source.match(/h\(FrameThumb, \{/g) ?? []).length, 2,
+    'VisionRow and MultimodalRow both use the placeholder-aware thumbnail');
+  assert.equal((source.match(/h\('img', \{/g) ?? []).length, 1,
+    'the only raw <img> is FrameThumb\'s own element (it carries onError)');
+});
+
 test('panel renders four data tabs, gear and the dark shell', () => {
   const loaded = loadClientModule();
   const module = loaded.factory((name) => {

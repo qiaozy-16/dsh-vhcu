@@ -129,3 +129,18 @@
   的 daemon URL；`/vhcu/state` 无 cookie 401。daemon 404→410 仅单测覆盖（实机路径已被 att URL 取代）。
 - 0.2.2-rc.5 影子（2026-12-15，独立 `shadowhome2`）：新版代码加载；`/vhcu/state` 无 cookie
   401 `connection admission rejected`；token 登录后 200 ok:true idle；`/vhcu/frame` 坏签名 403。
+
+### 补验（2026-12-15 晚 22:1x）
+
+- **410 实机补验**：`vhcu_macro_open_notepad_and_type` 的内部校验截图返回 seq=40 的 daemon URL
+  （`exp=1797343911926`）。同一助手消息并行启动轮询脚本，从当前会话日志中找到该仍有效的 URL，
+  在签名剩余 **925 ms** 时该 seq 已被 daemon 帧环淘汰 → `/vhcu/frame` 返回 **410**
+  `{"ok":false,"code":"E_FRAME_EVICTED","error":"该帧已不在守护进程内存中；请重新调用 vhcu_observe，再用 vhcu_get_frame 获取新链接","hint":"daemon 内存帧 URL 仅数秒内有效，会被后续帧淘汰"}`；
+  等 exp 过后同一 URL → **403 invalid or expired frame link**。测试后已杀 Notepad、停视觉、删探针脚本。
+  502 其它错误路径仍由单测覆盖（实机未制造 daemon 500）。
+- **面板缩略图占位（②）**：`lib/client.js` 新增 `FrameThumb`（useState/onError → `vhcu-thumb-expired`
+  span "已过期"，title 说明内存帧仅数秒、重新取帧；src 变化 reset），`VisionRow` 与
+  `MultimodalRow` 都改用它；新增 `.vhcu-thumb-expired` 虚线样式。未改事件轮询/附件写入行为。
+  `host/test/client.test.mjs` 增加 1 条静态断言（309 条全套通过）。**注意：client 是窗口加载模块，
+  已运行的 DSH 面板需刷新/重启后才会看到新占位；本次未重启验证。**
+- 最终：Node **309/309**；Python 本次空闲运行 **291/291 OK**（未改）。

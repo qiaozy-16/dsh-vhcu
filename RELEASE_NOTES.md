@@ -25,9 +25,13 @@ V1.1.4 adapts the plugin to DSH Desktop **0.3.0-rc.2** while keeping the 0.2.2-r
   daemon 404 for a seq-bound URL maps to 410 `E_FRAME_EVICTED` (other failures stay 502). Cleanup
   unions unexpired URL pins after the async session scan. URL is still only a link: DSH 0.3.0-rc.2
   has no URL image input (`ImageBlock` requires an attachment).
-- **Tests**: Node 308/308 (294 host-compat baseline + 14 URL-track B+C assertions), Python 291/291
-  run serially (Python unchanged; two input-guard tests are environment-sensitive — a full run
-  passes with `VHCU_TAKEOVER_INPUT_IDLE_MS=0` or on an idle machine).
+- **Panel thumbnails**: event/multimodal thumbnails (`VisionRow`, `MultimodalRow`) now use a
+  `FrameThumb` that swaps to an "已过期" placeholder on `onError` instead of a broken image; the
+  daemon-memory URLs they use expire after a few seconds by design (no attachment writes from
+  panel/event polling).
+- **Tests**: Node 309/309 (294 host-compat baseline + 14 URL-track B+C assertions + 1 client
+  thumbnail assertion), Python 291/291 on an idle run (Python unchanged; two input-guard tests are
+  environment-sensitive — a full run also passes with `VHCU_TAKEOVER_INPUT_IDLE_MS=0`).
 - **Panel**: requires Better Sidebar 0.34.0+ on DSH 0.3.x (0.35.1 tested).
 - **Live evidence (2026-12-14, DSH Desktop 0.3.0-rc.2, new model)**: the 34 tools loaded in a fresh
   session; `vhcu_start_vision`, `vhcu_observe` and `vhcu_get_full_frame` worked and returned
@@ -45,7 +49,9 @@ V1.1.4 adapts the plugin to DSH Desktop **0.3.0-rc.2** while keeping the 0.2.2-r
   `vhcu_stop_vision`. `payload_mode_override:"url"` returned `payload_mode:'url'` with an `att=`
   URL (200, 87,597 B). `vhcu_get_vision_events` rewrote the attached first-ROI URL to `att=` and
   left other ROIs on the short-TTL daemon URL (exp ≈ now+5 s); `/vhcu/state` without a cookie
-  stayed 401.
+  stayed 401. A fresh seq-bound daemon URL (internal macro verification, seq=40) whose frame was
+  evicted while its signature was still valid returned 410 `E_FRAME_EVICTED` with the re-observe
+  guidance (925 ms before expiry); after expiry the same URL returned 403.
 
 ---
 
