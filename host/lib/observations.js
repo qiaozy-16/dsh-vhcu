@@ -473,6 +473,32 @@ export function createObservationRegistry({ now = Date.now, config = {}, getConf
     return viewOf(record);
   }
 
+  /** P2a: whether a snapshot still exists, has not expired, and (for scene/uia) is the active one. */
+  function snapshotIsActive(snapshotId) {
+    prune();
+    if (typeof snapshotId !== 'string') return false;
+    const record = snapshots.get(snapshotId);
+    if (!record) return false;
+    if (record.meta.expiresAt <= clock()) return false;
+    if (record.kind === 'scene' || record.kind === 'uia') {
+      return record.active !== false && activeByTarget.get(record.targetKey) === snapshotId;
+    }
+    return true;
+  }
+
+  /** P2a: current active scene/uia snapshot for a target window (or null). */
+  function getActiveSnapshotForTarget(target) {
+    prune();
+    let key;
+    try { key = targetKeyOf(normalizeTarget(target)); } catch { return null; }
+    const id = activeByTarget.get(key);
+    if (!id) return null;
+    const record = snapshots.get(id);
+    if (!record || record.active === false) return null;
+    if (record.meta.expiresAt <= clock()) return null;
+    return viewOf(record);
+  }
+
   function resolveRef(ref, { snapshotId, expectHwnd } = {}) {
     prune();
     if (typeof ref !== 'string' || !REF_PATTERN.test(ref)) {
@@ -567,6 +593,8 @@ export function createObservationRegistry({ now = Date.now, config = {}, getConf
     resolveRef,
     assertRefUsable,
     getSnapshot,
+    snapshotIsActive,
+    getActiveSnapshotForTarget,
     summary,
     clear,
     limits: resolveConfig,

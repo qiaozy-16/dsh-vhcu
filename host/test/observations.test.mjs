@@ -437,7 +437,7 @@ test('plugin /vhcu/state exposes observations summary and registers 35 tools/rou
   const mock = createMockCtx({ logger: silentLogger });
   try {
     apply(mock.ctx);
-    assert.equal(mock.tools.size, 35);
+    assert.equal(mock.tools.size, 36);
     assert.equal(mock.routes.size, 11);
     for (const name of ['vhcu_scene', 'vhcu_find_elements', 'vhcu_get_frame', 'vhcu_get_full_frame', 'vhcu_capture_target', 'vhcu_get_vision_events', 'vhcu_observe', 'vhcu_wait_for_change']) {
       assert.equal(mock.tools.has(name), true, `${name} must stay registered`);

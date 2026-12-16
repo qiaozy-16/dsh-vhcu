@@ -133,7 +133,7 @@ test('P1b plugin registers vhcu_element_action (35 tools) and rejects old elemen
   const mock = createMockCtx({ logger: silentLogger });
   try {
     apply(mock.ctx);
-    assert.equal(mock.tools.size, 35);
+    assert.equal(mock.tools.size, 36);
     const tool = mock.tools.get('vhcu_element_action');
     assert.ok(tool);
     assert.match(tool.description, /^\[首选\]/);

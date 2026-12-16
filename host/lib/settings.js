@@ -39,6 +39,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   snapshotTtlMs: 300000,
   snapshotHistoryPerTarget: 8,
   snapshotMax: 32,
+  planMaxSteps: 40,
+  planMaxDurationMs: 15000,
+  planMaxIterations: 20,
+  planMaxSnapshots: 8,
   privacyBlockMode: 'warning_image',
   retryMaxAttempts: 3,
   privacyBlacklist: Object.freeze(['密码', '银行', '隐私', 'Password', 'Login', '私人']),
@@ -132,6 +136,10 @@ function baseSettings(current = {}) {
       16,
     ),
     snapshotMax: normalizedSnapshotSetting(current.snapshotMax, DEFAULT_SETTINGS.snapshotMax, 8, 128),
+    planMaxSteps: normalizedSnapshotSetting(current.planMaxSteps, DEFAULT_SETTINGS.planMaxSteps, 1, 40),
+    planMaxDurationMs: normalizedSnapshotSetting(current.planMaxDurationMs, DEFAULT_SETTINGS.planMaxDurationMs, 1000, 60000),
+    planMaxIterations: normalizedSnapshotSetting(current.planMaxIterations, DEFAULT_SETTINGS.planMaxIterations, 1, 20),
+    planMaxSnapshots: normalizedSnapshotSetting(current.planMaxSnapshots, DEFAULT_SETTINGS.planMaxSnapshots, 1, 16),
     privacyBlockMode: current.privacyBlockMode === 'black_image' ? 'black_image' : 'warning_image',
     retryMaxAttempts: normalizedRetries(current.retryMaxAttempts ?? DEFAULT_SETTINGS.retryMaxAttempts),
     privacyBlacklist: blacklistProvided ? blacklist : [...DEFAULT_SETTINGS.privacyBlacklist],
@@ -202,6 +210,22 @@ export function mergeSettings(current, patch) {
   if (patch.snapshotMax !== undefined) {
     const parsed = Number(patch.snapshotMax);
     if (Number.isInteger(parsed) && parsed >= 8 && parsed <= 128) next.snapshotMax = parsed;
+  }
+  if (patch.planMaxSteps !== undefined) {
+    const parsed = Number(patch.planMaxSteps);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 40) next.planMaxSteps = parsed;
+  }
+  if (patch.planMaxDurationMs !== undefined) {
+    const parsed = Number(patch.planMaxDurationMs);
+    if (Number.isInteger(parsed) && parsed >= 1000 && parsed <= 60000) next.planMaxDurationMs = parsed;
+  }
+  if (patch.planMaxIterations !== undefined) {
+    const parsed = Number(patch.planMaxIterations);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 20) next.planMaxIterations = parsed;
+  }
+  if (patch.planMaxSnapshots !== undefined) {
+    const parsed = Number(patch.planMaxSnapshots);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 16) next.planMaxSnapshots = parsed;
   }
   if (patch.privacyBlockMode === 'warning_image' || patch.privacyBlockMode === 'black_image') {
     next.privacyBlockMode = patch.privacyBlockMode;
