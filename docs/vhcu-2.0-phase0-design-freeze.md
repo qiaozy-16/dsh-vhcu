@@ -30,9 +30,9 @@
 ### 0.1 rev.2 修订摘要（对应网页端 AI 8 点意见）
 
 1. **P1a 不迁移旧 `elementCache`**：旧 34 工具输出 shape/错误码/行为完全保留，旧 `elements[].element_id` 不删；Observation Registry **旁路新增**，观察类旧工具仅在顶层追加 `observation: VhcSnapshot`。**旧 `element_id` 与新 `ref` 是不同命名空间、不相等**；`vhcu_element_action` 只接受新 `ref`（不读旧缓存）；新 `VhcElement` 只用于 `observation` / plan / 新工具视图。（§1.1、§1.3、§1.4、§1.7、§3）
-2. **坐标空间冻结**：v1 plan 的 UIA bounds、`act` x/y、`screenshot.region`（以及已延后的 `expect.roi` 若将来实现）**一律 `screen_physical`**，不支持 image/window-relative；窗口 **move 与 resize 都触发 `E_WINDOW_CHANGED`**（`windowBounds` 四元组任一变化）。`screenshot` 用 plan target（可显式 `hwnd` 但必须等于已冻结 target）；P2a 不做 `expect.roi/changed`（schema 已删除，运行时未知断言 → `E_PROTO`）。（§1.1、§1.4、§1.5、§2.1）
+2. **坐标空间冻结**：v1 plan 的 UIA bounds、`act` x/y（以及已延后的 `expect.roi` 若将来实现）**一律 `screen_physical`**，不支持 image/window-relative；窗口 **move 与 resize 都触发 `E_WINDOW_CHANGED`**（`windowBounds` 四元组任一变化）。`screenshot` 用 plan target（可显式 `hwnd` 但必须等于已冻结 target）；P2a 不做 `expect.roi/changed`（schema 已删除，运行时未知断言 → `E_PROTO`）。（§1.1、§1.4、§1.5、§2.1）
 3. **plan 语义冻结**：`find` 默认唯一，多匹配 → 新增 host 码 **`E_ELEMENT_AMBIGUOUS`**（不静默取第一个；P2a 不提供 allowMultiple）；`select` 仅 SelectionItem，ComboBox 必须 expand→重新 scene/find ListItem→select；`expect` 恰好一个断言键，P2a 只保留 **text/value/state**（`on` 指向/来源/allowUiaValueRead 关系见 §1.5）；`repeat` P2a 只支持 `times`，**延后 `while`**；顶层 target 省略时第一步必须 `scene`；`return` 键名/8 KiB 截断预算冻结；`act` 条件校验写死（16 = 元素 8 + 输入 8，输入只复用现有 `run_actions` 的 8 种）。（§1.5、§1.6、§4.2、§6.2）
-4. **输入租约**：纯读 plan 不占；含输入 plan 在**第一个 mutating/input 步骤前**才获取租约，并在获取后重新校验 target/focus/windowBounds/snapshot；`maxDurationMs`（默认 15000，含排队等待的墙钟上限）；取消/超时释放且不重放。（§1.5）
+4. **输入租约**：纯读 plan 不占；含输入 plan 在**第一个 mutating/input 步骤前**才获取租约，并在获取后重新校验 target/focus/windowBounds/snapshot；`maxDurationMs`（默认 30000，含排队等待的墙钟上限）；取消/超时释放且不重放。（§1.5）
 5. **allowUiaValueRead / state**：`patterns` 永远返回；`state` 不再"设置开就全量填"——新增 plan scene `includeState`（默认 false），或按需 `get`/`uia.value`；`allowUiaValueRead=false` 时 `get`/`expect.value|state` → `E_DENIED`；T2 验收明确先开启该设置。`vhcu_element_action.verified` 自动回读范围/失败语义写死（只一次、不重试）。（§1.3、§1.5、§1.7）
 6. **daemon OPS**：`uia.patterns` / `uia.perform` / `uia.value` 全部 snake_case 参数（`hwnd`, `element_id`, `pattern`, `argument`）；**删除 `allowUnprotected`**、`allowValueRead` **不作模型入参**（host `allowUiaValueRead` 设置控制）；精确请求/响应与 contract golden 在 §6.3；host 映射 `E_ACTION_UNSUPPORTED`，worker 保留 `E_UIA_*`。（§1.7、§2.1、§6.2、§6.3）
 7. **动作前重验证**：`frame`/`observe` 不 supersede scene；但用 `ref` 动作前必须验证元素仍存在、`windowBounds` 未变（move/resize）；focus/epoch 按动作类型（最终方案 A：纯 UIA pattern 不强制，输入动作仍强制）；失败对应 `E_SNAPSHOT_STALE` / `E_WINDOW_CHANGED` / `E_FOCUS_LOST`（仅适用路径）。`complete` 与 `limitations` 关系（`limitations` 非空 ⇔ `complete:false`）与 `source` 最小项冻结。（§1.3、§1.4、§2.1）
@@ -61,7 +61,7 @@
 - **观察类旧工具只在顶层追加一个 `observation: VhcSnapshot`**（§1.3）：`snapshotId`、`source`、`complete`、`limitations`、`validity`、`limits` 等都在 `observation` 内；**不往旧 `elements[]` 里加新字段/不删除旧字段**。
 - **命名空间分离（冻结）**：旧 `element_id`（旧缓存 token，形如 `el_…`）**不等于**新 `ref`；新 `VhcElement.ref` 用新的不透明 token（形如 `ref_<snapshot 后缀>_<index>`）。`vhcu_click_element` 等旧 34 工具继续只吃旧 `element_id`；`vhcu_element_action` / plan 的 `$var` **只接受新快照 `ref`**，不读旧缓存。旧 `element_id` 传给新工具 → `E_ELEMENT_NOT_FOUND`（新工具拒绝旧 token）；新 `ref` 传给旧工具 → 旧 `E_ELEMENT_NOT_FOUND`（旧缓存找不到）。**不实现 `element_id===ref` 的兼容方案。**
 - 快照内容存在 host 内存；**图片字节不进 snapshot**，仍通过 `attachmentId`/`url`/`frame_url` 等原轨道传递（不复制字节）。
-- 时间均为 epoch ms；**坐标空间（冻结）**：`VhcElement.bounds`、plan `act` 的 x/y（及 x1/y1/x2/y2）、`screenshot.region`（以及后续若实现的 `expect.roi`）**一律为 `screen_physical`**；v1 plan 不支持 image-relative/window-relative 坐标。`boundsSpace` 仅 `screen_physical`/`unknown`。
+- 时间均为 epoch ms；**坐标空间（冻结）**：`VhcElement.bounds`、plan `act` 的 x/y（及 x1/y1/x2/y2）（以及后续若实现的 `expect.roi`）**一律为 `screen_physical`**；v1 plan 不支持 image-relative/window-relative 坐标。`boundsSpace` 仅 `screen_physical`/`unknown`。
 - 新字段对客户端/旧脚本是 additive；旧脚本忽略未知字段即可；旧测试的兼容策略见 §4.5。
 
 ### 1.2 VhcTarget
@@ -287,7 +287,7 @@ snapshotTtlMs: 300000              # 1..3600000
 snapshotHistoryPerTarget: 8        # 0..16
 snapshotMax: 32                    # 8..128
 planMaxSteps: 40                   # 1..40（executed steps 上限）
-planMaxDurationMs: 15000           # 1000..60000
+planMaxDurationMs: 30000           # 1000..60000
 planMaxIterations: 20              # 1..20
 planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 snapshot 数）
 ```
@@ -313,7 +313,7 @@ planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 
       "type": "object", "additionalProperties": false,
       "properties": {
         "maxSteps": { "type": "integer", "minimum": 1, "maximum": 40, "default": 40 },
-        "maxDurationMs": { "type": "integer", "minimum": 1000, "maximum": 60000, "default": 15000 },
+        "maxDurationMs": { "type": "integer", "minimum": 1000, "maximum": 60000, "default": 30000 },
         "maxIterations": { "type": "integer", "minimum": 1, "maximum": 20, "default": 20 },
         "maxSnapshots": { "type": "integer", "minimum": 1, "maximum": 16, "default": 8 }
       }
@@ -439,7 +439,6 @@ planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 
         "type": "object", "required": ["op"], "properties": {
           "op": { "const": "screenshot" },
           "hwnd": { "type": "integer", "minimum": 1 },
-          "region": { "$ref": "vhcu:rect:2.0" },
           "maxWidth": { "type": "integer", "minimum": 320, "maximum": 1920 },
           "includeImage": { "type": "boolean", "default": false }
         }
@@ -479,7 +478,7 @@ planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 
 - **`act` 条件校验（写死）**：
   - **带 `on`：只能选 8 个元素动作** `invoke, perform_action, set_value, select, toggle, expand, collapse, list_actions`；`on` 必须是元素变量；`list_actions` 不发动作、返回 `{actions:[...]}`；`perform_action` 必须给 `pattern`（`Pattern.Action`，如 `Value.SetValue`）+可选 `argument`；`set_value` 必须给 `value` 或 `valueFrom`（二选一，不能同时）；`select` 不接受 `value`/`pattern`/`argument`（只对选中的 SelectionItem 元素调用 `SelectionItem.Select()`，不按 value 选子项）；`invoke/toggle/expand/collapse/list_actions` 不接受上述额外字段。任何 x/y/x1/y1/x2/y2/text/keys/amount/ms 出现在带 `on` 的步骤 → `E_PROTO`。`select` **仅允许**元素 `patterns` 含 `SelectionItem` 的控件；否则 `E_ACTION_UNSUPPORTED`；**ComboBox 不做隐式按 value 选子项**——必须 `expand` → 新的 `scene`（或再读一次 scene）→ `find` `ListItem` → `select`；旧的 `ref` 在重新 `scene` 后会因 supersede 变 `E_SNAPSHOT_STALE`。
   - **不带 `on`：只能选 8 个输入动作**（与现有 `vhcu_run_actions` 的 step ops 完全一致）：`click, double_click, right_click, type, key, scroll, drag, wait`。字段/必填：`click|double_click|right_click` → 必填整数 `x,y`（**screen_physical**），不接受其它字段；`type` → 必填 `text`；`key` → 必填 `keys`（1..4 个字符串）；`scroll` → 必填 `amount`（整数，−20..20 且≠0）；`drag` → 必填整数 `x1,y1,x2,y2`（screen_physical）；`wait` → 必填 `ms`（1..10000）。以上动作其他字段一律禁止 → `E_PROTO`。输入目标是冻结的 plan target；坐标绝不做 image/window-relative 换算；沿用现有输入 gate（焦点/前台/接管/隐私/敏感键审批；`E_FOCUS_LOST` 等）。无 `hover/paste`。
-- **`screenshot`（目标/坐标冻结）**：只截 **plan target**（`hwnd` 可选：必须等于已冻结 target 的 hwnd，否则 `E_TARGET_CHANGED`；顶层 target 省略时首步必须 scene，因此到 screenshot 时 target 已存在）。target 为 window 时走现有 `vhcu_capture_target` 路径，target 为 screen 时走全屏帧；`region` 可选，坐标一律 **screen_physical** 且必须落在目标窗口屏幕矩形/屏幕内，越界 → `E_PROTO`；`maxWidth` 320..1920；`includeImage` 默认 false；返回 `observation`（kind `frame`，source `['screenshot']`，图片元数据）+ 旧式图片引用；**仅 `includeImage:true` 才把图片附件引用放进 `images`**（不内嵌 base64、不复制字节）。沿用 vision running 依赖（capture 路径需视觉守护运行），不引入 vision-diff 依赖。
+- **`screenshot`（目标/坐标冻结）**：只截 **plan target**（`hwnd` 可选：必须等于已冻结 target 的 hwnd，否则 `E_TARGET_CHANGED`；顶层 target 省略时首步必须 scene，因此到 screenshot 时 target 已存在）。target 为 window 时走现有 `vhcu_capture_target` 路径，target 为 screen 时走全屏帧；**v1 不支持 `region`（schema 已删除；传入 → `E_PROTO`，不做“仅校验但返回整窗图”）**；`maxWidth` 320..1920；`includeImage` 默认 false；返回 `observation`（kind `frame`，source `['screenshot']`，图片元数据）+ 旧式图片引用；**仅 `includeImage:true` 才把图片附件引用放进 `images`**（不内嵌 base64、不复制字节）。沿用 vision running 依赖（capture 路径需视觉守护运行），不引入 vision-diff 依赖。
 - **`get`（按需值/状态）**：`on` 必须是元素变量；调用 `uia.value`（fresh read）；`fields` 省略时返回 `value,selected,checked,expanded`（可得字段）；`patterns/name` 直接取元素元数据，不需要 value read。只有 **`settings.allowUiaValueRead !== true`** 且请求 value/state 类字段（value/selected/checked/expanded）→ `E_DENIED`（hint 提示开启设置）；只取 patterns/name 不需要该设置。
 - **`expect`（恰好一个断言键；`on` 必填）**：
   - `text`：`on` 必须指向 **scene snapshot 变量**；只匹配该快照的 **OCR 文本**（`observation.ocr.text`）的 `contains`/`equals`；**与 UIA/allowUiaValueRead 无关**（allow=false 也工作）。它是**静态快照断言，不重新截图/不轮询**：`timeoutMs` 必须省略或为 0（>0 → `E_PROTO`）；若该 scene 没有 OCR 来源/文本 → `E_ACTION_UNSUPPORTED`（hint 改用 `value` 或重新 scene）。不自动重试/重拍。
@@ -487,7 +486,7 @@ planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 
   - `state`：`on` 必须是元素变量；**要求 `allowUiaValueRead===true`**（false → `E_DENIED`）；轮询实时 `uia.value` 的 `selected/checked/expanded`（给的字段全部精确相等）直到 timeout。`checked` 接受 true/false/"mixed"。
   - `onFail:'stop'`（默认）→ 停在该步，返回 `failedStep/failedOp` + 最新 snapshot 摘要 + hint "re-observe"；`onFail:'continue'` → 记录失败结果继续。`expect` 只读，不派发；不重试已 dispatch 的写动作。
 - **输入租约（冻结；rev.3 明确 wait 非 mutating）**：**纯读/纯 wait/纯 expect/scene/find/screenshot plan 不占输入 slot**。含 mutating/input 步骤的 plan（mutating = input act 中除 **`wait`（非 mutating）** 外的 click/double_click/right_click/type/key/scroll/drag，或元素动作 invoke/perform_action/set_value/select/toggle/expand/collapse；`list_actions`/wait/get/expect/scene/find/screenshot 不算）**在第一个 mutating/input 步骤前**才请求现有 `acquireInputToken()` 的 plan 级租约（`state.inputQueue.current = {kind:'plan', planId, stepId, action, detail?, at}`；`inputQueue.depth` 计入此 1 个 slot；队列满按现有 `E_BUSY` 立即拒绝）。**拿到租约后、派发该步前**重新校验：target 存在且 hwnd 一致、`windowBounds` 未变（move/resize）、元素/快照仍 active；focusEpoch 校验按 §1.4.1 最终方案 A（仅对坐标/键盘等输入动作强制；纯 UIA pattern 元素动作不强制）→ 失败释放租约并按 `E_TARGET_CHANGED/E_WINDOW_CHANGED/E_FOCUS_LOST/E_SNAPSHOT_STALE` 返回、不派发。租约持有到 plan 结束（成功/失败/取消/超时）；内部 input 步骤走不重复入队的路径（`runInputActionNow` 或可重入 token）；纯读/wait 步骤可先于租约/不占。`state.inputQueue.current` 与 `/vhcu/state` 实时反映。
-- **`maxDurationMs`（冻结为墙钟，含排队等待）**：从 plan 进入执行器开始计时，**包括等待输入租约/队列**、repeat 与 expect 轮询，直到结束。默认 15000，范围 1000..60000。等待租约期间若剩余时间耗尽：停止等待（标记 abandon；若租约稍后可用则立即释放、不执行任何步骤），返回 `E_PLAN_TIMEOUT`、`stepsExecuted`、`failedStep`；不派发未执行步骤、不重放已 dispatch 动作。**其它 limits**：`maxSteps` 统计实际执行步骤数（含 repeat 展开；expect 轮询不单独计步），默认 40（上限 40）；`maxIterations` 为全 plan 所有 repeat 的**累计迭代次数**上限（默认 20，上限 20）；`maxSnapshots` 为单 plan 内新建/持有的 snapshot 数上限（默认 8，上限 16）。超出 → `E_PLAN_LIMIT`（steps/iterations/snapshots）或 `E_PLAN_TIMEOUT`（duration）；立即停止后续步骤、释放租约、不重放。
+- **`maxDurationMs`（冻结为墙钟，含排队等待）**：从 plan 进入执行器开始计时，**包括等待输入租约/队列**、repeat 与 expect 轮询，直到结束。默认 30000（2026-12-16 P2a 收口修订：Settings 实测 find_elements≈1.1s、scene 冷 15.3s/热 10.9–11.1s，非一次性冷启动；T2 plan 实测 21.0s，原默认 15000 会超时），范围 1000..60000。等待租约期间若剩余时间耗尽：停止等待（标记 abandon；若租约稍后可用则立即释放、不执行任何步骤），返回 `E_PLAN_TIMEOUT`、`stepsExecuted`、`failedStep`；不派发未执行步骤、不重放已 dispatch 动作。**其它 limits**：`maxSteps` 统计实际执行步骤数（含 repeat 展开；expect 轮询不单独计步），默认 40（上限 40）；`maxIterations` 为全 plan 所有 repeat 的**累计迭代次数**上限（默认 20，上限 20）；`maxSnapshots` 为单 plan 内新建/持有的 snapshot 数上限（默认 8，上限 16）。超出 → `E_PLAN_LIMIT`（steps/iterations/snapshots）或 `E_PLAN_TIMEOUT`（duration）；立即停止后续步骤、释放租约、不重放。
 - **取消**：MCP 工具取消信号/Abort → 当前步骤 settle 后立即停（正在派发的输入等待其返回）；返回 `E_PLAN_CANCELLED`、`stepsExecuted`、已产生快照摘要；不自动重放；释放租约。队列等待中收到取消同样立即放弃（不占 slot）。
 - **读回守卫**：plan 内部自动满足既有 `pendingVerify` 语义：每个 mutating 步骤后做轻量 readback（active window/hwnd/title/焦点纪元 + 至少一次状态/事件读取）；显式 `expect` 通过可代替该步 readback；plan 结束前必须至少有一次成功 readback（expect/get/scene/screenshot/observe 均可）；旧原子工具 E_STATE 行为/文案完全不变。plan 不使用 `skipReadback` 绕过。
 - **不自动重试副作用**：已 dispatch 的步骤（`perform_action/set_value/select/toggle/expand/collapse/invoke`、input 8 类中的写输入）不因失败/expect 失败自动重发；`expect` 轮询只是读；只有无副作用的读取可内部重试。`vhcu_element_action` 的自动 verified 只做一次，同样不自动重试（§1.7）。
@@ -718,7 +717,7 @@ planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 
 - **不做新 HTTP 路由**（P1a–P2a）；不新增 Python daemon 错误码；不改附件/URL 轨的核心协议（只在 frame snapshot meta 引用它们）。
 - **不包装 Hear/融合** 到可操作快照（仅预留接口，后置）；不新增语音/听觉工具。
 - **不做 UIA 深度/预算/浏览器的通用大改**：P1a 仅透明上报现状（默认 6/上限10/budget500/不标记 depth 截断等沿用；后续调参另行评审）。
-- **P2a 不做的 plan 能力（schema 已删，传入 → `E_PROTO`，不静默忽略）**：`repeat.while`；`expect.roi`、`expect.changed`、`expect.title`、`expect.hwnd`；`allowMultiple`；`hover`、`paste` 输入动作；`scene.mode` 非 `auto`；plan 内 `screenshot.region` 之外不做窗口/图片相对坐标。**P2a 的能力感知观察路由不做**：`scene.mode:'auto'` 固定沿用现有 `vhcu_scene` 的 UIA+OCR 路径（`maxDepth≤8/limit≤100`，默认 4/40），按实际来源填 source/limitations；后续再议路由。后续若实现延后能力须另改 schema/契约表/测试计数。
+- **P2a 不做的 plan 能力（schema 已删，传入 → `E_PROTO`，不静默忽略）**：`repeat.while`；`expect.roi`、`expect.changed`、`expect.title`、`expect.hwnd`；`allowMultiple`；`hover`、`paste` 输入动作；`scene.mode` 非 `auto`；**`screenshot.region` v1 不支持（schema 已删除，传入 → `E_PROTO`）**，plan 内不做窗口/图片相对坐标。**P2a 的能力感知观察路由不做**：`scene.mode:'auto'` 固定沿用现有 `vhcu_scene` 的 UIA+OCR 路径（`maxDepth≤8/limit≤100`，默认 4/40），按实际来源填 source/limitations；后续再议路由。后续若实现延后能力须另改 schema/契约表/测试计数。
 - **版本口径**：按用户 2026-12-15 追加，这些优化内容归入 v1.1.4 的优化内容；1.1.4 仍独立收口（不再单列 2.0 发布号）。Phase 0 通过后按 P1a→P1b→P2a 实施；各阶段合计为 1.1.4 优化范围的组成部分，不夹带未评审/未完成阶段进发布物。
 - **Phase 0 不改产品代码**（本文件+蓝图/调研文档除外）。
 
@@ -785,7 +784,7 @@ planMaxSnapshots: 8                # 1..16（单个 plan 内新生成/持有的 
 1. **旧缓存/命名空间**：同意 P1a 不迁移旧 `elementCache`、旧 `element_id` 不删；`ref` 为独立新 token；旧观察工具仅顶层追加 `observation`；旧/新 token 混用被拒；没有 `element_id===ref` 方案（§1.1/§1.3/§1.4/§1.7/§3）。
 2. **坐标/窗口**：v1 plan 全部 `screen_physical`、不支持 image/window-relative；`windowBounds` 的 x/y/w/h 任一变化（move 或 resize）→ `E_WINDOW_CHANGED`；`screenshot` 用 plan target（可显式 hwnd 但必须一致）；`roi/changed` 延后（schema 已删，传入 E_PROTO）（§1.1/§1.4/§1.5/§2.1）。
 3. **plan 语义**：find 多匹配→`E_ELEMENT_AMBIGUOUS`（无 allowMultiple）；select 仅 SelectionItem、ComboBox 显式 expand→重新 scene/find→select；expect 仅 text/value/state 且 `on` 规则明确；`repeat.while` 延后只留 `times`；target 省略首步必须 scene；return 键名/8KiB 预算；act 16 个（元素 8 + 输入 8 与现有 batch 对齐）条件校验写死（§1.5、§4.2、§6.2）。
-4. **输入租约/时长**：纯读 plan 不占 slot；含输入 plan 在第一个 mutating/input 步骤前才 acquire + 重新验证；`maxDurationMs` **含排队等待**的墙钟硬上限（默认 15000）；取消/超时释放且不重放；租约等待期间超时须弃权不执行（§1.5）。
+4. **输入租约/时长**：纯读 plan 不占 slot；含输入 plan 在第一个 mutating/input 步骤前才 acquire + 重新验证；`maxDurationMs` **含排队等待**的墙钟硬上限（默认 30000，2026-12-16 收口修订）；取消/超时释放且不重放；租约等待期间超时须弃权不执行（§1.5）。
 5. **allowUiaValueRead/verified**：`patterns` 永远返回；`state` 不默认批量读（`includeState` 默认 false + `allowUiaValueRead` 才填；否则按需 `get`/`uia.value`）；`allowUiaValueRead=false` 时 `get`/`expect.value|state` → `E_DENIED`；T2 验收先开启该设置；`vhcu_element_action.verified` 仅 dispatch 成功且 setting 开时调用一次 `uia.value`，失败不翻转 dispatched、不重试（§1.3/§1.5/§1.7/§4.3）。
 6. **daemon OPS/contract**：三 OPS 全 snake_case（`hwnd`, `element_id`, `pattern`, `argument`）；无 `allowUnprotected`，无 `allowValueRead`/`allow_value_read` 模型入参（host 设置控制）；请求/响应/golden 见 §6.2；host 映射 `E_ACTION_UNSUPPORTED`，worker 保留 `E_UIA_*`。
 7. **动作前重验证/完整性**：frame/observe 不 supersede scene 但仍须每次用 ref 动作前验证（元素存在、windowBounds move/resize；最终方案 A：纯 UIA pattern 不强制 focusEpoch，输入动作仍强制；失败 `E_SNAPSHOT_STALE`/`E_WINDOW_CHANGED`/`E_FOCUS_LOST` 仅按适用路径）；`complete ⇔ limitations 为空`、`source` 最小项已冻结（§1.3/§1.4/§1.4.1）。

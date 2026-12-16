@@ -236,6 +236,7 @@ test('P2a schema: unknown/excluded fields/ops, forward refs, duplicate ids, retu
     { variables: { a: { nested: true } }, steps: [scene('s')] },
     { target: { kind: 'window', hwnd: 0 }, steps: [scene('s')] },
     { target: { kind: 'window', hwnd: HWND, extra: 1 }, steps: [scene('s')] },
+    { target: { kind: 'window', hwnd: HWND }, steps: [{ id: 'img', op: 'screenshot', region: { x: 50, y: 50, w: 20, h: 20 } }] },
     { steps: [scene('s'), { id: 'r', op: 'return', include: ['$s.validity.windowBounds'] }] },
   ];
   for (const plan of badPlans) {
@@ -261,7 +262,7 @@ test('P2a schema: template substitution, defaults and host-limit clamping', () =
   const badTemplate = normalizePlan({ variables: {}, steps: [scene('s'), { id: 'f', op: 'find', in: '$s', name: '{{missing}}' }] });
   assert.equal(badTemplate.code, 'E_PROTO');
   const defaults = normalizePlan({ steps: [scene('s')] });
-  assert.deepEqual(defaults.plan.limits, { maxSteps: 40, maxDurationMs: 15000, maxIterations: 20, maxSnapshots: 8 });
+  assert.deepEqual(defaults.plan.limits, { maxSteps: 40, maxDurationMs: 30000, maxIterations: 20, maxSnapshots: 8 });
 });
 
 test('P2a happy flow: scene→find→act→get→expect→screenshot→repeat→return with defaults', async () => {
@@ -609,7 +610,7 @@ test('P2a return: keys strip $, one-level field only, results JSON hard budget 8
   assert.deepEqual(out2.warnings, ['RESULTS_BUDGET']);
 });
 
-test('P2a screenshot target freeze/includeImage: default false omits images, true includes refs; hwnd mismatch E_TARGET_CHANGED', async () => {
+test('P2a screenshot target freeze/includeImage: default false omits images, true includes refs; hwnd mismatch E_TARGET_CHANGED; region v1 unsupported E_PROTO', async () => {
   const h = makeHarness();
   const out = await h.run({ target: { kind: 'window', hwnd: HWND }, steps: [{ id: 'img0', op: 'screenshot' }, { id: 'r', op: 'return', include: ['$img0.snapshotId', '$img0.width'] }] });
   assert.equal(out.ok, true, JSON.stringify(out));
@@ -629,8 +630,9 @@ test('P2a screenshot target freeze/includeImage: default false omits images, tru
   assert.equal(bad.ok, false);
   assert.equal(bad.code, 'E_TARGET_CHANGED');
   assert.equal(h3.record.screenshots, 0);
-  const outOfBounds = await h3.run({ target: { kind: 'window', hwnd: HWND }, steps: [{ id: 'img', op: 'screenshot', region: { x: 0, y: 0, w: 20, h: 20 } }] });
-  assert.equal(outOfBounds.code, 'E_PROTO');
+  const regionUnsupported = await h3.run({ target: { kind: 'window', hwnd: HWND }, steps: [{ id: 'img', op: 'screenshot', region: { x: 50, y: 50, w: 20, h: 20 } }] });
+  assert.equal(regionUnsupported.code, 'E_PROTO');
+  assert.match(regionUnsupported.error, /region/);
   assert.equal(h3.record.screenshots, 0);
   // --- error propagation / readback / screen target screenshots ---
   {
@@ -656,12 +658,13 @@ test('P2a screenshot target freeze/includeImage: default false omits images, tru
 
   // screenshot: screen target passes target screen, region negative rejected; window screenshot error propagated.
   const hScreen = makeHarness();
-  const screenShot = await hScreen.run({ target: { kind: 'screen' }, steps: [{ id: 'img', op: 'screenshot', region: { x: 1, y: 2, w: 20, h: 20 } }, { id: 'r', op: 'return', include: ['$img.snapshotId'] }] });
+  const screenShot = await hScreen.run({ target: { kind: 'screen' }, steps: [{ id: 'img', op: 'screenshot' }, { id: 'r', op: 'return', include: ['$img.snapshotId'] }] });
   assert.equal(screenShot.ok, true, JSON.stringify(screenShot));
   assert.equal(hScreen.record.lastScreenshotArgs.target.kind, 'screen');
   const hBadRegion = makeHarness();
-  const badRegion = await hBadRegion.run({ target: { kind: 'screen' }, steps: [{ id: 'img', op: 'screenshot', region: { x: -1, y: 0, w: 20, h: 20 } }] });
+  const badRegion = await hBadRegion.run({ target: { kind: 'screen' }, steps: [{ id: 'img', op: 'screenshot', region: { x: 10, y: 10, w: 20, h: 20 } }] });
   assert.equal(badRegion.code, 'E_PROTO');
+  assert.equal(hBadRegion.record.screenshots, 0);
   const hShotErr = makeHarness({ screenshotError: { ok: false, code: 'E_WINDOW_GONE', error: 'gone' } });
   const shotErr = await hShotErr.run({ target: { kind: 'window', hwnd: HWND }, steps: [{ id: 'img', op: 'screenshot' }] });
   assert.equal(shotErr.code, 'E_WINDOW_GONE');

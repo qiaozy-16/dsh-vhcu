@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   snapshotHistoryPerTarget: 8,
   snapshotMax: 32,
   planMaxSteps: 40,
-  planMaxDurationMs: 15000,
+  planMaxDurationMs: 30000,
   planMaxIterations: 20,
   planMaxSnapshots: 8,
   privacyBlockMode: 'warning_image',

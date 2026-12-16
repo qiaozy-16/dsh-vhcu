@@ -9,7 +9,7 @@
 import { randomBytes } from 'node:crypto';
 
 export const PLAN_LIMITS_DEFAULTS = Object.freeze({
-  maxSteps: 40, maxDurationMs: 15000, maxIterations: 20, maxSnapshots: 8,
+  maxSteps: 40, maxDurationMs: 30000, maxIterations: 20, maxSnapshots: 8,
 });
 export const RESULTS_BUDGET_BYTES = 8192;
 
@@ -286,19 +286,13 @@ export function normalizePlan(rawPlan, { hostLimits = {} } = {}) {
       if (step.onFail !== undefined && !['stop', 'continue'].includes(step.onFail)) return 'expect.onFail 只能是 stop/continue';
       if ('text' in step.expect && step.timeoutMs !== undefined && step.timeoutMs !== 0) return 'expect.text 的 timeoutMs 只能省略或为 0';
     } else if (op === 'screenshot') {
-      const bad = onlyKeys(step, new Set([...base, 'hwnd', 'region', 'maxWidth', 'includeImage']));
+      // v1: screenshot.region is intentionally not supported (no ambiguous
+      // "validated but uncropped" behavior). Passing region is E_PROTO.
+      const bad = onlyKeys(step, new Set([...base, 'hwnd', 'maxWidth', 'includeImage']));
       if (bad) return `screenshot 未知字段: ${bad}`;
       if (step.hwnd !== undefined && !intIn(step.hwnd, 1, Number.MAX_SAFE_INTEGER)) return 'screenshot.hwnd 必须是正整数';
       if (step.maxWidth !== undefined && !intIn(step.maxWidth, 320, 1920)) return 'screenshot.maxWidth 必须在 320..1920';
       if (step.includeImage !== undefined && typeof step.includeImage !== 'boolean') return 'screenshot.includeImage 必须是布尔';
-      if (step.region !== undefined) {
-        if (!isObj(step.region)) return 'screenshot.region 必须是对象';
-        const badRegion = onlyKeys(step.region, new Set(['x', 'y', 'w', 'h']));
-        if (badRegion) return `screenshot.region 未知字段: ${badRegion}`;
-        if (!Number.isInteger(step.region.x) || !Number.isInteger(step.region.y) || !intIn(step.region.w, 1, Number.MAX_SAFE_INTEGER) || !intIn(step.region.h, 1, Number.MAX_SAFE_INTEGER)) {
-          return 'screenshot.region 需要整数 x,y 与正整数 w,h';
-        }
-      }
     } else if (op === 'act') {
       const action = step.action;
       if (typeof action !== 'string' || (!ELEMENT_ACTIONS.has(action) && !INPUT_ACTIONS.has(action))) {
@@ -441,7 +435,7 @@ function matchesTextSpec(actual, spec) {
  *  readback() -> {ok:true} | error result
  *  acquirePlanLease({planId,stepId,action,detail}) -> {wait({timeoutMs,signal}) -> {ok, waitedMs, code?}, update(...), release()}
  *  inputAction(action, payload) -> {ok:true,...} | error result
- *  screenshot({target,maxWidth,region}) -> old capture result (+observation)
+ *  screenshot({target,maxWidth}) -> old capture result (+observation)
  *  stateFocus(): {epoch, hwnd}
  */
 export async function executePlan(normalized, {
@@ -967,23 +961,13 @@ export async function executePlan(normalized, {
       }
     }
     if (target.kind === 'window') {
-      const bounds = await currentWindowBoundsOrThrow(target.hwnd);
-      if (step.region) {
-        const r = step.region;
-        if (r.x < bounds.x || r.y < bounds.y || r.x + r.w > bounds.x + bounds.w || r.y + r.h > bounds.y + bounds.h) {
-          throw abortError('E_PROTO', 'screenshot.region 超出冻结窗口的 screen_physical bounds', 'region 使用 screen_physical 坐标，且必须完全位于目标窗口内。');
-        }
-      }
-    } else if (step.region) {
-      const r = step.region;
-      if (r.x < 0 || r.y < 0) throw abortError('E_PROTO', 'screenshot.region 超出屏幕（x/y 不得为负）', 'region 使用 screen_physical 坐标。');
+      await currentWindowBoundsOrThrow(target.hwnd);
     }
     if (snapshotsCreated >= limits.maxSnapshots) {
       throw abortError('E_PLAN_LIMIT', `screenshot 超过 maxSnapshots=${limits.maxSnapshots}`, '减少 scene/screenshot 次数或调高 limits.maxSnapshots。');
     }
     const result = await adapter.screenshot({
       target: JSON.parse(JSON.stringify(target)),
-      ...(step.region ? { region: { ...step.region } } : {}),
       ...(step.maxWidth !== undefined ? { maxWidth: step.maxWidth } : {}),
       includeImage: step.includeImage === true,
     });
@@ -994,7 +978,6 @@ export async function executePlan(normalized, {
     snapshotsOut.push(snapshotMeta(obs));
     const handle = {
       kind: 'image', snapshotId: obs.snapshotId, target: obs.target,
-      ...(step.region ? { region: { ...step.region } } : {}),
       ...(result.attachment !== undefined ? { attachment: result.attachment } : {}),
       ...(result.frame_url ? { frame_url: result.frame_url } : {}),
       ...(result.width !== undefined ? { width: result.width } : {}),
