@@ -233,3 +233,50 @@ test('P0.1 new daemon ops/events/errors are contract-valid', () => {
     assert.equal(result.ok, true, `${code}: ${result.errors?.join('; ')}`);
   }
 });
+
+test('P1b UIA semantic ops are whitelisted with snake_case command goldens', () => {
+  for (const op of ['uia.patterns', 'uia.perform', 'uia.value']) {
+    assert.equal(OPS.includes(op), true, `${op} missing from OPS`);
+    const frame = cmdFrame({ seq: 1, id: 'c-1', op, args: {} });
+    assert.equal(validateFrame(frame).ok, true, `${op}: ${validateFrame(frame).errors?.join('; ')}`);
+  }
+  const cmds = {
+    'uia.patterns.cmd.json': ['hwnd', 'element_id'],
+    'uia.perform.cmd.json': ['hwnd', 'element_id', 'pattern'],
+    'uia.value.cmd.json': ['hwnd', 'element_id'],
+  };
+  for (const [name, expectedKeys] of Object.entries(cmds)) {
+    const frame = read(name);
+    assert.deepEqual(Object.keys(frame.args).sort(), [...expectedKeys].sort(), name);
+    assert.equal('elementId' in frame.args, false, name);
+    assert.equal('allowUnprotected' in frame.args, false, name);
+    assert.equal('allowValueRead' in frame.args, false, name);
+    const result = validateFrame(frame);
+    assert.equal(result.ok, true, `${name}: ${result.errors?.join('; ')}`);
+  }
+});
+
+test('P1b UIA semantic golden acks validate; worker failures keep E_UIA_*', () => {
+  const ackFiles = ['uia.patterns.ack.json', 'uia.perform.ack.json', 'uia.perform.ack.error.json', 'uia.value.ack.json'];
+  for (const name of ackFiles) {
+    const frame = read(name);
+    const result = validateFrame(frame);
+    assert.equal(result.ok, true, `${name}: ${result.errors?.join('; ')}`);
+  }
+  const patterns = read('uia.patterns.ack.json').result;
+  assert.equal(patterns.element_id, 'el_worker_token_1');
+  assert.ok(Array.isArray(patterns.actions) && patterns.actions.length > 0);
+  for (const action of patterns.actions) {
+    assert.equal(typeof action.pattern, 'string');
+    assert.equal(typeof action.pattern_name, 'string');
+    assert.equal(action.supported, true);
+  }
+  const performed = read('uia.perform.ack.json').result;
+  assert.deepEqual(performed, { performed: true, pattern: 'Toggle.Toggle', method: 'uia.pattern' });
+  const value = read('uia.value.ack.json').result;
+  assert.deepEqual(Object.keys(value).sort(), ['checked', 'expanded', 'readable', 'selected', 'value']);
+  const failure = read('uia.perform.ack.error.json');
+  assert.equal(failure.ok, false);
+  assert.equal(failure.error.code, 'E_UIA_FAILED');
+  assert.equal('E_UIA_FAILED' in ERROR_CODES, true);
+});

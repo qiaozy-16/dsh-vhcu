@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "seq": 11,
+  "type": "cmd",
+  "ts": 1793435001000,
+  "id": "c-uia-patterns",
+  "op": "uia.patterns",
+  "args": { "hwnd": 1234, "element_id": "el_worker_token_1" },
+  "deadlineMs": 8000
+}

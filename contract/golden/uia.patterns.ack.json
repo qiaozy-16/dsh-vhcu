@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "seq": 12,
+  "type": "ack",
+  "ts": 1793435001080,
+  "cmdId": "c-uia-patterns",
+  "ok": true,
+  "result": {
+    "element_id": "el_worker_token_1",
+    "actions": [
+      { "pattern": "Invoke.Invoke", "pattern_name": "Invoke", "supported": true },
+      { "pattern": "Toggle.Toggle", "pattern_name": "Toggle", "supported": true }
+    ]
+  }
+}

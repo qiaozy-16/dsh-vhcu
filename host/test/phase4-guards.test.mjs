@@ -64,7 +64,8 @@ test('P4.3 UIA find/click are gated by privacy on both daemon and Node', () => {
 test('P4.4 timed-out UIA worker is marked unhealthy and refuses new work', () => {
   assert.match(uiaSource, /self\._unhealthy = False/);
   assert.match(uiaSource, /self\._unhealthy = True/);
-  assert.equal((uiaSource.match(/UIA worker became unhealthy after a request timeout/g) ?? []).length, 3);
+  // find / invoke / invoke_point + P1b _semantic_request (patterns/perform/value)
+  assert.equal((uiaSource.match(/UIA worker became unhealthy after a request timeout/g) ?? []).length, 4);
   assert.match(uiaSource, /"unhealthy": bool\(self\._unhealthy\)/);
 });
 

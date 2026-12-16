@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "seq": 13,
+  "type": "cmd",
+  "ts": 1793435002000,
+  "id": "c-uia-perform",
+  "op": "uia.perform",
+  "args": { "hwnd": 1234, "element_id": "el_worker_token_1", "pattern": "Toggle.Toggle" },
+  "deadlineMs": 8000
+}

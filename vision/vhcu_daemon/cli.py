@@ -464,6 +464,67 @@ class Daemon:
 
             threading.Thread(target=run_uia, name="vhcu-uia-request", daemon=True).start()
             return True
+        if op in ("uia.patterns", "uia.perform", "uia.value"):
+            allowed = {"hwnd", "element_id"}
+            if op == "uia.perform":
+                allowed |= {"pattern", "argument"}
+            unknown_args = sorted(set(args or {}) - allowed)
+            if unknown_args:
+                raise ProtocolError("E_PROTO", f"{op} does not accept argument(s): {', '.join(unknown_args)}")
+            if isinstance(args.get("hwnd"), bool):
+                raise ProtocolError("E_PROTO", f"{op} hwnd must be a positive integer")
+            try:
+                hwnd = int(args.get("hwnd"))
+            except (TypeError, ValueError, OverflowError) as error:
+                raise ProtocolError("E_PROTO", f"{op} hwnd must be a positive integer") from error
+            if hwnd <= 0:
+                raise ProtocolError("E_PROTO", f"{op} hwnd must be a positive integer")
+            element_id = args.get("element_id")
+            if not isinstance(element_id, str) or not element_id.strip():
+                raise ProtocolError("E_PROTO", f"{op} needs snake_case element_id string")
+            element_id = element_id.strip()
+            pattern = None
+            argument = None
+            if op == "uia.perform":
+                if not isinstance(args.get("pattern"), str) or not args.get("pattern").strip():
+                    raise ProtocolError("E_PROTO", "uia.perform needs pattern string")
+                pattern = args.get("pattern").strip()
+                argument = args.get("argument")
+            try:
+                record = self.registry.get(element_id)
+            except UiaError as error:
+                raise ProtocolError(error.code, str(error), error.hint) from error
+            if int(record.hwnd or 0) != hwnd:
+                raise ProtocolError("E_PROTO", f"{op} element_id does not belong to hwnd")
+
+            def run_uia_semantic() -> None:
+                try:
+                    if op == "uia.patterns":
+                        result = self.uia.patterns(
+                            hwnd, record.element, record.options, timeout_ms=8000
+                        )
+                        result = {"element_id": element_id, **result}
+                    elif op == "uia.perform":
+                        result = self.uia.perform(
+                            hwnd, record.element, pattern, argument,
+                            options=record.options, timeout_ms=8000,
+                        )
+                    else:
+                        result = self.uia.value(
+                            hwnd, record.element, record.options, timeout_ms=8000
+                        )
+                    self.proto.ack(cmd_id, True, result)
+                except UiaError as error:
+                    self._safe_ack_error(cmd_id, error.code, str(error), error.hint)
+                except Exception as error:  # noqa: BLE001
+                    self._safe_ack_error(cmd_id, "E_UIA_FAILED", f"{type(error).__name__}: {error}")
+
+            threading.Thread(
+                target=run_uia_semantic,
+                name=f"vhcu-{op.replace('.', '-')}",
+                daemon=True,
+            ).start()
+            return True
         if op == "uia.click":
             element_id = str(args.get("elementId") or args.get("element_id") or "").strip()
             allow_unprotected = bool(args.get("allowUnprotected"))

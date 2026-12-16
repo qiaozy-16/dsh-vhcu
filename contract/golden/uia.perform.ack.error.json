@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "seq": 16,
+  "type": "ack",
+  "ts": 1793435002160,
+  "cmdId": "c-uia-perform-error",
+  "ok": false,
+  "error": {
+    "code": "E_UIA_FAILED",
+    "message": "Toggle.Toggle failed: element became unavailable"
+  }
+}

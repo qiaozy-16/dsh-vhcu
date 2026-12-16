@@ -424,7 +424,7 @@ test('snapshot settings default/bounds/merge/persist correctly', () => {
   }
 });
 
-test('plugin /vhcu/state exposes observations summary and keeps the existing 34 tools/routes', async () => {
+test('plugin /vhcu/state exposes observations summary and registers 35 tools/routes', async () => {
   const silentLogger = { debug() {}, info() {}, warn() {}, error() {} };
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const dir = mkdtempSync(join(tmpdir(), 'vhcu-obs-plugin-'));
@@ -437,7 +437,7 @@ test('plugin /vhcu/state exposes observations summary and keeps the existing 34 
   const mock = createMockCtx({ logger: silentLogger });
   try {
     apply(mock.ctx);
-    assert.equal(mock.tools.size, 34);
+    assert.equal(mock.tools.size, 35);
     assert.equal(mock.routes.size, 11);
     for (const name of ['vhcu_scene', 'vhcu_find_elements', 'vhcu_get_frame', 'vhcu_get_full_frame', 'vhcu_capture_target', 'vhcu_get_vision_events', 'vhcu_observe', 'vhcu_wait_for_change']) {
       assert.equal(mock.tools.has(name), true, `${name} must stay registered`);

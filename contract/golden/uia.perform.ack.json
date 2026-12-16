@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "seq": 14,
+  "type": "ack",
+  "ts": 1793435002120,
+  "cmdId": "c-uia-perform",
+  "ok": true,
+  "result": { "performed": true, "pattern": "Toggle.Toggle", "method": "uia.pattern" }
+}

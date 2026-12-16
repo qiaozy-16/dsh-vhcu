@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "seq": 17,
+  "type": "ack",
+  "ts": 1793435003100,
+  "cmdId": "c-uia-value",
+  "ok": true,
+  "result": {
+    "readable": true,
+    "value": null,
+    "selected": null,
+    "checked": true,
+    "expanded": null
+  }
+}

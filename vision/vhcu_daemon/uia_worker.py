@@ -1,14 +1,15 @@
-"""P3 UIA worker: semantic element discovery in an isolated COM thread.
+"""P3/P1b UIA worker: discovery + semantic pattern actions in an isolated COM thread.
 
 The daemon's stdin command loop is latency-sensitive. UIA COM calls can block
 for seconds on a busy application, so this module owns one dedicated thread and
 serializes every request through a bounded queue. No COM object ever leaves the
 worker thread.
 
-P3 is discovery-only: it returns semantic properties, physical bounds and
-pattern availability. It never invokes a pattern and never reads Value text
-(``ValuePattern.Value`` is not called at all; password fields therefore cannot
-leak their content).
+Discovery (``find``/``invoke``/``click_point``) returns semantic properties,
+physical bounds and pattern availability; discovery never reads Value text.
+P1b adds whitelisted semantic calls (``patterns``/``perform``/``value``), used
+by the host's ``uia.patterns``/``uia.perform``/``uia.value`` OPS and gated by
+host settings. ``value`` deliberately never reads password fields.
 """
 
 from __future__ import annotations
@@ -59,8 +60,33 @@ class UiaWindowGone(UiaError):
     code = "E_WINDOW_GONE"
 
 
+class UiaElementStale(UiaError):
+    code = "E_ELEMENT_STALE"
+
+
 class UiaPrivacyBlocked(UiaError):
     code = "E_PRIVACY_BLOCKED"
+
+
+# Pattern.Action -> (PatternId attribute on uiautomation, operation)
+PATTERN_ACTIONS = {
+    "Invoke.Invoke": ("InvokePattern", "invoke"),
+    "Value.SetValue": ("ValuePattern", "set_value"),
+    "SelectionItem.Select": ("SelectionItemPattern", "select"),
+    "Toggle.Toggle": ("TogglePattern", "toggle"),
+    "ExpandCollapse.Expand": ("ExpandCollapsePattern", "expand"),
+    "ExpandCollapse.Collapse": ("ExpandCollapsePattern", "collapse"),
+}
+
+# Stable order for list_actions / uia.patterns.
+PATTERN_ACTION_LIST = (
+    ("Invoke", "InvokePattern", "Invoke.Invoke"),
+    ("Value", "ValuePattern", "Value.SetValue"),
+    ("Toggle", "TogglePattern", "Toggle.Toggle"),
+    ("SelectionItem", "SelectionItemPattern", "SelectionItem.Select"),
+    ("ExpandCollapse", "ExpandCollapsePattern", "ExpandCollapse.Expand"),
+    ("ExpandCollapse", "ExpandCollapsePattern", "ExpandCollapse.Collapse"),
+)
 
 
 def _control_hwnd(control: Any) -> int:
@@ -503,6 +529,215 @@ class UiaAutomationAdapter:
             "element": {**dict(target), "bounds": bounds},
         }
 
+    def _resolve_target_control(self, hwnd: int, target: dict, options: Any = None) -> Any:
+        """Re-find the current control matching a registry element snapshot.
+
+        P1b semantic actions never trust stale COM references: each call does a
+        short owner-thread BFS and matches by name / automation id / control
+        type, choosing the candidate nearest the recorded screen centre.
+        """
+        auto = self._auto
+        if auto is None:
+            raise UiaUnavailable("UIA adapter is not initialized")
+        try:
+            root = auto.ControlFromHandle(hwnd)
+        except Exception as error:  # noqa: BLE001
+            raise UiaFailed(f"ControlFromHandle failed: {error}") from error
+        if root is None:
+            raise UiaWindowGone(f"window {hwnd} no longer exists")
+        raw_options = options if isinstance(options, dict) else {}
+        try:
+            max_depth = int(raw_options.get("max_depth", DEFAULT_DEPTH))
+        except (TypeError, ValueError):
+            max_depth = DEFAULT_DEPTH
+        max_depth = max(1, min(MAX_DEPTH_LIMIT, max_depth))
+        try:
+            node_budget = int(raw_options.get("node_budget", DEFAULT_NODE_BUDGET))
+        except (TypeError, ValueError):
+            node_budget = DEFAULT_NODE_BUDGET
+        node_budget = max(1, min(MAX_NODE_BUDGET, node_budget))
+
+        target_name = str(target.get("name") or "")
+        target_id = str(target.get("automation_id") or "")
+        target_type = str(target.get("control_type") or "")
+        target_bounds = target.get("bounds") or {}
+        try:
+            target_cx = int(target_bounds.get("x", 0)) + int(target_bounds.get("width", 0)) // 2
+            target_cy = int(target_bounds.get("y", 0)) + int(target_bounds.get("height", 0)) // 2
+        except (TypeError, ValueError):
+            target_cx = target_cy = 0
+
+        queue_: deque[tuple[Any, int]] = deque([(root, 0)])
+        visited = 0
+        best = None
+        best_score = None
+        while queue_ and visited < node_budget:
+            control, depth = queue_.popleft()
+            visited += 1
+            name = str(_safe_read(control, "Name", "") or "")
+            aid = str(_safe_read(control, "AutomationId", "") or "")
+            try:
+                ctype = int(_safe_read(control, "ControlType", 0) or 0)
+            except Exception:  # noqa: BLE001
+                ctype = 0
+            ctype_name = _type_name(ctype, auto)
+            name_ok = not target_name or name == target_name
+            id_ok = not target_id or aid == target_id
+            type_ok = not target_type or ctype_name == target_type or str(ctype) == target_type
+            if name_ok and id_ok and type_ok:
+                try:
+                    rect = control.BoundingRectangle
+                    cx = (int(rect.left) + int(rect.right)) // 2
+                    cy = (int(rect.top) + int(rect.bottom)) // 2
+                    score = abs(cx - target_cx) + abs(cy - target_cy)
+                except Exception:  # noqa: BLE001
+                    score = 1_000_000
+                if best_score is None or score < best_score:
+                    best = control
+                    best_score = score
+            if depth >= max_depth:
+                continue
+            try:
+                children = control.GetChildren()
+            except Exception:  # noqa: BLE001
+                children = []
+            for child in children or []:
+                if child is not None:
+                    queue_.append((child, depth + 1))
+        if best is None:
+            raise UiaElementStale("element no longer exists in the current window")
+        return best
+
+    @staticmethod
+    def _get_pattern(control: Any, auto: Any, pattern_attr: str) -> Any:
+        pattern_id = getattr(getattr(auto, "PatternId", None), pattern_attr, None)
+        if pattern_id is None:
+            return None
+        try:
+            return control.GetPattern(pattern_id)
+        except Exception:  # noqa: BLE001
+            return None
+
+    def patterns(self, hwnd: int, target: dict, options: Any = None) -> dict:
+        """List supported Pattern.Action names for the live control."""
+        control = self._resolve_target_control(hwnd, target, options)
+        auto = self._auto
+        is_password = bool(_safe_read(control, "IsPassword", False)) or bool(target.get("is_password"))
+        actions: list[dict] = []
+        seen: set[str] = set()
+        for pattern_name, pattern_attr, action in PATTERN_ACTION_LIST:
+            if pattern_name == "Value" and is_password:
+                continue
+            if action in seen:
+                continue
+            if self._get_pattern(control, auto, pattern_attr) is not None:
+                actions.append({"pattern": action, "pattern_name": pattern_name, "supported": True})
+                seen.add(action)
+        return {"actions": actions}
+
+    def perform(self, hwnd: int, target: dict, options: Any, pattern: str,
+                argument: Any = None) -> dict:
+        """Execute one whitelisted UIA pattern on the live control; no click fallback."""
+        pattern_name = str(pattern or "").strip()
+        spec = PATTERN_ACTIONS.get(pattern_name)
+        if spec is None:
+            raise UiaFailed(f"unsupported UIA pattern: {pattern_name}")
+        pattern_attr, operation = spec
+        control = self._resolve_target_control(hwnd, target, options)
+        auto = self._auto
+        is_password = bool(_safe_read(control, "IsPassword", False)) or bool(target.get("is_password"))
+        if pattern_attr == "ValuePattern" and is_password:
+            raise UiaFailed("refusing to set Value on a password field")
+        pattern_obj = self._get_pattern(control, auto, pattern_attr)
+        if pattern_obj is None:
+            raise UiaFailed(f"pattern {pattern_name} is not supported by the element")
+        try:
+            if operation == "invoke":
+                pattern_obj.Invoke()
+            elif operation == "set_value":
+                if argument is None or isinstance(argument, (dict, list, tuple, set)):
+                    raise UiaFailed("Value.SetValue requires a string/number/boolean argument")
+                if bool(_safe_read(pattern_obj, "IsReadOnly", False)):
+                    raise UiaFailed("ValuePattern is read-only")
+                pattern_obj.SetValue(str(argument))
+            elif operation == "select":
+                pattern_obj.Select()
+            elif operation == "toggle":
+                pattern_obj.Toggle()
+            elif operation == "expand":
+                pattern_obj.Expand()
+            elif operation == "collapse":
+                pattern_obj.Collapse()
+            else:  # pragma: no cover - PATTERN_ACTIONS is a closed whitelist
+                raise UiaFailed(f"unsupported operation {operation}")
+        except UiaError:
+            raise
+        except Exception as error:  # noqa: BLE001
+            raise UiaFailed(f"{pattern_name} failed: {error}") from error
+        return {"performed": True, "pattern": pattern_name, "method": "uia.pattern"}
+
+    def value(self, hwnd: int, target: dict, options: Any = None) -> dict:
+        """Read Value/selection/toggle/expand state once; passwords never read."""
+        control = self._resolve_target_control(hwnd, target, options)
+        auto = self._auto
+        is_password = bool(_safe_read(control, "IsPassword", False)) or bool(target.get("is_password"))
+        value = None
+        selected = None
+        checked = None
+        expanded = None
+        readable = False
+        if not is_password:
+            value_pattern = self._get_pattern(control, auto, "ValuePattern")
+            if value_pattern is not None:
+                try:
+                    raw_value = _safe_read(value_pattern, "Value", None)
+                    value = None if raw_value is None else str(raw_value)[:2000]
+                    readable = True
+                except Exception:  # noqa: BLE001
+                    value = None
+        selection_pattern = self._get_pattern(control, auto, "SelectionItemPattern")
+        if selection_pattern is not None:
+            try:
+                selected = bool(_safe_read(selection_pattern, "IsSelected", False))
+                readable = True
+            except Exception:  # noqa: BLE001
+                selected = None
+        toggle_pattern = self._get_pattern(control, auto, "TogglePattern")
+        if toggle_pattern is not None:
+            try:
+                raw_state = _safe_read(toggle_pattern, "ToggleState", None)
+                state_value = getattr(raw_state, "value", raw_state)
+                if state_value == 0:
+                    checked = False
+                elif state_value == 1:
+                    checked = True
+                elif state_value == 2:
+                    checked = "mixed"
+                readable = True
+            except Exception:  # noqa: BLE001
+                checked = None
+        expand_pattern = self._get_pattern(control, auto, "ExpandCollapsePattern")
+        if expand_pattern is not None:
+            try:
+                raw_state = _safe_read(expand_pattern, "ExpandCollapseState", None)
+                state_value = getattr(raw_state, "value", raw_state)
+                if state_value == 0:
+                    expanded = False
+                elif state_value == 1:
+                    expanded = True
+                else:
+                    expanded = None
+                readable = True
+            except Exception:  # noqa: BLE001
+                expanded = None
+        return {
+            "readable": readable,
+            "value": value,
+            "selected": selected,
+            "checked": checked,
+            "expanded": expanded,
+        }
+
     def click_point(self, x: int, y: int, click_type: str = "click",
                     privacy_check: Optional[Callable[[int], bool]] = None) -> dict:
         """Resolve the control under a screen point and invoke it.
@@ -728,6 +963,19 @@ class UiaWorker:
                 try:
                     if kind == "invoke":
                         result = adapter.invoke(hwnd, locator, target, options)
+                    elif kind == "patterns":
+                        result = adapter.patterns(hwnd, target, options)
+                    elif kind == "perform":
+                        element = target.get("element") if isinstance(target, dict) else None
+                        result = adapter.perform(
+                            hwnd,
+                            element if isinstance(element, dict) else {},
+                            options,
+                            str(target.get("pattern") or "") if isinstance(target, dict) else "",
+                            target.get("argument") if isinstance(target, dict) else None,
+                        )
+                    elif kind == "value":
+                        result = adapter.value(hwnd, target, options)
                     elif kind == "point":
                         point_kwargs = {}
                         privacy_check = target.get("privacy_check")
@@ -898,6 +1146,68 @@ class UiaWorker:
         if isinstance(result, dict):
             result.setdefault("elapsed_ms", round((time.perf_counter() - started) * 1000.0, 3))
         return result
+
+    def _semantic_request(self, kind: str, hwnd: Any, target: dict, options: Any,
+                          timeout_ms: int, label: str) -> dict:
+        hwnd_value, _locator, normalized_options = normalize_find_request(hwnd, {}, options)
+        if not isinstance(target, dict):
+            raise UiaFailed("element target must be an object")
+        self.start()
+        with self._lock:
+            if self._unhealthy:
+                raise UiaUnavailable(
+                    "UIA worker became unhealthy after a request timeout",
+                    "重启 daemon 以恢复 UIA；该状态不可重试",
+                )
+            if self._degraded:
+                raise UiaTimeout("UIA worker is still completing the previous request")
+        started = time.perf_counter()
+        future: Future = Future()
+        try:
+            self._queue.put_nowait((
+                future, kind, hwnd_value, None, normalized_options, dict(target),
+            ))
+        except queue.Full as error:
+            raise UiaTimeout("UIA worker queue is full") from error
+        with self._lock:
+            self._requests += 1
+        try:
+            result = future.result(timeout=max(0.1, float(timeout_ms) / 1000.0))
+        except FutureTimeout as error:
+            with self._lock:
+                self._degraded = True
+                self._unhealthy = True
+            raise UiaTimeout(
+                f"UIA {label} timed out; the target application may be busy",
+                "底层 COM 调用可能已僵死：重启 daemon 以恢复 UIA",
+            ) from error
+        except UiaError:
+            raise
+        except Exception as error:  # noqa: BLE001
+            raise UiaFailed(f"{type(error).__name__}: {error}") from error
+        return result
+
+    def patterns(self, hwnd: Any, target: dict, options: Any = None,
+                 timeout_ms: int = REQUEST_TIMEOUT_MS) -> dict:
+        """List Pattern.Action names for the current control behind an element record."""
+        return self._semantic_request("patterns", hwnd, target, options, timeout_ms, "patterns")
+
+    def perform(self, hwnd: Any, target: dict, pattern: str, argument: Any = None,
+                options: Any = None, timeout_ms: int = REQUEST_TIMEOUT_MS) -> dict:
+        """Execute one whitelisted Pattern.Action on the current control."""
+        name = str(pattern or "").strip()
+        if not name:
+            raise UiaFailed("pattern is required")
+        return self._semantic_request(
+            "perform", hwnd,
+            {"element": dict(target) if isinstance(target, dict) else {}, "pattern": name, "argument": argument},
+            options, timeout_ms, "perform",
+        )
+
+    def value(self, hwnd: Any, target: dict, options: Any = None,
+              timeout_ms: int = REQUEST_TIMEOUT_MS) -> dict:
+        """Read value/selection/toggle/expand state once (never password value)."""
+        return self._semantic_request("value", hwnd, target, options, timeout_ms, "value")
 
     def status(self) -> dict:
         with self._lock:

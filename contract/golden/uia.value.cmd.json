@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "seq": 15,
+  "type": "cmd",
+  "ts": 1793435003000,
+  "id": "c-uia-value",
+  "op": "uia.value",
+  "args": { "hwnd": 1234, "element_id": "el_worker_token_1" },
+  "deadlineMs": 8000
+}
