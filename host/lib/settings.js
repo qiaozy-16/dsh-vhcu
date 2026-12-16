@@ -36,6 +36,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   enableMacroAutoGeneration: false,
   allowUiaValueRead: false,
   uiaDefaultDepth: 6,
+  snapshotTtlMs: 300000,
+  snapshotHistoryPerTarget: 8,
+  snapshotMax: 32,
   privacyBlockMode: 'warning_image',
   retryMaxAttempts: 3,
   privacyBlacklist: Object.freeze(['密码', '银行', '隐私', 'Password', 'Login', '私人']),
@@ -88,6 +91,12 @@ function normalizedUiaDepth(value) {
   return parsed;
 }
 
+function normalizedSnapshotSetting(value, fallback, min, max) {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) return fallback;
+  return parsed;
+}
+
 function baseSettings(current = {}) {
   const blacklistProvided = Array.isArray(current.privacyBlacklist);
   const blacklist = sanitizeBlacklist(current.privacyBlacklist);
@@ -115,6 +124,14 @@ function baseSettings(current = {}) {
     enableMacroAutoGeneration: current.enableMacroAutoGeneration === true,
     allowUiaValueRead: Boolean(current.allowUiaValueRead),
     uiaDefaultDepth: normalizedUiaDepth(current.uiaDefaultDepth ?? DEFAULT_SETTINGS.uiaDefaultDepth),
+    snapshotTtlMs: normalizedSnapshotSetting(current.snapshotTtlMs, DEFAULT_SETTINGS.snapshotTtlMs, 1, 3600000),
+    snapshotHistoryPerTarget: normalizedSnapshotSetting(
+      current.snapshotHistoryPerTarget,
+      DEFAULT_SETTINGS.snapshotHistoryPerTarget,
+      0,
+      16,
+    ),
+    snapshotMax: normalizedSnapshotSetting(current.snapshotMax, DEFAULT_SETTINGS.snapshotMax, 8, 128),
     privacyBlockMode: current.privacyBlockMode === 'black_image' ? 'black_image' : 'warning_image',
     retryMaxAttempts: normalizedRetries(current.retryMaxAttempts ?? DEFAULT_SETTINGS.retryMaxAttempts),
     privacyBlacklist: blacklistProvided ? blacklist : [...DEFAULT_SETTINGS.privacyBlacklist],
@@ -173,6 +190,18 @@ export function mergeSettings(current, patch) {
     if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 10) {
       next.uiaDefaultDepth = parsed;
     }
+  }
+  if (patch.snapshotTtlMs !== undefined) {
+    const parsed = Number(patch.snapshotTtlMs);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 3600000) next.snapshotTtlMs = parsed;
+  }
+  if (patch.snapshotHistoryPerTarget !== undefined) {
+    const parsed = Number(patch.snapshotHistoryPerTarget);
+    if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 16) next.snapshotHistoryPerTarget = parsed;
+  }
+  if (patch.snapshotMax !== undefined) {
+    const parsed = Number(patch.snapshotMax);
+    if (Number.isInteger(parsed) && parsed >= 8 && parsed <= 128) next.snapshotMax = parsed;
   }
   if (patch.privacyBlockMode === 'warning_image' || patch.privacyBlockMode === 'black_image') {
     next.privacyBlockMode = patch.privacyBlockMode;
