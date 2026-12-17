@@ -226,12 +226,37 @@ test('plugin mounts eleven routes, registers thirty-six tools, and reports idle 
       center: { x: 25, y: 40 },
       patterns: ['Invoke'],
     }],
+    observation: {
+      snapshotId: 'snap_aaaaaaaaaaaa',
+      kind: 'uia',
+      elements: [{ ref: 'ref_aaaaaaaaaaaa_1', role: 'Button', name: 'Save' }],
+    },
   });
   assert.match(renderedFind[0].text, /Button/);
   assert.match(renderedFind[0].text, /element_id=el_test123/);
+  assert.match(renderedFind[0].text, /ref=ref_aaaaaaaaaaaa_1/);
+  assert.match(renderedFind[0].text, /snapshotId=snap_aaaaaaaaaaaa/);
+  assert.match(renderedFind[0].text, /vhcu_element_action/);
   assert.match(renderedFind[0].text, /vhcu_click_element\(\{element_id\}\)/);
   assert.match(renderedFind[0].text, /bounds=\(10,20,30,40\)/);
   assert.match(renderedFind[0].text, /patterns=Invoke/);
+  const sceneTool = tools.get('vhcu_scene');
+  const renderedScene = sceneTool.output.render({}, {
+    ok: true,
+    message: '当前场景：frame 2，change 1，1 个 UIA 元素，OCR 4 字符',
+    window: { hwnd: 7, title: 'Fake' },
+    elements: [{ element_id: 'el_test456', name: 'Save', control_type: 'Button', bounds: { x: 10, y: 20, width: 30, height: 40 } }],
+    text: 'Save',
+    observation: {
+      snapshotId: 'snap_bbbbbbbbbbbb',
+      kind: 'scene',
+      elements: [{ ref: 'ref_bbbbbbbbbbbb_1', role: 'Button', name: 'Save' }],
+    },
+  });
+  assert.match(renderedScene[0].text, /id=el_test456 ref=ref_bbbbbbbbbbbb_1/);
+  assert.match(renderedScene[0].text, /snapshotId=snap_bbbbbbbbbbbb/);
+  assert.match(renderedScene[0].text, /vhcu_element_action/);
+  assert.match(renderedScene[0].text, /vhcu_click_element/);
   const clickTool = tools.get('vhcu_click_element');
   assert.ok(clickTool);
   assert.match(clickTool.description, /InvokePattern/);

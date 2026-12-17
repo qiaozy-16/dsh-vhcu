@@ -373,6 +373,10 @@ Window move or resize changes `windowBounds` and fails before dispatch with
 - **New**: top-level `observation.elements[].ref` → `vhcu_element_action` or
   plan element `act`. `ref` only works with the snapshot that owns it; never pass
   an old `element_id` to `vhcu_element_action` (or a new `ref` to old click).
+  The model-facing text of `vhcu_scene` and `vhcu_find_elements` renders the
+  current `snapshotId=...` and each element's new `ref=...` next to its legacy
+  `element_id=...`, so `vhcu_element_action` can be called directly from either
+  observation; the old `element_id` fields and old click path are unchanged.
 
 ### UIA semantic actions (`vhcu_element_action`)
 

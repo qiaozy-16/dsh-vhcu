@@ -47,6 +47,10 @@ changing the old 34-tool behavior or any contract numbers:
 
 - New tool `vhcu_element_action` and daemon OPS `uia.patterns`, `uia.perform`,
   `uia.value` (all snake_case; explicit unknown-argument rejection).
+- Model-facing output of `vhcu_scene` and `vhcu_find_elements` now includes the
+  current `snapshotId=...` and each new `ref=...` alongside the legacy
+  `element_id=...`, so the model can pass the new ref to `vhcu_element_action`
+  without guessing internal registry state; legacy fields remain unchanged.
 - 8 actions: `list_actions`, `invoke`, `perform_action`, `set_value`, `select`,
   `toggle`, `expand`, `collapse`; fixed pattern mapping.
 - `select` is only SelectionItem and takes no arguments; ComboBox must
