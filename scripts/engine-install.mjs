@@ -35,7 +35,7 @@ export const ENGINE_ASSET = `vhcu-engine-${ENGINE_VERSION}.zip`;
 export const OFFICIAL_ENGINE_URL = `https://github.com/qiaozy-16/dsh-vhcu/releases/download/${ENGINE_TAG}/${ENGINE_ASSET}`;
 export const ENGINE_URL = process.env.VHCU_ENGINE_URL || OFFICIAL_ENGINE_URL;
 // SHA-256 of vhcu-engine-1.1.4.zip. Update with every engine asset.
-export const ENGINE_SHA256 = '4d20a75b502384901f0e0f292d1f8c9d1497381576fda4a1c0cdccd610ccbd7e';
+export const ENGINE_SHA256 = '20d2210e87cdfff8f4eaa034315cc92cf233975bb5c64e277a931247332a4858';
 export const ENGINE_MARKER_FILE = 'engine-version.txt';
 
 /** Read the installed engine marker (1.1.4+). Missing/unreadable => ''. */

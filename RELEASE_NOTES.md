@@ -3,11 +3,11 @@
 **Release date:** 2026-12-17 (release candidate; publish after final confirmation)
 **Platform:** Windows 10/11 x64, DSH Desktop App
 **Plugin version:** 1.1.4
-**Engine asset:** `vhcu-engine-1.1.4.zip` (165,201,505 bytes)
-**Engine SHA-256:** `4d20a75b502384901f0e0f292d1f8c9d1497381576fda4a1c0cdccd610ccbd7e`
+**Engine asset:** `vhcu-engine-1.1.4.zip` (165,201,351 bytes)
+**Engine SHA-256:** `20d2210e87cdfff8f4eaa034315cc92cf233975bb5c64e277a931247332a4858`
 **npm package:** `dsh-vhcu@1.1.4` (code-only; provisions the pinned engine at install/first run)
 **Full offline zip:** `dsh-vhcu-v1.1.4.zip` (Windows x64 offline bundle; exact size and SHA-256 in `release/SHA256SUMS-v1.1.4.txt` / GitHub Release asset)
-**Engine marker:** `dist/vhcu-daemon/engine-version.txt` = `1.1.4`
+**Engine marker:** `dist/vhcu-daemon/engine-version.txt` = `1.1.4`; daemon `sys.info.daemon` = `1.1.4`
 
 V1.1.4 is the release closure for the P1a/P1b/P2a optimization line (kept under
 the v1.1.4 version per the Phase 0 decision) plus the earlier DSH Desktop

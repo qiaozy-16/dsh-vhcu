@@ -19,8 +19,8 @@ Updated: 2026-12-17.
 | npm page | `https://www.npmjs.com/package/dsh-vhcu` |
 | Platform | Windows 10/11 x64, DSH Desktop |
 | DSH compatibility | `engines.dsh`: `>=0.1.5-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`; tested DSH Desktop 0.3.0-rc.2 and 0.2.2-rc.5 (host compatibility) |
-| Engine asset | `vhcu-engine-1.1.4.zip` — `165,201,505` bytes, SHA-256 `4d20a75b502384901f0e0f292d1f8c9d1497381576fda4a1c0cdccd610ccbd7e` |
-| Full offline package | `dsh-vhcu-v1.1.4.zip` — `299,325,957` bytes |
+| Engine asset | `vhcu-engine-1.1.4.zip` — `165,201,351` bytes, SHA-256 `20d2210e87cdfff8f4eaa034315cc92cf233975bb5c64e277a931247332a4858` |
+| Full offline package | `dsh-vhcu-v1.1.4.zip` — `299,325,817` bytes |
 | Panel optional dependency | `dsh-better-sidebar` 0.34.0+ on DSH 0.3.x (0.35.1 tested) |
 
 ## Short summary (English)
@@ -100,8 +100,8 @@ actions (`vhcu_element_action`) and P2a bounded declarative plans
 (`vhcu_run_plan`). The old 34 tools keep their behavior; old `element_id` and
 new `ref` are separate namespaces.
 
-Engine: runtime-provisioned `vhcu-engine-1.1.4.zip` (`165,201,505` bytes,
-SHA-256 `4d20a75b502384901f0e0f292d1f8c9d1497381576fda4a1c0cdccd610ccbd7e`). The old 1.1.3 engine lacks the new `uia.patterns`,
+Engine: runtime-provisioned `vhcu-engine-1.1.4.zip` (`165,201,351` bytes,
+SHA-256 `20d2210e87cdfff8f4eaa034315cc92cf233975bb5c64e277a931247332a4858`). The old 1.1.3 engine lacks the new `uia.patterns`,
 `uia.perform`, `uia.value` OPS and is not compatible; `dsh-vhcu --doctor`
 checks engine presence/marker and reports the upgrade path. npm/Market installs
 are code-only until the first-run provisioning command downloads/verifies the
