@@ -280,6 +280,12 @@ OPS), `models/` (if present in the release asset), and `node_modules`
 require `npm install`. Best for offline or restricted networks. The optional
 Hear model can still be downloaded separately if not present.
 
+The 1.1.4 full package also carries the top-level plugin entry and panel:
+`lib/index.js` and `lib/client.js` (alongside `host/lib/`, `contract/`,
+`scripts/`, `vision/`, `assets/` and the root config/README/RELEASE files).
+Exact final size and SHA-256 are recorded outside the archive in
+`SHA256SUMS-v1.1.4.txt` / `release/SHA256SUMS-v1.1.4.txt` and the release notes.
+
 ### From source
 
 ```powershell

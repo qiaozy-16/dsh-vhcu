@@ -20,7 +20,7 @@ Updated: 2026-12-17.
 | Platform | Windows 10/11 x64, DSH Desktop |
 | DSH compatibility | `engines.dsh`: `>=0.1.5-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`; tested DSH Desktop 0.3.0-rc.2 and 0.2.2-rc.5 (host compatibility) |
 | Engine asset | `vhcu-engine-1.1.4.zip` — `165,201,351` bytes, SHA-256 `20d2210e87cdfff8f4eaa034315cc92cf233975bb5c64e277a931247332a4858` |
-| Full offline package | `dsh-vhcu-v1.1.4.zip` — `299,325,817` bytes |
+| Full offline package | `dsh-vhcu-v1.1.4.zip` — `299,447,733` bytes, SHA-256 `f0a2196dfc3c5b935bc67c672aefa42a40b1502217814d3734e2f0c7a63af0bb` |
 | Panel optional dependency | `dsh-better-sidebar` 0.34.0+ on DSH 0.3.x (0.35.1 tested) |
 
 ## Short summary (English)

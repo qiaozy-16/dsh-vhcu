@@ -99,6 +99,12 @@ changing the old 34-tool behavior or any contract numbers:
 
 - npm package is code-only and provisions `vhcu-engine-1.1.4.zip` at install or
   first run; full offline zip includes `dist/`/`models/`/`node_modules`.
+- **Full offline zip contents:** `dsh-vhcu-v1.1.4.zip` includes top-level
+  `lib/index.js` and `lib/client.js` (plugin entry + panel), `host/lib/`,
+  `dist/`, `models/`, `node_modules/`, `scripts/`, `vision/`, `assets/`,
+  `contract/` and the 9 root config/README/RELEASE files. Exact final size and
+  SHA-256 are recorded outside the archive in `SHA256SUMS-v1.1.4.txt` /
+  `release/SHA256SUMS-v1.1.4.txt`.
 - **Old `vhcu-engine-1.1.3.zip` is not compatible with 1.1.4 `uia.*`** (no
   `uia.patterns`/`uia.perform`/`uia.value`). Installed old/unmarked engines are
   detected by the installer/`--doctor`; messages are blocking Chinese guidance
