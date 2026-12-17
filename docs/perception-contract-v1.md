@@ -1,5 +1,7 @@
 # VHCU Perception Contract v1
 
+> 当前实现说明（2026-12-17）：本文是 v1.1.3 perception-contract 的历史工作稿。1.1.4 已实现 P1a 快照（observation）、P1b UIA 语义动作、P2a 声明式 plan；当前计数/接口以 README、RELEASE_NOTES 与《VHCU插件能力与机制-20261216.txt》为准（36 tools/11 routes/36 OPS/39 contract errors/10 host-only errors；attachment URL ~5min、daemon URL ~5s）。
+
 Status: v1.1.3 work in progress. This document freezes the *shape* of the
 runtime-facing perception API; implementation is allowed to add fields and
 adapters, but must not break the v1 fields below.

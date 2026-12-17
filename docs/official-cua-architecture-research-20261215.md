@@ -1,5 +1,8 @@
 # 官方 Computer Use 机制调研与 VHCU 架构“蒸馏”建议
 
+
+> **历史规划/调研说明（2026-12-17）**：本文写于 P1a/P1b/P2a 实施前，文中“34 个工具 / 37 或 39 错误 / 待实现计划”等是当时调研或规划口径，不是当前运行态。当前基线：**36 工具、11 路由、36 OPS、39 contract 错误、10 host-only 错误**；planMaxDurationMs 默认 30000；screenshot.region v1 不支持；以 README、RELEASE_NOTES 与《VHCU插件能力与机制-20261216.txt》为准。
+
 - 日期：2026-12-15
 - 调研对象：DSH Desktop **0.3.0-rc.2** 自带的官方 Computer Use（`cua_run_code` / `cua` 对象），以及 VHCU v1.1.4（commit `536786d`，本地）
 - 性质：只读调研，**未改任何产品代码**

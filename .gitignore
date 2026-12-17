@@ -63,3 +63,7 @@ desktop.ini
 
 # ── Perception benchmark output ───────────────────────────────
 bench/perception/out/
+
+# Local development logs / publish scratch notes
+dev-logs/
+npm-publish-*-commands.txt

@@ -1,5 +1,8 @@
 # VHCU 2.0 架构优化蓝图（借鉴官方 CUA 的架构不变式）
 
+
+> **历史规划/调研说明（2026-12-17）**：本文写于 P1a/P1b/P2a 实施前，文中“34 个工具 / 37 或 39 错误 / 待实现计划”等是当时调研或规划口径，不是当前运行态。当前基线：**36 工具、11 路由、36 OPS、39 contract 错误、10 host-only 错误**；planMaxDurationMs 默认 30000；screenshot.region v1 不支持；以 README、RELEASE_NOTES 与《VHCU插件能力与机制-20261216.txt》为准。
+
 - 日期：2026-12-15
 - 状态：**方案稿（已被 Phase 0 rev.2 冻结稿取代）**。最终 A/B schema、错误码、工具兼容映射、测试/契约口径以 [`vhcu-2.0-phase0-design-freeze.md`](./vhcu-2.0-phase0-design-freeze.md)（rev.2，2026-12-15）为准；凡与本蓝图冲突之处（例如 `element_id===ref`、允许 hover/paste、expect 种类、输入租约起始时机等）均已按 rev.2 修订，本蓝图仅保留研究/背景与架构方向，不再作为接口依据。
 - 输入材料：`docs/official-cua-architecture-research-20261215.md`（官方 CUA 机制调研）；VHCU v1.1.4 当前代码（commit `536786d`）。

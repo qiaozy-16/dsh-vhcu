@@ -29,13 +29,33 @@ import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { createInflateRaw } from 'node:zlib';
 
-export const ENGINE_VERSION = '1.1.3';
+export const ENGINE_VERSION = '1.1.4';
 export const ENGINE_TAG = `v${ENGINE_VERSION}`;
 export const ENGINE_ASSET = `vhcu-engine-${ENGINE_VERSION}.zip`;
 export const OFFICIAL_ENGINE_URL = `https://github.com/qiaozy-16/dsh-vhcu/releases/download/${ENGINE_TAG}/${ENGINE_ASSET}`;
 export const ENGINE_URL = process.env.VHCU_ENGINE_URL || OFFICIAL_ENGINE_URL;
-// SHA-256 of vhcu-engine-1.1.3.zip (96,186,491 bytes). Update with every engine asset.
-export const ENGINE_SHA256 = '826639d168a531975b3339dcd8e6d2af74cfe4359d40ecd43fbac380f1cc74da';
+// SHA-256 of vhcu-engine-1.1.4.zip. Update with every engine asset.
+export const ENGINE_SHA256 = '4d20a75b502384901f0e0f292d1f8c9d1497381576fda4a1c0cdccd610ccbd7e';
+export const ENGINE_MARKER_FILE = 'engine-version.txt';
+
+/** Read the installed engine marker (1.1.4+). Missing/unreadable => ''. */
+export function readInstalledEngineVersion(root) {
+  try {
+    return readFileSync(join(root, 'dist', 'vhcu-daemon', ENGINE_MARKER_FILE), 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+/** Copyable repair guidance for old engines / checksum failures. */
+export function engineRepairHint() {
+  return (
+    '请安装官方 1.1.4 引擎（旧 1.1.3 不含 uia.patterns/uia.perform/uia.value，与 1.1.4 不兼容）：' +
+    '在插件根目录执行 `Remove-Item -Recurse -Force .\\dist` 后重新运行 `dsh-vhcu`（或 `npx dsh-vhcu@1.1.4`）；' +
+    '离线包执行 `node scripts/install.mjs`；官方引擎 ' +
+    `${OFFICIAL_ENGINE_URL}（SHA-256 ${ENGINE_SHA256}）。`
+  );
+}
 
 const MB = 1024 * 1024;
 
@@ -578,7 +598,15 @@ export async function installEngine({
   if (!root) throw new TypeError('installEngine requires root');
   const exe = join(root, 'dist', 'vhcu-daemon', 'vhcu-daemon.exe');
   if (existsSync(exe)) {
-    return { installed: false, reason: 'engine-present', exe };
+    const installedVersion = readInstalledEngineVersion(root);
+    if (installedVersion === ENGINE_VERSION) {
+      return { installed: false, reason: 'engine-present', version: ENGINE_VERSION, exe };
+    }
+    log(
+      `[vhcu-install] 检测到旧版或未标记的引擎（engine-version.txt：${installedVersion || '缺失'}）。` +
+        ` 1.1.4 需要 vhcu-engine-${ENGINE_VERSION}.zip 中的 uia.patterns/uia.perform/uia.value；` +
+        '旧 1.1.3 引擎不含这些 OPS，不兼容。将下载并替换为 1.1.4 引擎...',
+    );
   }
 
   mkdirSync(root, { recursive: true });
@@ -598,7 +626,7 @@ export async function installEngine({
   try {
     rmSync(staging, { recursive: true, force: true });
     rmSync(zipPath, { force: true });
-    log(`[vhcu-install] engine missing; downloading ${url}`);
+    log(`[vhcu-install] 引擎缺失或需要更新到 ${ENGINE_VERSION}；正在下载 ${url}`);
     let result;
     try {
       result = await downloadToFile(url, zipPath, {
@@ -608,24 +636,49 @@ export async function installEngine({
       throw explainDownloadError(error, url);
     }
     printer.finish();
-    log(`[vhcu-install] downloaded ${(result.bytes / MB).toFixed(1)} MB`);
+    log(`[vhcu-install] 已下载 ${(result.bytes / MB).toFixed(1)} MB`);
 
     if (expectedSha) {
       const actual = await sha256File(zipPath);
       if (actual.toLowerCase() !== expectedSha.toLowerCase()) {
-        throw new Error(`engine checksum mismatch: expected ${expectedSha}, got ${actual}`);
+        throw Object.assign(
+          new Error(
+            `引擎 SHA-256 校验失败（阻塞安装，不会替换现有 dist）：期望 ${expectedSha}，实际 ${actual}。` +
+              '下载可能损坏或镜像不是 1.1.4；请重试或使用官方引擎。' +
+              engineRepairHint(),
+          ),
+          { code: 'E_ENGINE_CHECKSUM' },
+        );
       }
-      log('[vhcu-install] engine checksum verified');
+      log('[vhcu-install] 引擎 SHA-256 校验通过');
     } else {
-      log('[vhcu-install] warning: no engine SHA-256 configured; relying on HTTPS');
+      log('[vhcu-install] 警告：未配置引擎 SHA-256，仅依赖 HTTPS；建议使用官方 1.1.4 引擎');
     }
 
-    log('[vhcu-install] Unzipping engine...');
+    log('[vhcu-install] 正在解压引擎...');
     await extractZip(zipPath, staging);
-    log('[vhcu-install] engine unpacked; installing dist/...');
+    log('[vhcu-install] 引擎已解压；正在安装 dist/...');
     const stagedExe = join(staging, 'dist', 'vhcu-daemon', 'vhcu-daemon.exe');
     if (!existsSync(stagedExe)) {
-      throw new Error('engine zip did not contain dist/vhcu-daemon/vhcu-daemon.exe');
+      throw Object.assign(
+        new Error(
+          `引擎压缩包无效：缺少 dist/vhcu-daemon/vhcu-daemon.exe。需要 vhcu-engine-${ENGINE_VERSION}.zip。` +
+            engineRepairHint(),
+        ),
+        { code: 'E_ENGINE_CONTENT' },
+      );
+    }
+    const stagedMarker = join(staging, 'dist', 'vhcu-daemon', ENGINE_MARKER_FILE);
+    const stagedVersion = existsSync(stagedMarker) ? readFileSync(stagedMarker, 'utf8').trim() : '';
+    if (stagedVersion !== ENGINE_VERSION) {
+      throw Object.assign(
+        new Error(
+          `引擎压缩包版本标记不符（需要 ${ENGINE_VERSION}，实际 ${stagedVersion || '缺失'}）。` +
+            '旧引擎不兼容 1.1.4 的 uia.*；请使用官方 1.1.4 引擎。' +
+            engineRepairHint(),
+        ),
+        { code: 'E_ENGINE_VERSION' },
+      );
     }
 
     const target = join(root, 'dist');
@@ -652,7 +705,15 @@ export async function installEngine({
       }
       throw error;
     }
-    return { installed: true, bytes: result.bytes, exe, previous };
+    return { installed: true, bytes: result.bytes, version: ENGINE_VERSION, exe, previous };
+  } catch (error) {
+    const message = String(error?.message ?? error);
+    // 已有校验/内容/版本提示保持原样；其它下载/解包错误统一追加可复制修复指引。
+    if (/引擎|SHA-256|engine checksum|engine zip/.test(message)) throw error;
+    throw Object.assign(
+      new Error(`引擎准备失败（未注册插件）：${message}。 ${engineRepairHint()}`),
+      { code: error?.code ?? 'E_ENGINE_INSTALL', cause: error },
+    );
   } finally {
     try {
       rmSync(staging, { recursive: true, force: true });

@@ -1,7 +1,7 @@
 # VHCU 2.0 — Phase 0 设计冻结（含 A/B 最终 Schema、错误码、工具兼容、验收、契约重算）
 
-- 日期：2026-12-15
-- 状态：**Phase 0 设计冻结稿（修订版 rev.2，2026-12-15；待二次评审通过）；不写产品代码**
+- 日期：2026-12-15（2026-12-17 收口更新：planMaxDurationMs 默认 30000；screenshot.region v1 不支持）
+- 状态：**Phase 0 设计冻结与实现基线（rev.3；P1a/P1b/P2a 已实现，2026-12-17 作为 v1.1.4 发布前收口；本文件保留冻结契约/历史修订条款）**
 - 依据：用户 2026-12-15 批准的《VHCU 2.0 架构优化蓝图》与冻结结论
 - 相关文档：[官方 CUA 调研报告](./official-cua-architecture-research-20261215.md)、[VHCU 2.0 架构优化蓝图](./vhcu-2.0-architecture-blueprint.md)
 - 适用范围：VHCU 2.0 的 P1a 快照 → P1b UIA 语义 → P2a 最小 `vhcu_run_plan`

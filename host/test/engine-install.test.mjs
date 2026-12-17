@@ -23,11 +23,13 @@ import { deflateRawSync } from 'node:zlib';
 
 import {
   downloadToFile,
+  ENGINE_VERSION,
   explainDownloadError,
   extractZip,
   installEngine,
   parseZipEntries,
   proxyForUrl,
+  readInstalledEngineVersion,
 } from '../../scripts/engine-install.mjs';
 
 const EOCD_SIG = 0x06054b50;
@@ -91,6 +93,10 @@ function buildZip(entries) {
 
 function tempDir() {
   return mkdtempSync(join(tmpdir(), 'vhcu-engine-'));
+}
+
+function engineMarkerEntry() {
+  return { name: 'dist/vhcu-daemon/engine-version.txt', data: ENGINE_VERSION };
 }
 
 test('engine zip: store and deflate entries are unpacked, other trees ignored', async () => {
@@ -247,7 +253,7 @@ test('installEngine: a zip without the engine executable is rejected', async () 
     const { port } = server.address();
     await assert.rejects(
       () => installEngine({ root: dir, url: `http://127.0.0.1:${port}/bad.zip`, log: () => {}, onProgress: () => {} }),
-      /did not contain dist\/vhcu-daemon\/vhcu-daemon\.exe/,
+      /缺少 dist\/vhcu-daemon\/vhcu-daemon\.exe/,
     );
     assert.equal(existsSync(join(dir, 'dist', 'vhcu-daemon', 'vhcu-daemon.exe')), false);
     assert.equal(
@@ -308,6 +314,7 @@ test('installEngine: file:// zip installs dist and logs the unzip step', async (
     writeFileSync(source, buildZip([
       { name: 'dist/vhcu-daemon/vhcu-daemon.exe', data: 'EXE' },
       { name: 'dist/vhcu-daemon/_internal/a.dll', data: 'DLL', method: 8 },
+      engineMarkerEntry(),
     ]));
     const logs = [];
     const result = await installEngine({
@@ -318,7 +325,8 @@ test('installEngine: file:// zip installs dist and logs the unzip step', async (
     });
     assert.equal(result.installed, true);
     assert.ok(existsSync(join(dir, 'root', 'dist/vhcu-daemon/vhcu-daemon.exe')));
-    assert.ok(logs.some((line) => /Unzipping engine/.test(line)));
+    assert.ok(logs.some((line) => /正在解压引擎/.test(line)));
+    assert.equal(readInstalledEngineVersion(join(dir, 'root')), ENGINE_VERSION);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -337,6 +345,7 @@ test('installEngine: downloads, extracts and leaves dist ready', async () => {
   const zip = buildZip([
     { name: 'dist/vhcu-daemon/vhcu-daemon.exe', data: 'EXE' },
     { name: 'dist/vhcu-daemon/_internal/lib.dll', data: 'DLL', method: 8 },
+    engineMarkerEntry(),
   ]);
   const server = createServer((_req, res) => {
     res.writeHead(200, { 'content-length': String(zip.length) });
@@ -354,6 +363,7 @@ test('installEngine: downloads, extracts and leaves dist ready', async () => {
     assert.equal(result.installed, true);
     assert.ok(existsSync(join(dir, 'dist/vhcu-daemon/vhcu-daemon.exe')));
     assert.ok(existsSync(join(dir, 'dist/vhcu-daemon/_internal/lib.dll')));
+    assert.equal(readInstalledEngineVersion(dir), ENGINE_VERSION);
     assert.equal(readdirSync(dir).some((name) => name.startsWith('.vhcu-engine-')), false);
   } finally {
     await new Promise((resolveClose) => server.close(resolveClose));
